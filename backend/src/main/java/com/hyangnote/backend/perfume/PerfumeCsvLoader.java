@@ -6,12 +6,15 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,14 +23,20 @@ import com.hyangnote.backend.perfume.PerfumeNote.Position;
 
 /**
  * 서버가 시작될 때 data/perfumes.csv를 읽어서 DB에 넣는다.
- * 이미 있는 향수(브랜드+이름+농도가 같은 것)는 건너뛰므로 서버를 여러 번 켜도 중복되지 않는다.
- * 주의: 이미 들어간 향수의 CSV 내용을 고쳐도 DB에는 반영되지 않는다(새 향수만 추가).
+ * 이미 있는 향수(브랜드+이름+농도가 같은 것)는 새로 만들지 않으므로 서버를 여러 번 켜도 중복되지 않는다.
+ * 이미 있는 향수는 향 정보(계열, 향 느낌, 계절, 시간대, 설명)만 CSV 값으로 맞춘다. 노트는 고치지 않는다.
+ * 이어서 data/notes_dictionary.csv의 material_family로 노트 묶음을 채운다.
+ * 비슷한 향수 계산(SimilarPerfumeService)이 이 데이터를 쓰므로 먼저 실행한다(@Order).
  */
 @Component
+@Order(1)
 public class PerfumeCsvLoader implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(PerfumeCsvLoader.class);
     private static final String CSV_PATH = "data/perfumes.csv";
+    private static final String DICTIONARY_PATH = "data/notes_dictionary.csv";
+    private static final int OLD_COLUMNS = 9;   // 향 정보 열이 생기기 전 형식
+    private static final int COLUMNS = 15;
 
     private final BrandRepository brandRepository;
     private final NoteRepository noteRepository;
@@ -54,9 +63,15 @@ public class PerfumeCsvLoader implements ApplicationRunner {
             int added = load(reader);
             log.info("향수 CSV 불러오기 완료: 새로 추가 {}개", added);
         }
+        ClassPathResource dictionary = new ClassPathResource(DICTIONARY_PATH);
+        if (dictionary.exists()) {
+            try (Reader reader = new InputStreamReader(dictionary.getInputStream(), StandardCharsets.UTF_8)) {
+                log.info("노트 묶음 채우기 완료: 바뀐 노트 {}개", loadNoteGroups(reader));
+            }
+        }
     }
 
-    /** CSV를 읽어 새 향수만 저장하고, 새로 저장한 개수를 돌려준다. */
+    /** CSV를 읽어 새 향수는 저장하고 있던 향수는 향 정보만 맞춘 뒤, 새로 저장한 개수를 돌려준다. */
     @Transactional
     public int load(Reader reader) throws IOException {
         BufferedReader br = new BufferedReader(reader);
@@ -73,9 +88,9 @@ public class PerfumeCsvLoader implements ApplicationRunner {
                 continue;
             }
             List<String> cols = splitCsvLine(line);
-            if (cols.size() != 9) {
+            if (cols.size() != COLUMNS && cols.size() != OLD_COLUMNS) {
                 // 잘못된 줄 하나 때문에 서버 전체가 안 뜨면 곤란하므로 경고만 남기고 넘어간다.
-                log.warn("perfumes.csv {}번째 줄: 열이 9개가 아니라 {}개라서 건너뜁니다.", lineNo, cols.size());
+                log.warn("perfumes.csv {}번째 줄: 열이 {}개가 아니라 {}개라서 건너뜁니다.", lineNo, COLUMNS, cols.size());
                 continue;
             }
             String brandName = blankToNull(cols.get(0));
@@ -96,11 +111,15 @@ public class PerfumeCsvLoader implements ApplicationRunner {
 
             Brand brand = brandRepository.findByName(brandName)
                     .orElseGet(() -> brandRepository.save(new Brand(brandName)));
-            if (perfumeRepository.existsByBrandAndNameAndConcentration(brand, name, concentration)) {
+            Perfume existing = perfumeRepository.findByBrandAndNameAndConcentration(brand, name, concentration)
+                    .orElse(null);
+            if (existing != null) {
+                updateProfile(existing, cols);   // 값이 같으면 JPA가 UPDATE를 보내지 않는다
                 continue;
             }
             Perfume perfume = perfumeRepository.save(
                     new Perfume(brand, name, concentration, releaseYear, blankToNull(cols.get(8))));
+            updateProfile(perfume, cols);
             saveNotes(perfume, cols.get(4), Position.TOP);
             saveNotes(perfume, cols.get(5), Position.MIDDLE);
             saveNotes(perfume, cols.get(6), Position.BASE);
@@ -108,6 +127,44 @@ public class PerfumeCsvLoader implements ApplicationRunner {
             added++;
         }
         return added;
+    }
+
+    private static void updateProfile(Perfume perfume, List<String> cols) {
+        if (cols.size() < COLUMNS) {
+            return;
+        }
+        perfume.updateProfile(blankToNull(cols.get(9)), blankToNull(cols.get(10)), blankToNull(cols.get(11)),
+                blankToNull(cols.get(12)), blankToNull(cols.get(13)), blankToNull(cols.get(14)));
+    }
+
+    /** 사전(english,korean,material_family)을 읽어 DB 노트의 묶음을 맞추고, 바뀐 노트 수를 돌려준다. */
+    @Transactional
+    public int loadNoteGroups(Reader reader) throws IOException {
+        BufferedReader br = new BufferedReader(reader);
+        List<String> header = splitCsvLine(String.valueOf(br.readLine()));
+        int koreanCol = header.indexOf("korean");
+        int groupCol = header.indexOf("material_family");
+        if (koreanCol < 0 || groupCol < 0) {
+            log.warn("notes_dictionary.csv에 korean 또는 material_family 열이 없어서 노트 묶음을 채우지 않았습니다.");
+            return 0;
+        }
+        Map<String, String> groupByNote = new HashMap<>();
+        String line;
+        while ((line = br.readLine()) != null) {
+            List<String> cols = splitCsvLine(line);
+            if (cols.size() > Math.max(koreanCol, groupCol)) {
+                groupByNote.put(cols.get(koreanCol).trim(), blankToNull(cols.get(groupCol)));
+            }
+        }
+        int changed = 0;
+        for (Note note : noteRepository.findAll()) {
+            String group = groupByNote.get(note.getName());
+            if (group != null && !group.equals(note.getMaterialFamily())) {
+                note.changeMaterialFamily(group);
+                changed++;
+            }
+        }
+        return changed;
     }
 
     private void saveNotes(Perfume perfume, String notes, Position position) {

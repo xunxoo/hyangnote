@@ -44,14 +44,21 @@ class PerfumeControllerTest {
     @Test
     void 상세를_노트와_함께_돌려준다() throws Exception {
         given(perfumeService.findById(1L)).willReturn(new PerfumeDetail(1L, "테스트브랜드", "향수A", "EDP", 2020,
-                "https://example.com/a", new Notes(List.of("노트1"), List.of("노트2"), List.of("노트3"), List.of("노트4"))));
+                "https://example.com/a", new Notes(List.of("노트1"), List.of("노트2"), List.of("노트3"), List.of("노트4")),
+                "우디", "머스크", List.of("woody", "warm"), List.of("autumn"), List.of("evening"), "가짜 설명"));
 
         mockMvc.perform(get("/api/perfumes/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.notes.top[0]").value("노트1"))
                 .andExpect(jsonPath("$.notes.middle[0]").value("노트2"))
                 .andExpect(jsonPath("$.notes.base[0]").value("노트3"))
-                .andExpect(jsonPath("$.notes.unstaged[0]").value("노트4"));
+                .andExpect(jsonPath("$.notes.unstaged[0]").value("노트4"))
+                .andExpect(jsonPath("$.family").value("우디"))
+                .andExpect(jsonPath("$.secondaryFamily").value("머스크"))
+                .andExpect(jsonPath("$.character[1]").value("warm"))
+                .andExpect(jsonPath("$.seasons[0]").value("autumn"))
+                .andExpect(jsonPath("$.timesOfDay[0]").value("evening"))
+                .andExpect(jsonPath("$.description").value("가짜 설명"));
     }
 
     @Test

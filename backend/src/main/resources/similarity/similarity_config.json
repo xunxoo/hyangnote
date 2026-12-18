@@ -1,0 +1,36 @@
+{
+  "method": "F",
+  "description": "노트 TF-IDF + 노트 분류(material_family) 묶음 → 코사인 유사도 + 향 계열 보너스, 추천 10개 중 같은 브랜드 최대 2개, 같은 향수의 다른 버전 제외",
+  "top_k": 10,
+  "note_weight": {
+    "top": 1.0,
+    "middle": 1.0,
+    "base": 1.0,
+    "unstaged": 1.0
+  },
+  "idf": "log((1 + 향수 수) / (1 + 노트가 든 향수 수)) + 1",
+  "family_group": {
+    "source": "Scento materials.csv material_family",
+    "alpha": 1.0
+  },
+  "family_bonus": {
+    "same_main_family": 0.05,
+    "any_family_overlap": 0.025
+  },
+  "brand_cap": 2,
+  "exclude_variants": true,
+  "variant_rule": "브랜드가 같고, 정규화한 이름의 한쪽이 다른 쪽 + 단어로 시작",
+  "data": {
+    "scento_commit": "086769ecf1add770ea6646bd4d88d39f0e7cddeb",
+    "license": "CC BY 4.0"
+  },
+  "scores": {
+    "계열 일치율": 0.5931,
+    "계열 겹침률": 0.9014,
+    "계열 일치율 (노트≤3)": 0.5426,
+    "브랜드 종류 수": 8.6876,
+    "다른 버전 적중률": 0.2403,
+    "향 느낌 겹침": 0.5019,
+    "계절 겹침": 0.8606
+  }
+}

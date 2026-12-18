@@ -2,6 +2,8 @@
 // 실행: node scripts/import-scento.mjs   (저장소 루트에서, Node 18 이상)
 //
 // - 노트 이름은 data/notes_dictionary.csv(english,korean)로 한글로 바꾼다. 사전에 없는 노트가 있으면 멈춘다.
+// - 사전의 material_family(노트 묶음) 열은 Scento materials.csv에서 채워 다시 쓴다.
+// - 향 계열(주/보조), 향 느낌, 계절, 시간대, 설명도 함께 넣는다. 목록 값은 ';'로 구분한다.
 // - 탑/하트/베이스가 없는 향수는 notes(전체 노트)를 unstaged_notes(단계 없음)에 넣는다.
 // - 기존 perfumes.csv에서 직접 넣은 행(scento.com 주소가 아닌 행)은, Scento에 같은 향수가 있으면 Scento 것으로 바꾸고 없으면 남긴다.
 // - source_url에는 Scento 페이지 주소를 넣는다. (Scento 데이터에는 브랜드 원문 출처 주소가 들어 있지 않다)
@@ -10,9 +12,11 @@ import { fileURLToPath } from 'node:url';
 
 // 같은 결과가 나오도록 특정 커밋에 고정한다. 새 데이터를 받으려면 이 값을 최신 커밋으로 바꾼다.
 const SCENTO_COMMIT = '086769ecf1add770ea6646bd4d88d39f0e7cddeb';
-const SCENTO_URL = `https://raw.githubusercontent.com/Scento-com/perfume-dataset/${SCENTO_COMMIT}/perfumes.jsonl`;
+const SCENTO_BASE = `https://raw.githubusercontent.com/Scento-com/perfume-dataset/${SCENTO_COMMIT}/`;
 const DATA_DIR = new URL('../backend/src/main/resources/data/', import.meta.url);
-const HEADER = 'brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url';
+const HEADER = 'brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,'
+  + 'family,secondary_family,character,seasons,times_of_day,description';
+const COLUMN_COUNT = HEADER.split(',').length;
 
 const CONCENTRATIONS = {
   'eau-de-parfum': 'EDP',
@@ -64,6 +68,7 @@ export function convertRow(p, dict, missing) {
     ko(p.top_notes), ko(p.heart_notes), ko(p.base_notes),
     tiered ? '' : ko(p.notes),
     p.url,
+    p.family, p.secondary_family, p.character.join(';'), p.seasons.join(';'), p.times_of_day.join(';'), p.description,
   ];
 }
 
@@ -102,9 +107,24 @@ async function main() {
     process.exit(1);
   }
 
-  const res = await fetch(SCENTO_URL);
-  if (!res.ok) throw new Error(`Scento 데이터 다운로드 실패: HTTP ${res.status}`);
-  const perfumes = (await res.text()).trim().split('\n').map((l) => JSON.parse(l));
+  const download = async (file) => {
+    const res = await fetch(SCENTO_BASE + file);
+    if (!res.ok) throw new Error(`Scento ${file} 다운로드 실패: HTTP ${res.status}`);
+    return res.text();
+  };
+  const perfumes = (await download('perfumes.jsonl')).trim().split('\n').map((l) => JSON.parse(l));
+
+  // 노트 묶음(material_family)을 사전에 채운다
+  const materialRows = (await download('materials.csv')).trim().split(/\r?\n/).map(splitCsvLine);
+  const mHead = materialRows[0];
+  const groupOf = new Map(materialRows.slice(1).map((r) => [r[mHead.indexOf('name')], r[mHead.indexOf('material_family')]]));
+  const noGroup = [...dict.keys()].filter((en) => !groupOf.get(en));
+  if (noGroup.length) {
+    console.error(`materials.csv에서 노트 묶음을 못 찾은 노트: ${noGroup.join(', ')}`);
+    process.exit(1);
+  }
+  writeFileSync(new URL('notes_dictionary.csv', DATA_DIR), ['english,korean,material_family',
+    ...[...dict].map(([en, ko]) => [en, ko, groupOf.get(en)].map(toCsvField).join(','))].join('\n') + '\n');
 
   const missing = new Set();
   const scentoRows = perfumes.map((p) => convertRow(p, dict, missing));
@@ -124,7 +144,9 @@ async function main() {
     seen.add(key);
   }
 
-  writeFileSync(csvPath, [HEADER, ...rows.map((r) => r.map(toCsvField).join(','))].join('\n') + '\n');
+  // 직접 넣은 예전 행은 열이 모자랄 수 있어 빈칸으로 채운다
+  const padded = rows.map((r) => [...r, ...Array(Math.max(0, COLUMN_COUNT - r.length)).fill('')]);
+  writeFileSync(csvPath, [HEADER, ...padded.map((r) => r.map(toCsvField).join(','))].join('\n') + '\n');
   console.log(`Scento ${scentoRows.length}개 + 직접 넣은 행 ${kept.length}개 = ${rows.length}개 저장`);
   console.log(`Scento 것으로 바뀐 직접 넣은 행: ${replaced.map((r) => `${r[0]} ${r[1]}`).join(', ') || '없음'}`);
   console.log(`남긴 직접 넣은 행: ${kept.map((r) => `${r[0]} ${r[1]} (${r[2]})`).join(', ') || '없음'}`);
