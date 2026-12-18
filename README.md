@@ -31,7 +31,59 @@ curl http://localhost:8080/api/health
 DB 접속 정보는 `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` 환경변수로 바꿀 수 있습니다.
 값이 없으면 `docker-compose.yml`과 같은 로컬 기본값을 씁니다.
 
+## 향수 데이터
+
+서버가 시작될 때 `backend/src/main/resources/data/perfumes.csv`를 읽어 DB에 넣습니다.
+브랜드 + 이름 + 농도가 같은 향수는 이미 있다고 보고 건너뜁니다. 그래서 서버를 여러 번 켜도 중복으로 들어가지 않습니다.
+이미 들어간 향수의 내용을 CSV에서 고쳐도 DB에는 반영되지 않습니다. 새 향수만 추가됩니다.
+
+- 노트가 여러 개면 `;`로 구분합니다. 예: `베르가못;레몬`
+- 쉼표가 들어간 칸은 큰따옴표로 감쌉니다. 예: `"이름, 부제"`
+- 모르는 칸은 비워 둡니다. 형식이 잘못된 줄은 경고 로그를 남기고 건너뜁니다.
+
+### ERD
+
+```mermaid
+erDiagram
+    BRAND ||--o{ PERFUME : "만든다"
+    PERFUME ||--o{ PERFUME_NOTE : "가진다"
+    NOTE ||--o{ PERFUME_NOTE : "쓰인다"
+
+    BRAND {
+        bigint id PK
+        varchar name UK
+    }
+    PERFUME {
+        bigint id PK
+        bigint brand_id FK
+        varchar name
+        varchar concentration "EDP, EDT 등"
+        int release_year
+        varchar source_url
+    }
+    NOTE {
+        bigint id PK
+        varchar name UK
+    }
+    PERFUME_NOTE {
+        bigint id PK
+        bigint perfume_id FK
+        bigint note_id FK
+        varchar position "TOP, MIDDLE, BASE"
+    }
+```
+
+### API
+
+| 주소 | 설명 |
+|------|------|
+| `GET /api/perfumes` | 향수 목록 (id, brand, name, concentration, releaseYear) |
+| `GET /api/perfumes/{id}` | 향수 상세. `notes.top / middle / base` 포함. 없는 id면 404 |
+
 ## 테스트
+
+테스트는 메모리 DB(H2)를 써서 Docker 없이 돌아갑니다.
+
 
 ```bash
 cd backend
