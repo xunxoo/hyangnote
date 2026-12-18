@@ -26,7 +26,8 @@ import lombok.NoArgsConstructor;
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"perfume_id", "note_id", "position"}))
 public class PerfumeNote {
 
-    public enum Position { TOP, MIDDLE, BASE }
+    /** UNSTAGED: 공식 정보가 노트를 탑/미들/베이스로 나누지 않은 경우(단계 없음). */
+    public enum Position { TOP, MIDDLE, BASE, UNSTAGED }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

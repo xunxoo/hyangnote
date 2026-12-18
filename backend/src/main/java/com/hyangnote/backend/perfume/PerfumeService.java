@@ -27,7 +27,8 @@ public class PerfumeService {
             String sourceUrl, Notes notes) {
     }
 
-    public record Notes(List<String> top, List<String> middle, List<String> base) {
+    /** unstaged: 공식 정보에 단계 구분이 없는 노트. */
+    public record Notes(List<String> top, List<String> middle, List<String> base, List<String> unstaged) {
     }
 
     private final PerfumeRepository perfumeRepository;
@@ -49,15 +50,17 @@ public class PerfumeService {
         List<String> top = new ArrayList<>();
         List<String> middle = new ArrayList<>();
         List<String> base = new ArrayList<>();
+        List<String> unstaged = new ArrayList<>();
         for (PerfumeNote pn : perfumeNoteRepository.findByPerfumeIdOrderByIdAsc(id)) {
             String noteName = pn.getNote().getName();
             switch (pn.getPosition()) {
                 case TOP -> top.add(noteName);
                 case MIDDLE -> middle.add(noteName);
                 case BASE -> base.add(noteName);
+                case UNSTAGED -> unstaged.add(noteName);
             }
         }
         return new PerfumeDetail(p.getId(), p.getBrand().getName(), p.getName(), p.getConcentration(),
-                p.getReleaseYear(), p.getSourceUrl(), new Notes(top, middle, base));
+                p.getReleaseYear(), p.getSourceUrl(), new Notes(top, middle, base, unstaged));
     }
 }
