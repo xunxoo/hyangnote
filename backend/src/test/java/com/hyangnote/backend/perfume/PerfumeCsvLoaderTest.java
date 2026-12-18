@@ -88,6 +88,8 @@ class PerfumeCsvLoaderTest {
         assertThat(detail.notes().middle()).containsExactly("노트3");
         assertThat(detail.notes().base()).containsExactly("노트4", "노트5");
         assertThat(detail.notes().unstaged()).isEmpty();
+        assertThat(detail.family()).isNull();   // 예전 9열 형식이라 향 정보가 없다
+        assertThat(detail.seasons()).isEmpty();
     }
 
     @Test

@@ -22,7 +22,14 @@ public class Note {
     @Column(nullable = false, unique = true)
     private String name;
 
+    /** 노트 묶음 (Scento materials.csv의 material_family, 예: Wood). 사전에 없는 노트는 null. */
+    private String materialFamily;
+
     public Note(String name) {
         this.name = name;
+    }
+
+    public void changeMaterialFamily(String materialFamily) {
+        this.materialFamily = materialFamily;
     }
 }

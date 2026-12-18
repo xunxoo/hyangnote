@@ -1,0 +1,332 @@
+[
+  {
+    "brand": "Le Labo",
+    "name": "Santal 33",
+    "recommendations": [
+      {
+        "rank": 1,
+        "brand": "Bvlgari",
+        "name": "Man Glacial Essence",
+        "score": 0.13546937759727973
+      },
+      {
+        "rank": 2,
+        "brand": "Jovoy Paris",
+        "name": "Private Label",
+        "score": 0.07480476071702835
+      },
+      {
+        "rank": 3,
+        "brand": "Ajmal",
+        "name": "Amber Wood",
+        "score": -0.08417721113915899
+      },
+      {
+        "rank": 4,
+        "brand": "Byredo",
+        "name": "Eyes Closed",
+        "score": -0.2076957363876959
+      },
+      {
+        "rank": 5,
+        "brand": "Acqua di Parma",
+        "name": "Buongiorno Buonanotte",
+        "score": -0.24861182313505914
+      },
+      {
+        "rank": 6,
+        "brand": "Acqua di Parma",
+        "name": "Note Di Colonia I",
+        "score": -0.2516631037225747
+      },
+      {
+        "rank": 7,
+        "brand": "Armaf",
+        "name": "Club de Nuit Maleka",
+        "score": -0.27903312503295075
+      },
+      {
+        "rank": 8,
+        "brand": "Marc Jacobs",
+        "name": "Decadence",
+        "score": -0.3156678008327676
+      },
+      {
+        "rank": 9,
+        "brand": "Narciso Rodriguez",
+        "name": "Narciso Rouge",
+        "score": -0.32934747872814585
+      },
+      {
+        "rank": 10,
+        "brand": "Givenchy",
+        "name": "Irresistible Givenchy",
+        "score": -0.36041478284995465
+      }
+    ]
+  },
+  {
+    "brand": "Yves Saint Laurent",
+    "name": "Libre",
+    "recommendations": [
+      {
+        "rank": 1,
+        "brand": "Byredo",
+        "name": "Sundazed",
+        "score": 1.7931911789813437
+      },
+      {
+        "rank": 2,
+        "brand": "Guerlain",
+        "name": "Mon Guerlain Intense",
+        "score": 1.6740945390823816
+      },
+      {
+        "rank": 3,
+        "brand": "Guerlain",
+        "name": "Mon Guerlain",
+        "score": 1.498798600708744
+      },
+      {
+        "rank": 4,
+        "brand": "Armaf",
+        "name": "Connoisseur Woman",
+        "score": 1.2818464111278494
+      },
+      {
+        "rank": 5,
+        "brand": "Prada",
+        "name": "Infusion de Fleur d'Oranger",
+        "score": 1.280634502789165
+      },
+      {
+        "rank": 6,
+        "brand": "Juliette Has a Gun",
+        "name": "Mmmm...",
+        "score": 1.180967001119138
+      },
+      {
+        "rank": 7,
+        "brand": "Valentino",
+        "name": "Valentino Voce Viva Intensa",
+        "score": 1.0562815401113763
+      },
+      {
+        "rank": 8,
+        "brand": "Afnan",
+        "name": "Supremacy Gold",
+        "score": 1.0546821726437114
+      },
+      {
+        "rank": 9,
+        "brand": "Armaf",
+        "name": "Odyssey Homme",
+        "score": 0.9808722799015026
+      },
+      {
+        "rank": 10,
+        "brand": "Giorgio Armani",
+        "name": "Armani Code Absolu",
+        "score": 0.8497279091350443
+      }
+    ]
+  },
+  {
+    "brand": "Tom Ford",
+    "name": "Oud Wood",
+    "recommendations": [
+      {
+        "rank": 1,
+        "brand": "Memo Paris",
+        "name": "African Leather",
+        "score": 0.890430805610384
+      },
+      {
+        "rank": 2,
+        "brand": "Initio Parfums Prives",
+        "name": "Oud for Greatness",
+        "score": 0.35999008184718395
+      },
+      {
+        "rank": 3,
+        "brand": "Armaf",
+        "name": "Mosaic Opal Malaky",
+        "score": 0.33909356764847054
+      },
+      {
+        "rank": 4,
+        "brand": "Vilhelm Parfumerie",
+        "name": "Smoke Show",
+        "score": 0.3154597828178698
+      },
+      {
+        "rank": 5,
+        "brand": "Afnan",
+        "name": "Edict Musctique",
+        "score": 0.30354764692368486
+      },
+      {
+        "rank": 6,
+        "brand": "Swiss Arabian",
+        "name": "Kashkha",
+        "score": 0.2798456589807916
+      },
+      {
+        "rank": 7,
+        "brand": "Ajmal",
+        "name": "Oud Mist",
+        "score": 0.22288829617676953
+      },
+      {
+        "rank": 8,
+        "brand": "Armaf",
+        "name": "The Pride of Armaf Admiral",
+        "score": 0.2083177794632589
+      },
+      {
+        "rank": 9,
+        "brand": "Yves Saint Laurent",
+        "name": "Tuxedo",
+        "score": -0.0025026332846551647
+      },
+      {
+        "rank": 10,
+        "brand": "Lattafa",
+        "name": "Oud Mood Elixir",
+        "score": -0.01597795582368322
+      }
+    ]
+  },
+  {
+    "brand": "Maison Margiela Fragrances",
+    "name": "Replica Lazy Sunday Morning",
+    "recommendations": [
+      {
+        "rank": 1,
+        "brand": "Armaf",
+        "name": "Perle D'or",
+        "score": 1.0552179315641728
+      },
+      {
+        "rank": 2,
+        "brand": "Armaf",
+        "name": "Seine Amour Belvico",
+        "score": 1.0552179315641728
+      },
+      {
+        "rank": 3,
+        "brand": "Ajmal",
+        "name": "Evoke Silver Edition Her",
+        "score": 0.9332905962090776
+      },
+      {
+        "rank": 4,
+        "brand": "Byredo",
+        "name": "Blanche",
+        "score": 0.871256652478932
+      },
+      {
+        "rank": 5,
+        "brand": "Le Labo",
+        "name": "Néroli 36",
+        "score": 0.7809737048378227
+      },
+      {
+        "rank": 6,
+        "brand": "Maison Margiela Fragrances",
+        "name": "Replica Springtime in a Park",
+        "score": 0.6184126660971616
+      },
+      {
+        "rank": 7,
+        "brand": "Acqua di Parma",
+        "name": "Buongiorno Amore Mio",
+        "score": 0.5637568297004387
+      },
+      {
+        "rank": 8,
+        "brand": "Givenchy",
+        "name": "Irresistible Givenchy",
+        "score": 0.38824595933093153
+      },
+      {
+        "rank": 9,
+        "brand": "Givenchy",
+        "name": "Irresistible",
+        "score": 0.38824595933093153
+      },
+      {
+        "rank": 10,
+        "brand": "Byredo",
+        "name": "Future Memories",
+        "score": 0.3674731368289037
+      }
+    ]
+  },
+  {
+    "brand": "Jo Malone London",
+    "name": "Wood Sage & Sea Salt",
+    "recommendations": [
+      {
+        "rank": 1,
+        "brand": "Juliette Has a Gun",
+        "name": "Vanilla Vibes",
+        "score": 0.9241875079114594
+      },
+      {
+        "rank": 2,
+        "brand": "Calvin Klein",
+        "name": "Beauty",
+        "score": 0.4134017696237935
+      },
+      {
+        "rank": 3,
+        "brand": "Gucci",
+        "name": "Guilty Intense pour Homme",
+        "score": 0.22066374327952376
+      },
+      {
+        "rank": 4,
+        "brand": "Valentino",
+        "name": "Born In Roma Uomo",
+        "score": 0.05608623485438624
+      },
+      {
+        "rank": 5,
+        "brand": "Jean Paul Gaultier",
+        "name": "Scandal Le Parfum",
+        "score": -0.020861120762945884
+      },
+      {
+        "rank": 6,
+        "brand": "Giorgio Armani",
+        "name": "Acqua di Giò",
+        "score": -0.16771920534700646
+      },
+      {
+        "rank": 7,
+        "brand": "Dior",
+        "name": "Dior Homme Intense",
+        "score": -0.7235146879250256
+      },
+      {
+        "rank": 8,
+        "brand": "Jo Malone London",
+        "name": "Sea Salt & Bergamot",
+        "score": -0.750956213850039
+      },
+      {
+        "rank": 9,
+        "brand": "James Heeley",
+        "name": "Sel Marin",
+        "score": -0.8377267712438852
+      },
+      {
+        "rank": 10,
+        "brand": "Nishane",
+        "name": "Suède et Safran",
+        "score": -0.8901256615784721
+      }
+    ]
+  }
+]
