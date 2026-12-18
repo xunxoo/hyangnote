@@ -22,9 +22,13 @@ public class PerfumeService {
         }
     }
 
-    /** 상세용: 탑/미들/베이스 노트 포함. */
+    /**
+     * 상세용: 탑/미들/베이스 노트와 향 정보 포함.
+     * family, secondaryFamily는 한글 계열 이름. character, seasons, timesOfDay, description은 Scento 원문(영어).
+     */
     public record PerfumeDetail(Long id, String brand, String name, String concentration, Integer releaseYear,
-            String sourceUrl, Notes notes) {
+            String sourceUrl, Notes notes, String family, String secondaryFamily, List<String> character,
+            List<String> seasons, List<String> timesOfDay, String description) {
     }
 
     /** unstaged: 공식 정보에 단계 구분이 없는 노트. */
@@ -61,6 +65,14 @@ public class PerfumeService {
             }
         }
         return new PerfumeDetail(p.getId(), p.getBrand().getName(), p.getName(), p.getConcentration(),
-                p.getReleaseYear(), p.getSourceUrl(), new Notes(top, middle, base, unstaged));
+                p.getReleaseYear(), p.getSourceUrl(), new Notes(top, middle, base, unstaged),
+                SimilarPerfumeService.familyKo(p.getFamily()), SimilarPerfumeService.familyKo(p.getSecondaryFamily()),
+                splitList(p.getCharacter()), splitList(p.getSeasons()), splitList(p.getTimesOfDay()),
+                p.getDescription());
+    }
+
+    /** DB에 ';'로 이어 붙여 저장한 목록 값을 나눈다. 없으면 빈 목록. */
+    private static List<String> splitList(String joined) {
+        return joined == null ? List.of() : List.of(joined.split(";"));
     }
 }

@@ -35,16 +35,18 @@ DB 접속 정보는 `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` 환경변수로 바�
 
 데이터 출처: Scento (CC BY 4.0), https://github.com/Scento-com/perfume-dataset
 Attribution: Scento — https://www.scento.com/perfume-database
-변경 사항: 형식을 이 프로젝트 CSV에 맞게 바꾸고, 노트 이름을 한글로 옮겼습니다(원래 영어 이름은 `notes_dictionary.csv`). 다시 받으려면 `node scripts/import-scento.mjs`.
+변경 사항: 형식을 이 프로젝트 CSV에 맞게 바꾸고, 노트 이름을 한글로 옮겼습니다(원래 영어 이름과 노트 묶음은 `notes_dictionary.csv`). 다시 받으려면 `node scripts/import-scento.mjs`.
 
 서버가 시작될 때 `backend/src/main/resources/data/perfumes.csv`를 읽어 DB에 넣습니다.
-브랜드 + 이름 + 농도가 같은 향수는 이미 있다고 보고 건너뜁니다. 그래서 서버를 여러 번 켜도 중복으로 들어가지 않습니다.
-이미 들어간 향수의 내용을 CSV에서 고쳐도 DB에는 반영되지 않습니다. 새 향수만 추가됩니다.
+브랜드 + 이름 + 농도가 같은 향수는 이미 있다고 보고 새로 만들지 않습니다. 그래서 서버를 여러 번 켜도 중복으로 들어가지 않습니다.
+이미 들어간 향수는 향 정보(계열, 향 느낌, 계절, 시간대, 설명)만 CSV 값으로 맞추고, 노트를 고친 것은 반영되지 않습니다.
+노트 묶음(`material_family`, 예: Wood, Floral)은 `notes_dictionary.csv`에서 읽어 노트마다 채웁니다.
 
 - 노트가 여러 개면 `;`로 구분합니다. 예: `베르가못;레몬`
 - 공식 정보가 탑/미들/베이스를 나누지 않은 노트는 `unstaged_notes`(단계 없음) 열에 넣습니다.
 - 쉼표가 들어간 칸은 큰따옴표로 감쌉니다. 예: `"이름, 부제"`
 - 모르는 칸은 비워 둡니다. 형식이 잘못된 줄은 경고 로그를 남기고 건너뜁니다.
+- 향 정보 열(`family, secondary_family, character, seasons, times_of_day, description`)은 Scento 값 그대로입니다(영어). 향 느낌·계절·시간대는 여러 개면 `;`로 구분합니다.
 
 ### ERD
 
@@ -53,6 +55,8 @@ erDiagram
     BRAND ||--o{ PERFUME : "만든다"
     PERFUME ||--o{ PERFUME_NOTE : "가진다"
     NOTE ||--o{ PERFUME_NOTE : "쓰인다"
+    PERFUME ||--o{ SIMILAR_PERFUME : "추천 기준"
+    PERFUME ||--o{ SIMILAR_PERFUME : "추천됨"
 
     BRAND {
         bigint id PK
@@ -65,16 +69,31 @@ erDiagram
         varchar concentration "EDP, EDT 등"
         int release_year
         varchar source_url
+        varchar family "주 계열 (예: Wood & Root)"
+        varchar secondary_family "보조 계열"
+        varchar character "향 느낌, ; 구분"
+        varchar seasons "계절, ; 구분"
+        varchar times_of_day "시간대, ; 구분"
+        varchar description
     }
     NOTE {
         bigint id PK
         varchar name UK
+        varchar material_family "노트 묶음 (예: Wood)"
     }
     PERFUME_NOTE {
         bigint id PK
         bigint perfume_id FK
         bigint note_id FK
         varchar position "TOP, MIDDLE, BASE, UNSTAGED"
+    }
+    SIMILAR_PERFUME {
+        bigint id PK
+        bigint perfume_id FK "기준 향수"
+        bigint similar_perfume_id FK "추천 향수"
+        int rank_no "1~20"
+        double score
+        varchar overlap_notes "겹치는 노트, ; 구분"
     }
 ```
 
@@ -83,7 +102,67 @@ erDiagram
 | 주소 | 설명 |
 |------|------|
 | `GET /api/perfumes` | 향수 목록 (id, brand, name, concentration, releaseYear) |
-| `GET /api/perfumes/{id}` | 향수 상세. `notes.top / middle / base / unstaged` 포함. 없는 id면 404 |
+| `GET /api/perfumes/{id}` | 향수 상세. `notes.top / middle / base / unstaged`, 주·보조 계열(`family`, `secondaryFamily`, 한글), 향 느낌(`character`), 계절(`seasons`), 시간대(`timesOfDay`), 설명(`description`) 포함. 향 느낌·계절·시간대·설명은 Scento 원문(영어). 없는 id면 404 |
+| `GET /api/perfumes/{id}/similar?limit=10` | 비슷한 향수. 아래 참고 |
+
+### 비슷한 향수 API
+
+`GET /api/perfumes/{id}/similar?limit=10`
+
+- `limit`: 1~20, 기본 10. 범위를 벗어나면 400, 없는 향수면 404
+- 점수가 높은 순서로 돌려줍니다. 계산 방식은 아래 "추천 방식 실험"의 F입니다.
+
+```bash
+curl "http://localhost:8080/api/perfumes/6/similar?limit=2"   # 6 = Le Labo Santal 33 (로컬 DB 기준)
+```
+
+```json
+[
+  {
+    "id": 969,
+    "brand": "Bvlgari",
+    "name": "Man Glacial Essence",
+    "family": "우디",
+    "score": 0.5913,
+    "overlapNotes": [
+      "아이리스",
+      "시더우드",
+      "샌달우드"
+    ],
+    "reason": "아이리스·시더우드·샌달우드가 겹치고 같은 우디 계열이에요"
+  },
+  {
+    "id": 104,
+    "brand": "Frédéric Malle",
+    "name": "Dans tes Bras",
+    "family": "파우더리",
+    "score": 0.5842,
+    "overlapNotes": [
+      "바이올렛",
+      "샌달우드"
+    ],
+    "reason": "바이올렛·샌달우드가 겹쳐요"
+  }
+]
+```
+(점수는 소수 넷째 자리까지 줄여 적었습니다)
+
+| 필드 | 뜻 |
+|------|------|
+| `family` | 추천 향수의 주 계열(한글). Scento 계열 이름을 옮긴 것 |
+| `score` | 비슷한 정도. 클수록 비슷함. 방식에 따라 범위가 다름 (F는 대략 0~1.05) |
+| `overlapNotes` | 두 향수에 함께 있는 노트. 드문 노트가 먼저 |
+| `reason` | 겹치는 노트 앞 3개와 계열로 만든 문장. 계열이 다르면 "…가 겹쳐요", 겹치는 노트가 없으면 계열만 말함 |
+
+**미리 계산해서 저장합니다.** 요청마다 계산하지 않고 `similar_perfume` 테이블에서 읽습니다.
+
+- 향수마다 상위 20개 저장 (같은 향수의 다른 버전은 빼고, 같은 브랜드는 최대 2개)
+- 서버를 켤 때 테이블이 비어 있으면 계산, 매일 새벽 3시(한국 시간)에 다시 계산
+- 걸린 시간은 로그에 남습니다: `비슷한 향수 계산 완료 (방식 F): ... 합계 ...ms`
+- 가중치는 `backend/src/main/resources/similarity/similarity_config.json`에서 읽습니다. 지금은 `analysis/similarity_config.json`(F)의 복사본입니다.
+  G로 바꾸려면 `analysis/similarity_config_learned.json`을 이 파일 이름으로 복사하면 됩니다(코드 수정 없음).
+  테이블에 이미 결과가 있으면 다음 새벽 3시에 바뀌므로, 바로 바꾸려면 `similar_perfume` 테이블을 비우고 서버를 다시 켭니다.
+- 계산식이 파이썬 노트북과 같은지는 테스트(`SimilarityCalculatorTest`)가 확인합니다. 노트북 02·03 마지막 칸이 유명 향수 5개의 상위 10개를 `backend/src/test/resources/similarity/`에 정답 파일로 저장하고, Java 결과와 순서·점수를 비교합니다.
 
 ## 데이터 분석 환경
 

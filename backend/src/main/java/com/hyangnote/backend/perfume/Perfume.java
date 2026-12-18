@@ -39,11 +39,36 @@ public class Perfume {
     @Column(length = 1000)
     private String sourceUrl;
 
+    // 아래는 Scento 데이터의 향 정보. 목록 값(향 느낌, 계절, 시간대)은 ';'로 이어 붙여 저장한다.
+    private String family;
+
+    private String secondaryFamily;
+
+    private String character;
+
+    private String seasons;
+
+    private String timesOfDay;
+
+    @Column(length = 1000)
+    private String description;
+
     public Perfume(Brand brand, String name, String concentration, Integer releaseYear, String sourceUrl) {
         this.brand = brand;
         this.name = name;
         this.concentration = concentration;
         this.releaseYear = releaseYear;
         this.sourceUrl = sourceUrl;
+    }
+
+    /** 향 정보를 CSV 값으로 바꾼다. 이미 저장된 향수에도 새 열을 채우려고 쓴다. */
+    public void updateProfile(String family, String secondaryFamily, String character, String seasons,
+            String timesOfDay, String description) {
+        this.family = family;
+        this.secondaryFamily = secondaryFamily;
+        this.character = character;
+        this.seasons = seasons;
+        this.timesOfDay = timesOfDay;
+        this.description = description;
     }
 }
