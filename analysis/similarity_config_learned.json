@@ -1,0 +1,81 @@
+{
+  "method": "G",
+  "description": "두 향수 사이 특징 8개를 로지스틱 회귀로 학습한 점수. 점수 = intercept + Σ 가중치×특징, 클수록 비슷함",
+  "top_k": 10,
+  "brand_cap": 2,
+  "exclude_variants": true,
+  "idf": "ln((1 + 향수 수) / (1 + 노트가 든 향수 수)) + 1 (단계 상관없이 셈)",
+  "group_idf": "ln((1 + 향수 수) / (1 + 그 분류 노트가 하나라도 든 향수 수)) + 1",
+  "intercept": -2.434126,
+  "features": [
+    {
+      "name": "top_overlap",
+      "weight": 0.981869,
+      "definition": "탑 노트만의 TF-IDF 벡터 코사인 (한쪽이 비면 0)"
+    },
+    {
+      "name": "middle_overlap",
+      "weight": 0.34418,
+      "definition": "미들 노트만의 TF-IDF 벡터 코사인 (한쪽이 비면 0)"
+    },
+    {
+      "name": "base_overlap",
+      "weight": -0.211582,
+      "definition": "베이스 노트만의 TF-IDF 벡터 코사인 (한쪽이 비면 0)"
+    },
+    {
+      "name": "all_note_overlap",
+      "weight": 3.048665,
+      "definition": "모든 노트(단계 없음 포함)의 TF-IDF 벡터 코사인"
+    },
+    {
+      "name": "group_overlap",
+      "weight": 1.842129,
+      "definition": "material_family 17칸 개수 벡터 × 묶음 IDF의 코사인"
+    },
+    {
+      "name": "same_main_family",
+      "weight": 0.381196,
+      "definition": "주 계열이 같으면 1"
+    },
+    {
+      "name": "secondary_family_overlap",
+      "weight": -0.24938,
+      "definition": "주 계열은 다르고 주·보조 계열 중 하나라도 겹치면 1"
+    },
+    {
+      "name": "note_count_diff",
+      "weight": -0.161444,
+      "definition": "두 향수 노트 종류 수 차이의 절댓값"
+    }
+  ],
+  "training": {
+    "model": "sklearn LogisticRegression (기본값, L2 alpha=1.0)",
+    "positive_pairs": "같은 향수의 다른 버전 (브랜드 같고 정규화한 이름의 한쪽이 다른 쪽 + 단어로 시작)",
+    "negative_pairs": "다른 버전이 아닌 무작위 쌍, 비슷한 쌍의 5배",
+    "split": "비슷한 쌍은 다른 버전 묶음 단위로 약 70/30",
+    "seed": 0,
+    "train": {
+      "positive": 170,
+      "negative": 850
+    },
+    "test": {
+      "positive": 63,
+      "negative": 315
+    },
+    "test_auc": 0.7588
+  },
+  "data": {
+    "scento_commit": "086769ecf1add770ea6646bd4d88d39f0e7cddeb",
+    "license": "CC BY 4.0"
+  },
+  "scores": {
+    "다른 버전 적중률 (시험용)": 0.1905,
+    "다른 버전 적중률 (학습용, 참고)": 0.2647,
+    "향 계열 일치율": 0.6874,
+    "계열 겹침률": 0.8137,
+    "향 느낌 겹침": 0.4548,
+    "계절 겹침": 0.8467,
+    "브랜드 종류 수": 8.6288
+  }
+}
