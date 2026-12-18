@@ -73,9 +73,9 @@ public class PerfumeCsvLoader implements ApplicationRunner {
                 continue;
             }
             List<String> cols = splitCsvLine(line);
-            if (cols.size() != 8) {
+            if (cols.size() != 9) {
                 // 잘못된 줄 하나 때문에 서버 전체가 안 뜨면 곤란하므로 경고만 남기고 넘어간다.
-                log.warn("perfumes.csv {}번째 줄: 열이 8개가 아니라 {}개라서 건너뜁니다.", lineNo, cols.size());
+                log.warn("perfumes.csv {}번째 줄: 열이 9개가 아니라 {}개라서 건너뜁니다.", lineNo, cols.size());
                 continue;
             }
             String brandName = blankToNull(cols.get(0));
@@ -100,10 +100,11 @@ public class PerfumeCsvLoader implements ApplicationRunner {
                 continue;
             }
             Perfume perfume = perfumeRepository.save(
-                    new Perfume(brand, name, concentration, releaseYear, blankToNull(cols.get(7))));
+                    new Perfume(brand, name, concentration, releaseYear, blankToNull(cols.get(8))));
             saveNotes(perfume, cols.get(4), Position.TOP);
             saveNotes(perfume, cols.get(5), Position.MIDDLE);
             saveNotes(perfume, cols.get(6), Position.BASE);
+            saveNotes(perfume, cols.get(7), Position.UNSTAGED);
             added++;
         }
         return added;
