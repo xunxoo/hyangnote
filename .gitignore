@@ -1,0 +1,8 @@
+﻿# 비밀값이 들어갈 수 있는 파일
+.env
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
