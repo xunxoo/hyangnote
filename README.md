@@ -85,6 +85,23 @@ erDiagram
 | `GET /api/perfumes` | 향수 목록 (id, brand, name, concentration, releaseYear) |
 | `GET /api/perfumes/{id}` | 향수 상세. `notes.top / middle / base / unstaged` 포함. 없는 id면 404 |
 
+## 데이터 분석 환경
+
+필요한 것: Python 3.13 (Windows: `winget install Python.Python.3.13`)
+
+```bash
+cd analysis
+py -3.13 -m venv .venv                       # 가상환경 만들기 (처음 한 번)
+.venv\Scripts\activate                       # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt              # 패키지 설치
+
+# 노트북 실행 후 결과를 노트북에 저장
+python -m jupyter nbconvert --to notebook --execute --inplace 01_eda.ipynb
+```
+
+VS Code에서 열 때는 `analysis/01_eda.ipynb`를 열고 커널로 `analysis/.venv`를 고르면 됩니다.
+노트북은 향 계열 정보를 위해 Scento 원본을 인터넷에서 받으므로 인터넷 연결이 필요합니다.
+
 ## 테스트
 
 테스트는 메모리 DB(H2)를 써서 Docker 없이 돌아갑니다.

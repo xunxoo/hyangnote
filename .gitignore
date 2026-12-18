@@ -6,3 +6,8 @@
 Thumbs.db
 .idea/
 .vscode/
+
+# 파이썬 분석 환경
+analysis/.venv/
+.ipynb_checkpoints/
+__pycache__/
