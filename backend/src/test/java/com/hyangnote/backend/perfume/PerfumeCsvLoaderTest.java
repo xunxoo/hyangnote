@@ -24,9 +24,9 @@ import com.hyangnote.backend.perfume.PerfumeService.PerfumeDetail;
 class PerfumeCsvLoaderTest {
 
     static final String CSV = """
-            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,source_url
-            테스트브랜드,향수A,EDP,2020,노트1;노트2,노트3,노트4;노트5,https://example.com/a
-            테스트브랜드,"향수B, 부제",EDT,,노트1,,노트4,
+            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url
+            테스트브랜드,향수A,EDP,2020,노트1;노트2,노트3,노트4;노트5,,https://example.com/a
+            테스트브랜드,"향수B, 부제",EDT,,노트1,,노트4,노트6,
             """;
 
     @Autowired PerfumeService service;
@@ -47,7 +47,7 @@ class PerfumeCsvLoaderTest {
 
         assertThat(added).isEqualTo(2);
         assertThat(brandRepository.count()).isEqualTo(1);   // 같은 브랜드는 하나만
-        assertThat(noteRepository.count()).isEqualTo(5);    // 노트1, 노트4는 두 향수가 함께 쓴다
+        assertThat(noteRepository.count()).isEqualTo(6);    // 노트1, 노트4는 두 향수가 함께 쓴다
         assertThat(perfumeRepository.count()).isEqualTo(2);
     }
 
@@ -58,17 +58,17 @@ class PerfumeCsvLoaderTest {
 
         assertThat(addedAgain).isZero();
         assertThat(perfumeRepository.count()).isEqualTo(2);
-        assertThat(noteRepository.count()).isEqualTo(5);
+        assertThat(noteRepository.count()).isEqualTo(6);
     }
 
     @Test
     void 잘못된_줄은_건너뛰고_나머지는_저장한다() throws Exception {
         String csv = """
-                brand,name,concentration,release_year,top_notes,middle_notes,base_notes,source_url
+                brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url
                 열이,모자람
-                테스트브랜드,향수C,EDP,이천년,노트1,노트2,노트3,
-                ,이름만,EDP,2020,노트1,노트2,노트3,
-                테스트브랜드,향수D,,,,,,
+                테스트브랜드,향수C,EDP,이천년,노트1,노트2,노트3,,
+                ,이름만,EDP,2020,노트1,노트2,노트3,,
+                테스트브랜드,향수D,,,,,,,
                 """;
 
         assertThat(loader.load(new StringReader(csv))).isEqualTo(1); // 향수D만 정상
@@ -87,6 +87,7 @@ class PerfumeCsvLoaderTest {
         assertThat(detail.notes().top()).containsExactly("노트1", "노트2");
         assertThat(detail.notes().middle()).containsExactly("노트3");
         assertThat(detail.notes().base()).containsExactly("노트4", "노트5");
+        assertThat(detail.notes().unstaged()).isEmpty();
     }
 
     @Test
@@ -100,6 +101,7 @@ class PerfumeCsvLoaderTest {
         assertThat(detail.releaseYear()).isNull();
         assertThat(detail.sourceUrl()).isNull();
         assertThat(detail.notes().middle()).isEmpty();
+        assertThat(detail.notes().unstaged()).containsExactly("노트6"); // 단계 없음
     }
 
     @Test
