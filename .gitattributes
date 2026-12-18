@@ -1,0 +1,2 @@
+# GitHub 언어 통계(Languages)에서 분석 노트북을 뺀다. 파일 자체와 diff 표시는 그대로다.
+analysis/**/*.ipynb linguist-documentation
