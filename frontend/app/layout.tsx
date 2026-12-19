@@ -22,6 +22,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               향노트
             </Link>
             <div className="flex items-center gap-5">
+              <Link href="/taste" className="text-sm text-muted-foreground hover:text-foreground">
+                취향 테스트
+              </Link>
               <Link href="/perfumes" className="text-sm text-muted-foreground hover:text-foreground">
                 향수 찾기
               </Link>

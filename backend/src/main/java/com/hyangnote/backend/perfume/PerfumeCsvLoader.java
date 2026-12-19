@@ -202,7 +202,7 @@ public class PerfumeCsvLoader implements ApplicationRunner {
      * CSV 한 줄을 쉼표로 나눈다. 큰따옴표로 감싼 칸 안의 쉼표는 나누지 않고, "" 는 " 한 글자로 읽는다.
      * shortcut: 칸 안의 줄바꿈은 지원하지 않음. 그런 데이터가 생기면 CSV 라이브러리로 바꾼다.
      */
-    static List<String> splitCsvLine(String line) {
+    public static List<String> splitCsvLine(String line) {
         List<String> cols = new ArrayList<>();
         StringBuilder cur = new StringBuilder();
         boolean inQuotes = false;
