@@ -1,0 +1,50 @@
+package com.hyangnote.backend;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+
+import com.hyangnote.backend.user.LoginUserService;
+
+/**
+ * 로그인·권한 설정.
+ * - 향수 조회(GET /api/perfumes/**)와 상태 확인은 로그인 없이, 나머지는 로그인해야 한다. 로그인 안 했으면 401.
+ * - 로그인 상태는 세션(HttpOnly 쿠키 JSESSIONID)으로 유지한다.
+ * - 상태를 바꾸는 요청(POST, DELETE 등)은 CSRF 토큰이 있어야 한다. 토큰은 XSRF-TOKEN 쿠키로 주고,
+ *   프론트가 X-XSRF-TOKEN 헤더로 돌려보낸다 (csrf.spa()).
+ */
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http, LoginUserService loginUserService,
+            @Value("${app.frontend-url}") String frontendUrl) throws Exception {
+        http
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET, "/api/perfumes/**", "/api/health").permitAll()
+                .requestMatchers("/error").permitAll()
+                .anyRequest().authenticated())
+            // 로그인 시작: /oauth2/authorization/{kakao|google}, 돌아오는 주소: /login/oauth2/code/{kakao|google}
+            .oauth2Login(oauth2 -> oauth2
+                .loginPage(frontendUrl + "/login")
+                .userInfoEndpoint(userInfo -> userInfo.userService(loginUserService))
+                .defaultSuccessUrl(frontendUrl + "/", true)
+                .failureUrl(frontendUrl + "/login?error"))
+            // API는 로그인 화면으로 보내지 않고 401만 돌려준다
+            .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+            // 로그인 후엔 항상 홈으로 가므로 "돌아갈 요청"을 세션에 저장하지 않는다 (안 그러면 401마다 빈 세션이 생긴다)
+            .requestCache(cache -> cache.disable())
+            .logout(logout -> logout
+                .logoutUrl("/api/logout")
+                .deleteCookies("JSESSIONID")
+                .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
+            .csrf(csrf -> csrf.spa());
+        return http.build();
+    }
+}

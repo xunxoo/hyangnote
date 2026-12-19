@@ -29,12 +29,15 @@ dependencies {
 	// DB 구조 변경 관리. src/main/resources/db/migration의 V1, V2... SQL을 서버 시작 때 순서대로 적용한다.
 	implementation 'org.springframework.boot:spring-boot-starter-flyway'
 	runtimeOnly 'org.flywaydb:flyway-database-postgresql'
+	// 카카오·구글 간편 로그인 (Spring Security OAuth2 Client)
+	implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client'
 	compileOnly 'org.projectlombok:lombok'
 	runtimeOnly 'org.postgresql:postgresql'
 	annotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client-test'
 	// DB 테스트는 Docker로 띄운 진짜 PostgreSQL에서 돌린다 (Testcontainers). 버전은 Spring Boot가 맞춰 준다.
 	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
 	testImplementation 'org.testcontainers:testcontainers-postgresql'
