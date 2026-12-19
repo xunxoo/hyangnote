@@ -24,11 +24,11 @@ import com.hyangnote.backend.perfume.SimilarPerfumeService.SimilarPerfumeRespons
 class SimilarPerfumeServiceTest {
 
     static final String CSV = """
-            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description
-            TestBrand,Alpha,EDP,,로즈;베르가못,재스민,머스크;바닐라,,,Wood & Root,Skin Musk,woody;warm,autumn,evening,"가짜 설명, 쉼표 포함"
-            TestBrand,Alpha Intense,EDP,,로즈;베르가못,재스민,머스크;바닐라,,,Wood & Root,,,,,
-            OtherBrand,Beta,EDP,,로즈,,바닐라;머스크,,,Wood & Root,,,,,
-            OtherBrand,Gamma,EDT,,레몬,,,,,Sunlit Citrus,,,,,
+            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description,popularity_rank
+            TestBrand,Alpha,EDP,,로즈;베르가못,재스민,머스크;바닐라,,,Wood & Root,Skin Musk,woody;warm,autumn,evening,"가짜 설명, 쉼표 포함",3
+            TestBrand,Alpha Intense,EDP,,로즈;베르가못,재스민,머스크;바닐라,,,Wood & Root,,,,,,
+            OtherBrand,Beta,EDP,,로즈,,바닐라;머스크,,,Wood & Root,,,,,,
+            OtherBrand,Gamma,EDT,,레몬,,,,,Sunlit Citrus,,,,,,
             """;
     static final String DICTIONARY = """
             english,korean,material_family
@@ -63,6 +63,7 @@ class SimilarPerfumeServiceTest {
         assertThat(alpha.getFamily()).isEqualTo("Wood & Root");
         assertThat(alpha.getCharacter()).isEqualTo("woody;warm");
         assertThat(alpha.getDescription()).isEqualTo("가짜 설명, 쉼표 포함");
+        assertThat(alpha.getPopularityRank()).isEqualTo(3);
         assertThat(noteRepository.findByName("로즈").orElseThrow().getMaterialFamily()).isEqualTo("Floral");
     }
 

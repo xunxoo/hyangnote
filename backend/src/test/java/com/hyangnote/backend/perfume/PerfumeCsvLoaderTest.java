@@ -77,7 +77,7 @@ class PerfumeCsvLoaderTest {
     @Test
     void 상세조회는_노트를_탑_미들_베이스로_나눠_CSV_순서대로_돌려준다() throws Exception {
         loader.load(new StringReader(CSV));
-        Long id = service.findAll().get(0).id();
+        Long id = service.search(null, null, null, false, 0, 20).content().get(0).id();
 
         PerfumeDetail detail = service.findById(id);
 
@@ -95,7 +95,7 @@ class PerfumeCsvLoaderTest {
     @Test
     void 따옴표로_감싼_이름의_쉼표와_빈_칸을_올바르게_읽는다() throws Exception {
         loader.load(new StringReader(CSV));
-        Long id = service.findAll().get(1).id();
+        Long id = service.search(null, null, null, false, 0, 20).content().get(1).id();
 
         PerfumeDetail detail = service.findById(id);
 

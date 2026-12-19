@@ -7,12 +7,12 @@ const dict = new Map([['Rose', '장미'], ['Turkish Rose', '장미'], ['Musk', '
 const scento = (o) => ({ house: 'B', name: 'N', concentration: 'eau-de-parfum', year: null,
   top_notes: [], heart_notes: [], base_notes: [], notes: [], url: 'https://www.scento.com/x',
   family: 'Wood & Root', secondary_family: '', character: ['woody', 'warm'], seasons: ['autumn'], times_of_day: ['evening'],
-  description: 'Soft, warm "wood".', ...o });
+  description: 'Soft, warm "wood".', popularity_rank: 7, ...o });
 
 test('단계가 있으면 탑/미들/베이스로, 같은 한글 이름은 한 번만', () => {
   const row = convertRow(scento({ top_notes: ['Rose', 'Turkish Rose'], base_notes: ['Musk'], notes: ['Rose', 'Musk'] }), dict, new Set());
   assert.deepEqual(row, ['B', 'N', 'EDP', '', '장미', '', '머스크', '', 'https://www.scento.com/x',
-    'Wood & Root', '', 'woody;warm', 'autumn', 'evening', 'Soft, warm "wood".']);
+    'Wood & Root', '', 'woody;warm', 'autumn', 'evening', 'Soft, warm "wood".', 7]);
 });
 
 test('단계가 없으면 전체 노트를 unstaged로', () => {

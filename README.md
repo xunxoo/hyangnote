@@ -7,7 +7,7 @@
 ```
 hyangnote/
 ├── backend/             Spring Boot (Java 17, Gradle, JPA, PostgreSQL)
-├── frontend/            Next.js + TypeScript (예정)
+├── frontend/            Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui
 └── docker-compose.yml   로컬 개발용 PostgreSQL
 ```
 
@@ -31,6 +31,29 @@ curl http://localhost:8080/api/health
 DB 접속 정보는 `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` 환경변수로 바꿀 수 있습니다.
 값이 없으면 `docker-compose.yml`과 같은 로컬 기본값을 씁니다.
 
+## 프론트엔드 실행
+
+필요한 것: Node.js 20.9 이상. 백엔드를 먼저 켜 둡니다(위 "로컬 실행").
+
+```bash
+cd frontend
+npm install                      # 처음 한 번
+cp .env.example .env.local       # 백엔드 주소가 localhost:8080이 아니면 BACKEND_URL을 고칩니다 (기본값이 같으면 생략 가능)
+npm run dev                      # http://localhost:3000
+```
+
+| 화면 | 주소 |
+|------|------|
+| 메인 (검색창, 인기 향수 8개: Scento 인기 순위 순) | `/` |
+| 향수 목록 (검색, 계열·계절 필터, 페이지) | `/perfumes?q=santal&family=Wood+%26+Root&season=autumn&page=2` |
+| 향수 상세 (노트, 계열, 계절, 향 느낌, 비슷한 향수 10개) | `/perfumes/{id}` |
+
+- 브라우저에서 `/api/...`로 보낸 요청은 Next.js가 `BACKEND_URL`(기본 `http://localhost:8080`)로 넘깁니다(`next.config.ts`의 rewrites). 같은 주소라서 CORS 설정이 필요 없습니다.
+- 화면은 서버 컴포넌트에서 백엔드를 직접 불러 그립니다. 검색·필터·페이지는 주소(쿼리)로 바뀌어서 새로고침하거나 링크를 공유해도 같은 화면이 나옵니다.
+- 디자인 기본값: 글꼴 Noto Sans KR, 배경 `#F7F5F2`, 메인 색 올리브 `#3F5A3A` (`frontend/app/globals.css`의 shadcn 색 변수).
+  향수 사진 자리는 향 계열별 색 카드로 채웠고(`frontend/lib/labels.ts`), 계절·시간대·향 느낌은 화면에서 한글로 바꿔 보여줍니다. 설명은 Scento 원문(영어)입니다.
+- 확인: `npm run lint`, `npm run build`
+
 ## 향수 데이터
 
 데이터 출처: Scento (CC BY 4.0), https://github.com/Scento-com/perfume-dataset
@@ -46,7 +69,7 @@ Attribution: Scento — https://www.scento.com/perfume-database
 - 공식 정보가 탑/미들/베이스를 나누지 않은 노트는 `unstaged_notes`(단계 없음) 열에 넣습니다.
 - 쉼표가 들어간 칸은 큰따옴표로 감쌉니다. 예: `"이름, 부제"`
 - 모르는 칸은 비워 둡니다. 형식이 잘못된 줄은 경고 로그를 남기고 건너뜁니다.
-- 향 정보 열(`family, secondary_family, character, seasons, times_of_day, description`)은 Scento 값 그대로입니다(영어). 향 느낌·계절·시간대는 여러 개면 `;`로 구분합니다.
+- 향 정보 열(`family, secondary_family, character, seasons, times_of_day, description`)은 Scento 값 그대로입니다(영어). `popularity_rank`는 Scento 인기 순위(1이 가장 유명)로, 1,479개 중 613개에만 있습니다. 향 느낌·계절·시간대는 여러 개면 `;`로 구분합니다.
 
 ### ERD
 
@@ -75,6 +98,7 @@ erDiagram
         varchar seasons "계절, ; 구분"
         varchar times_of_day "시간대, ; 구분"
         varchar description
+        int popularity_rank "Scento 인기 순위, 1이 가장 유명 (없으면 null)"
     }
     NOTE {
         bigint id PK
@@ -101,7 +125,7 @@ erDiagram
 
 | 주소 | 설명 |
 |------|------|
-| `GET /api/perfumes` | 향수 목록 (id, brand, name, concentration, releaseYear) |
+| `GET /api/perfumes?q=&family=&season=&sort=&page=0&size=20` | 향수 목록 (페이지). `q`: 이름·브랜드 검색(대소문자 무시), `family`: 주 계열(Scento 이름, 예: `Wood & Root`), `season`: `spring`·`summer`·`autumn`·`winter`. `sort`: `id`(기본, CSV 순서) 또는 `popular`(Scento 인기 순위 순, 순위 없는 향수는 뒤). `page`는 0부터, `size`는 1~100(기본 20). 응답: `content`(id, brand, name, concentration, releaseYear, family, familyCode), `page`, `size`, `totalElements`, `totalPages`. |
 | `GET /api/perfumes/{id}` | 향수 상세. `notes.top / middle / base / unstaged`, 주·보조 계열(`family`, `secondaryFamily`, 한글), 향 느낌(`character`), 계절(`seasons`), 시간대(`timesOfDay`), 설명(`description`) 포함. 향 느낌·계절·시간대·설명은 Scento 원문(영어). 없는 id면 404 |
 | `GET /api/perfumes/{id}/similar?limit=10` | 비슷한 향수. 아래 참고 |
 
