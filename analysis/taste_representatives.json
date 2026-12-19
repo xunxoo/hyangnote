@@ -1,0 +1,245 @@
+{
+  "woody": [
+    {
+      "brand": "Le Labo",
+      "name": "Santal 33",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Byredo",
+      "name": "Mojave Ghost",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Diptyque",
+      "name": "Tam Dao",
+      "concentration": "EDT"
+    },
+    {
+      "brand": "Montblanc",
+      "name": "Explorer",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Frédéric Malle",
+      "name": "Vetiver Extraordinaire",
+      "concentration": "EDP"
+    }
+  ],
+  "herbal": [
+    {
+      "brand": "Dior",
+      "name": "Eau Sauvage",
+      "concentration": "EDT"
+    },
+    {
+      "brand": "Creed",
+      "name": "Green Irish Tweed",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Acqua di Parma",
+      "name": "Colonia Intensa",
+      "concentration": "Cologne"
+    },
+    {
+      "brand": "Hugo Boss",
+      "name": "HUGO Man",
+      "concentration": "EDT"
+    },
+    {
+      "brand": "Dolce&Gabbana",
+      "name": "K by Dolce&Gabbana",
+      "concentration": "EDP"
+    }
+  ],
+  "spicy": [
+    {
+      "brand": "Yves Saint Laurent",
+      "name": "La Nuit de L'Homme",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Versace",
+      "name": "Dylan Blue",
+      "concentration": "EDT"
+    },
+    {
+      "brand": "Hugo Boss",
+      "name": "Boss Bottled",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Issey Miyake",
+      "name": "L'Eau d'Issey Pour Homme",
+      "concentration": "EDT"
+    },
+    {
+      "brand": "Moschino",
+      "name": "Toy Boy",
+      "concentration": "EDP"
+    }
+  ],
+  "fruity": [
+    {
+      "brand": "Creed",
+      "name": "Aventus",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Yves Saint Laurent",
+      "name": "Mon Paris",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Lancôme",
+      "name": "Idôle",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Marc Jacobs",
+      "name": "Daisy Eau So Fresh",
+      "concentration": "EDT"
+    },
+    {
+      "brand": "Carolina Herrera",
+      "name": "Very Good Girl",
+      "concentration": "EDP"
+    }
+  ],
+  "resinous": [
+    {
+      "brand": "Parfums de Marly",
+      "name": "Herod",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Yves Saint Laurent",
+      "name": "Babycat",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Amouage",
+      "name": "Honour Man",
+      "concentration": ""
+    },
+    {
+      "brand": "Etat Libre d'Orange",
+      "name": "Fat Electrician",
+      "concentration": ""
+    },
+    {
+      "brand": "James Heeley",
+      "name": "Cardinal",
+      "concentration": "EDP"
+    }
+  ],
+  "sweet": [
+    {
+      "brand": "Kilian Paris",
+      "name": "Angels' Share",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Yves Saint Laurent",
+      "name": "Black Opium",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Dior",
+      "name": "Hypnotic Poison",
+      "concentration": "EDT"
+    },
+    {
+      "brand": "Elie Saab",
+      "name": "Girl of Now",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Carolina Herrera",
+      "name": "Good Girl Blush",
+      "concentration": "EDP"
+    }
+  ],
+  "floral": [
+    {
+      "brand": "Byredo",
+      "name": "Bal d'Afrique",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Viktor&Rolf",
+      "name": "Flowerbomb",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Narciso Rodriguez",
+      "name": "For Her",
+      "concentration": "EDT"
+    },
+    {
+      "brand": "Salvatore Ferragamo",
+      "name": "Signorina",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Dolce&Gabbana",
+      "name": "Dolce",
+      "concentration": "EDP"
+    }
+  ],
+  "creamy": [
+    {
+      "brand": "Yves Saint Laurent",
+      "name": "Libre",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Gucci",
+      "name": "Bloom",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Prada",
+      "name": "La Femme Prada",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Rabanne",
+      "name": "Olympéa",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Elie Saab",
+      "name": "Le Parfum",
+      "concentration": "EDP"
+    }
+  ],
+  "citrusy": [
+    {
+      "brand": "Acqua di Parma",
+      "name": "Colonia Essenza",
+      "concentration": "Cologne"
+    },
+    {
+      "brand": "Annick Goutal",
+      "name": "Eau d'Hadrien",
+      "concentration": ""
+    },
+    {
+      "brand": "Creed",
+      "name": "Himalaya",
+      "concentration": "EDP"
+    },
+    {
+      "brand": "Versace",
+      "name": "Pour Homme",
+      "concentration": "EDT"
+    },
+    {
+      "brand": "Carolina Herrera",
+      "name": "CH",
+      "concentration": "EDT"
+    }
+  ]
+}
