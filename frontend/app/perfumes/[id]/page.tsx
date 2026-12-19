@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FamilySwatch } from "@/components/family-swatch";
+import { LikeButton } from "@/components/my-perfume-buttons";
 import { PerfumeCard } from "@/components/perfume-card";
 import { Badge } from "@/components/ui/badge";
+import { ViewRecorder } from "@/components/view-recorder";
 import { getPerfume, getSimilar } from "@/lib/api";
 import { characterLabel, seasonLabel, sortSeasons, timeLabel } from "@/lib/labels";
 
@@ -41,6 +43,7 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
 
   return (
     <div className="space-y-12">
+      <ViewRecorder perfumeId={perfume.id} />
       <section className="grid gap-8 sm:grid-cols-[2fr_3fr]">
         <FamilySwatch familyCode={perfume.familyCode} family={perfume.family} className="aspect-square" />
         <div className="space-y-4">
@@ -55,6 +58,7 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
               {[perfume.concentration, perfume.releaseYear && `${perfume.releaseYear}년`].filter(Boolean).join(" · ")}
             </p>
           </div>
+          <LikeButton perfumeId={perfume.id} />
           <dl className="divide-y">
             <Row label="계열">{family || <span className="text-muted-foreground">정보 없음</span>}</Row>
             <Row label="계절">
@@ -87,8 +91,8 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
           <p className="text-muted-foreground">아직 추천을 계산하지 않았어요.</p>
         ) : (
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-5">
-            {similar.map((s) => (
-              <PerfumeCard key={s.id} perfume={s}>
+            {similar.map((s, i) => (
+              <PerfumeCard key={s.id} perfume={s} from="similar" position={i + 1}>
                 <p className="mt-1 text-xs leading-snug text-muted-foreground">{s.reason}</p>
               </PerfumeCard>
             ))}

@@ -54,6 +54,8 @@ spring:
 app:
   # 프론트엔드 주소. 로그인 후 돌아갈 곳, 간편 로그인 redirect-uri에 쓴다.
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  # 본 향수 기록을 며칠 보관할지. 매일 새벽 4시(한국 시간)에 이보다 오래된 기록을 지운다 (PerfumeViewCleanup)
+  view-retention-days: 90
 
 server:
   port: 8080

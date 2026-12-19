@@ -32,6 +32,8 @@ public class SecurityConfig {
                         "/api/taste-test/**").permitAll()
                 // 취향 테스트는 로그인 없이 할 수 있다 (로그인했으면 결과를 저장). CSRF 검사는 그대로 한다.
                 .requestMatchers(HttpMethod.POST, "/api/taste-test/result").permitAll()
+                // 본 향수 기록도 로그인 없이 (익명 번호 쿠키로)
+                .requestMatchers(HttpMethod.POST, "/api/perfumes/*/views").permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated())
             // 로그인 시작: /oauth2/authorization/{kakao|google}, 돌아오는 주소: /login/oauth2/code/{kakao|google}

@@ -177,7 +177,7 @@ public final class TasteCalculator {
     }
 
     /** 길이 1로 (0이면 그대로 0). */
-    static double[] l2(double[] v) {
+    public static double[] l2(double[] v) {
         double norm = Math.sqrt(dot(v, v));
         double d = norm == 0 ? 1 : norm;
         double[] out = new double[v.length];

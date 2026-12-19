@@ -113,6 +113,10 @@ erDiagram
     PERFUME ||--o{ SIMILAR_PERFUME : "추천 기준"
     PERFUME ||--o{ SIMILAR_PERFUME : "추천됨"
     users ||--o{ taste_result : "저장한다"
+    users ||--o{ perfume_reaction : "누른다"
+    users |o--o{ perfume_view : "본다"
+    PERFUME ||--o{ perfume_reaction : ""
+    PERFUME ||--o{ perfume_view : ""
 
     BRAND {
         bigint id PK
@@ -169,9 +173,26 @@ erDiagram
         varchar answers "답 id, 질문 순서, ; 구분"
         timestamptz created_at
     }
+    perfume_reaction {
+        bigint id PK
+        bigint user_id FK "회원 (탈퇴하면 함께 삭제)"
+        bigint perfume_id FK
+        varchar reaction "LIKE, DISLIKE"
+        timestamptz created_at
+    }
+    perfume_view {
+        bigint id PK
+        bigint user_id FK "회원이면 (탈퇴하면 함께 삭제)"
+        uuid anonymous_id "비회원이면 무작위 번호 쿠키"
+        bigint perfume_id FK
+        varchar source "SEARCH, SIMILAR, TASTE, HOME, RECOMMEND (모르면 비움)"
+        int position "목록에서 몇 번째 (1부터)"
+        timestamptz created_at
+    }
 ```
 
 `users`는 (provider, provider_id) 조합이 유일합니다. `taste_result`는 로그인한 회원의 취향 테스트 결과입니다.
+`perfume_reaction`은 (user_id, perfume_id)가 유일해서 한 향수에 반응이 하나만 있습니다(LIKE = 하트로 찜, DISLIKE = 추천 카드의 ×). `perfume_view`는 user_id와 anonymous_id 중 하나만 채웁니다(개인정보는 넣지 않음).
 
 ### API
 
@@ -187,8 +208,26 @@ erDiagram
 | `POST /api/taste-test/result` | `{"answers": ["q1a2", ...]}` (질문마다 답 하나) → 유형(`type`: id, name, description, 대표 향수 `representatives` 5개), 추천 향수 `recommendations` 10개(결과 유형의 대표 향수는 빼고, 같은 브랜드 최대 2개. 개수와 상한은 config의 `recommend`), `saved`, `createdAt`. 로그인했으면 결과를 저장. CSRF 토큰 필요. 답이 빠지거나 겹치면 400 |
 | `GET /api/taste-test/types/{id}` | 유형 소개 (공유 페이지 `/taste/types/{id}`용). 없는 유형이면 404 |
 | `GET /api/me/taste-result` | 내 최근 취향 테스트 결과 (저장한 답으로 다시 계산). 로그인 필요, 없으면 404 |
+| `PUT /api/me/reactions/{perfumeId}` | `{"reaction": "LIKE" \| "DISLIKE"}` 좋아요(화면의 하트)·관심 없음(추천 카드의 ×) (있으면 바꿈). 204 |
+| `DELETE /api/me/reactions/{perfumeId}` | 반응 취소. 204 |
+| `GET /api/me/perfumes` | 내 향수 `liked`(하트로 찜), `disliked`(×) (각각 최근 것부터) |
+| `GET /api/me/recommendations?limit=10` | 나를 위한 추천 `perfumes`와 근거 `basis`(`TASTE_TEST`, `PERSONAL`, `POPULAR`). 아래 참고. `limit`은 1~config의 `max_limit` |
+| `GET /api/me/recent-views?limit=10` | 최근 본 향수 (같은 향수는 한 번). 지금은 화면에서 쓰지 않음 |
+| `POST /api/perfumes/{id}/views` | `{"source": "SEARCH", "position": 3}` 본 향수 기록. 로그인 안 했으면 무작위 번호 쿠키(`hn_vid`, HttpOnly, 1년)로 남기고 없으면 새로 줌. 위치가 1~10000 밖이면 비움. 기록은 90일 보관(`app.view-retention-days`), 매일 새벽 4시에 지난 기록 삭제. 204 |
 
-향수 조회와 취향 테스트 API는 로그인 없이 쓸 수 있고, 나머지는 로그인해야 합니다.
+향수 조회, 취향 테스트, 본 향수 기록 API는 로그인 없이 쓸 수 있고, 나머지는 로그인해야 합니다(아니면 401). 상태를 바꾸는 요청(PUT, POST, DELETE)은 모두 CSRF 토큰이 필요하고, 없는 향수면 404입니다.
+향수 화면 링크에 `?from=search&pos=3`처럼 붙이면 상세 화면이 본 향수로 기록하고 주소에서 지웁니다.
+
+**나를 위한 추천**: 설정은 `backend/src/main/resources/recommend/recommend_config.json`(값은 아직 조정하지 않은 첫 값).
+향수 특징은 취향 테스트와 같은 칸(계열·향 느낌·계절)을 쓰고, 사용자 벡터를 이렇게 만들어 코사인 유사도가 높은 순으로 고릅니다.
+
+```
+u = a × 취향 테스트 특징 + (1 − a) × Σ(찜한 향수 특징) − dislike_weight × Σ(관심 없는 향수 특징)   (각 항은 길이 1로 맞춤)
+a = test_half_life / (test_half_life + 찜한 향수 수)      테스트 결과가 없으면 0
+```
+
+하트로 찜한 향수가 `test_half_life`개 쌓이면 테스트 비중이 절반이 됩니다.
+이미 찜했거나 ×를 누른 향수는 빼고, 같은 브랜드는 최대 `brand_cap`개. 테스트 결과도 좋아한 향수도 없으면 인기 순위 순(`POPULAR`)입니다.
 
 **취향 테스트 계산**: `backend/src/main/resources/taste/taste_config.json`(`analysis/taste_config.json`의 복사본)을 읽습니다. 노트북을 다시 실행해 설정이 바뀌면 이 파일로 복사합니다(테스트가 두 파일이 같은지 확인).
 유형은 답으로 만든 사용자 특징과 유형 중심값의 코사인 유사도, 추천은 사용자 특징과 향수 특징의 코사인 유사도로 고릅니다(README 아래 "취향 테스트 유형" 참고). 파이썬과 같은 유형이 나오는지는 config의 예시 29개로 `TasteCalculatorTest`가, 같은 추천 10개(순서·점수)가 나오는지는 노트북이 저장한 정답 파일(`backend/src/test/resources/taste/expected_recommendations.json`, 예시 12개)로 `TasteRecommendationTest`가 확인합니다. 특징이 똑같아 점수가 같은 향수끼리는 순서가 바뀌어도 통과합니다.

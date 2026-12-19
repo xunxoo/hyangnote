@@ -23,8 +23,8 @@ export default async function TasteTypePage({ params }: PageProps<"/taste/types/
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">이 유형의 대표 향수</h2>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-5">
-          {type.representatives.map((p) => (
-            <PerfumeCard key={p.id} perfume={p} />
+          {type.representatives.map((p, i) => (
+            <PerfumeCard key={p.id} perfume={p} from="taste" position={i + 1} />
           ))}
         </div>
       </section>
