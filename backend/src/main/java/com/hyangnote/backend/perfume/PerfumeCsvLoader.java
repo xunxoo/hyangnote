@@ -24,7 +24,7 @@ import com.hyangnote.backend.perfume.PerfumeNote.Position;
 /**
  * 서버가 시작될 때 data/perfumes.csv를 읽어서 DB에 넣는다.
  * 이미 있는 향수(브랜드+이름+농도가 같은 것)는 새로 만들지 않으므로 서버를 여러 번 켜도 중복되지 않는다.
- * 이미 있는 향수는 향 정보(계열, 향 느낌, 계절, 시간대, 설명)만 CSV 값으로 맞춘다. 노트는 고치지 않는다.
+ * 이미 있는 향수는 향 정보(계열, 향 느낌, 계절, 시간대, 설명)와 한글 이름만 CSV 값으로 맞춘다. 노트는 고치지 않는다.
  * 이어서 data/notes_dictionary.csv의 material_family로 노트 묶음을 채운다.
  * 비슷한 향수 계산(SimilarPerfumeService)이 이 데이터를 쓰므로 먼저 실행한다(@Order).
  */
@@ -35,8 +35,9 @@ public class PerfumeCsvLoader implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(PerfumeCsvLoader.class);
     private static final String CSV_PATH = "data/perfumes.csv";
     private static final String DICTIONARY_PATH = "data/notes_dictionary.csv";
-    private static final int OLD_COLUMNS = 9;   // 향 정보 열이 생기기 전 형식
-    private static final int COLUMNS = 16;
+    private static final int OLD_COLUMNS = 9;       // 향 정보 열이 생기기 전 형식
+    private static final int PROFILE_COLUMNS = 16;  // 한글 이름 열이 생기기 전 형식
+    private static final int COLUMNS = 18;          // 끝의 brand_ko, name_ko까지
 
     private final BrandRepository brandRepository;
     private final NoteRepository noteRepository;
@@ -88,7 +89,7 @@ public class PerfumeCsvLoader implements ApplicationRunner {
                 continue;
             }
             List<String> cols = splitCsvLine(line);
-            if (cols.size() != COLUMNS && cols.size() != OLD_COLUMNS) {
+            if (cols.size() != COLUMNS && cols.size() != PROFILE_COLUMNS && cols.size() != OLD_COLUMNS) {
                 // 잘못된 줄 하나 때문에 서버 전체가 안 뜨면 곤란하므로 경고만 남기고 넘어간다.
                 log.warn("perfumes.csv {}번째 줄: 열이 {}개가 아니라 {}개라서 건너뜁니다.", lineNo, COLUMNS, cols.size());
                 continue;
@@ -111,6 +112,9 @@ public class PerfumeCsvLoader implements ApplicationRunner {
 
             Brand brand = brandRepository.findByName(brandName)
                     .orElseGet(() -> brandRepository.save(new Brand(brandName)));
+            if (cols.size() >= COLUMNS) {
+                brand.changeNameKo(blankToNull(cols.get(16)));
+            }
             Perfume existing = perfumeRepository.findByBrandAndNameAndConcentration(brand, name, concentration)
                     .orElse(null);
             if (existing != null) {
@@ -130,7 +134,10 @@ public class PerfumeCsvLoader implements ApplicationRunner {
     }
 
     private static void updateProfile(Perfume perfume, List<String> cols, int lineNo) {
-        if (cols.size() < COLUMNS) {
+        if (cols.size() >= COLUMNS) {
+            perfume.changeNameKo(blankToNull(cols.get(17)));
+        }
+        if (cols.size() < PROFILE_COLUMNS) {
             return;
         }
         Integer popularityRank = null;
