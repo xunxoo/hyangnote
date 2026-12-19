@@ -56,6 +56,9 @@ public class Perfume {
     /** Scento 인기 순위. 1이 가장 유명. 순위가 없는 향수가 많다(null). */
     private Integer popularityRank;
 
+    /** 한글 이름 (예: 상탈 33). 국내에서 흔히 부르는 이름이 있으면 그것. 없으면 null. */
+    private String nameKo;
+
     public Perfume(Brand brand, String name, String concentration, Integer releaseYear, String sourceUrl) {
         this.brand = brand;
         this.name = name;
@@ -74,5 +77,9 @@ public class Perfume {
         this.timesOfDay = timesOfDay;
         this.description = description;
         this.popularityRank = popularityRank;
+    }
+
+    public void changeNameKo(String nameKo) {
+        this.nameKo = nameKo;
     }
 }

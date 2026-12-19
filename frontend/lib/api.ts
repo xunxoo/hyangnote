@@ -9,6 +9,8 @@ export type PerfumeSummary = {
   releaseYear: number | null;
   family: string | null; // 한글 계열
   familyCode: string | null; // Scento 계열 이름 (필터·색 카드용)
+  brandKo: string | null; // 한글 브랜드 이름 (예: 르라보)
+  nameKo: string | null; // 한글 향수 이름 (예: 상탈 33)
 };
 
 export type Page<T> = {
@@ -34,6 +36,8 @@ export type PerfumeDetail = {
   timesOfDay: string[];
   description: string | null;
   familyCode: string | null;
+  brandKo: string | null;
+  nameKo: string | null;
 };
 
 export type SimilarPerfume = {
@@ -45,6 +49,8 @@ export type SimilarPerfume = {
   score: number;
   overlapNotes: string[];
   reason: string;
+  brandKo: string | null;
+  nameKo: string | null;
 };
 
 const BASE = typeof window === "undefined" ? (process.env.BACKEND_URL ?? "http://localhost:8080") : "";

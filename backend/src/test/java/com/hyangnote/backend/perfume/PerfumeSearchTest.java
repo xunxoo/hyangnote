@@ -24,12 +24,12 @@ import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
 class PerfumeSearchTest {
 
     static final String CSV = """
-            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description,popularity_rank
-            Le Test,Santal Alpha,EDP,,로즈,,,,,Wood & Root,,,autumn;winter,,,5
-            Other House,Beta,EDP,,로즈,,,,,Wood & Root,,,spring;summer,,,
-            Santal Works,Gamma,EDT,,레몬,,,,,Sunlit Citrus,,,summer,,,1
-            Other House,Delta 100%,EDP,,레몬,,,,,Sunlit Citrus,,,spring,,,모름
-            Other House,Epsilon_X,EDP,,레몬,,,,,,,,,,,
+            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description,popularity_rank,brand_ko,name_ko
+            Le Test,Santal Alpha,EDP,,로즈,,,,,Wood & Root,,,autumn;winter,,,5,르 테스트,상탈 알파
+            Other House,Beta,EDP,,로즈,,,,,Wood & Root,,,spring;summer,,,,아더 하우스,베타
+            Santal Works,Gamma,EDT,,레몬,,,,,Sunlit Citrus,,,summer,,,1,,
+            Other House,Delta 100%,EDP,,레몬,,,,,Sunlit Citrus,,,spring,,,모름,아더 하우스,
+            Other House,Epsilon_X,EDP,,레몬,,,,,,,,,,,,아더 하우스,
             """;
 
     @Autowired PerfumeService service;
@@ -62,6 +62,22 @@ class PerfumeSearchTest {
         // "santal": 이름(Santal Alpha)과 브랜드(Santal Works) 둘 다
         assertThat(names(service.search("SANTAL", null, null, false, 0, 20))).containsExactly("Santal Alpha", "Gamma");
         assertThat(names(service.search("  other  ", null, null, false, 0, 20))).containsExactly("Beta", "Delta 100%", "Epsilon_X");
+    }
+
+    @Test
+    void 한글_이름과_한글_브랜드로도_찾고_목록에_한글_이름이_나온다() {
+        assertThat(names(service.search("상탈", null, null, false, 0, 20))).containsExactly("Santal Alpha");
+        assertThat(names(service.search("아더 하우스", null, null, false, 0, 20))).containsExactly("Beta", "Delta 100%", "Epsilon_X");
+        PerfumeSummary first = service.search("상탈", null, null, false, 0, 20).content().get(0);
+        assertThat(first.nameKo()).isEqualTo("상탈 알파");
+        assertThat(first.brandKo()).isEqualTo("르 테스트");
+    }
+
+    @Test
+    void 띄어쓰기가_달라도_찾는다() {
+        assertThat(names(service.search("르테스트", null, null, false, 0, 20))).containsExactly("Santal Alpha"); // 저장: 르 테스트
+        assertThat(names(service.search("상 탈알파", null, null, false, 0, 20))).containsExactly("Santal Alpha");
+        assertThat(names(service.search("santalalpha", null, null, false, 0, 20))).containsExactly("Santal Alpha");
     }
 
     @Test

@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Join;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -20,12 +24,16 @@ import com.hyangnote.backend.perfume.PerfumeNote.Position;
 @Transactional(readOnly = true)
 public class PerfumeService {
 
-    /** 목록용: 노트 없이 기본 정보만. family는 한글, familyCode는 Scento 원래 이름(필터·색 카드용). */
+    /**
+     * 목록용: 노트 없이 기본 정보만. family는 한글, familyCode는 Scento 원래 이름(필터·색 카드용).
+     * brandKo, nameKo는 한글 이름 (없으면 null).
+     */
     public record PerfumeSummary(Long id, String brand, String name, String concentration, Integer releaseYear,
-            String family, String familyCode) {
+            String family, String familyCode, String brandKo, String nameKo) {
         static PerfumeSummary from(Perfume p) {
             return new PerfumeSummary(p.getId(), p.getBrand().getName(), p.getName(), p.getConcentration(),
-                    p.getReleaseYear(), SimilarPerfumeService.familyKo(p.getFamily()), p.getFamily());
+                    p.getReleaseYear(), SimilarPerfumeService.familyKo(p.getFamily()), p.getFamily(),
+                    p.getBrand().getNameKo(), p.getNameKo());
         }
     }
 
@@ -39,7 +47,8 @@ public class PerfumeService {
      */
     public record PerfumeDetail(Long id, String brand, String name, String concentration, Integer releaseYear,
             String sourceUrl, Notes notes, String family, String secondaryFamily, List<String> character,
-            List<String> seasons, List<String> timesOfDay, String description, String familyCode) {
+            List<String> seasons, List<String> timesOfDay, String description, String familyCode,
+            String brandKo, String nameKo) {
     }
 
     /** unstaged: 공식 정보에 단계 구분이 없는 노트. */
@@ -65,10 +74,16 @@ public class PerfumeService {
             int size) {
         Specification<Perfume> spec = Specification.unrestricted();
         if (q != null && !q.isBlank()) {
-            String pattern = "%" + escapeLike(q.trim().toLowerCase(Locale.ROOT)) + "%";
-            spec = spec.and((root, query, cb) -> cb.or(
-                    cb.like(cb.lower(root.get("name")), pattern, '\\'),
-                    cb.like(cb.lower(root.join("brand").get("name")), pattern, '\\')));
+            // 영어·한글 이름 모두에서, 대소문자와 띄어쓰기를 무시하고 찾는다 (르라보 = 르 라보, santal33 = Santal 33)
+            String pattern = "%" + escapeLike(q.replaceAll("\\s+", "").toLowerCase(Locale.ROOT)) + "%";
+            spec = spec.and((root, query, cb) -> {
+                Join<Perfume, Brand> brand = root.join("brand");
+                return cb.or(
+                        cb.like(squash(cb, root.get("name")), pattern, '\\'),
+                        cb.like(squash(cb, root.get("nameKo")), pattern, '\\'),
+                        cb.like(squash(cb, brand.get("name")), pattern, '\\'),
+                        cb.like(squash(cb, brand.get("nameKo")), pattern, '\\'));
+            });
         }
         if (family != null && !family.isBlank()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("family"), family.trim()));
@@ -83,6 +98,11 @@ public class PerfumeService {
         Page<Perfume> result = perfumeRepository.findAll(spec, PageRequest.of(page, size, sort));
         return new PageResponse<>(result.getContent().stream().map(PerfumeSummary::from).toList(),
                 result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
+    }
+
+    /** 공백을 빼고 소문자로: lower(replace(값, ' ', '')) */
+    private static Expression<String> squash(CriteriaBuilder cb, Expression<String> value) {
+        return cb.lower(cb.function("replace", String.class, value, cb.literal(" "), cb.literal("")));
     }
 
     /** LIKE의 특수문자(%, _, \)를 글자 그대로 찾도록 바꾼다. */
@@ -110,7 +130,7 @@ public class PerfumeService {
                 p.getReleaseYear(), p.getSourceUrl(), new Notes(top, middle, base, unstaged),
                 SimilarPerfumeService.familyKo(p.getFamily()), SimilarPerfumeService.familyKo(p.getSecondaryFamily()),
                 splitList(p.getCharacter()), splitList(p.getSeasons()), splitList(p.getTimesOfDay()),
-                p.getDescription(), p.getFamily());
+                p.getDescription(), p.getFamily(), p.getBrand().getNameKo(), p.getNameKo());
     }
 
     /** DB에 ';'로 이어 붙여 저장한 목록 값을 나눈다. 없으면 빈 목록. */

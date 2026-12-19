@@ -22,7 +22,14 @@ public class Brand {
     @Column(nullable = false, unique = true)
     private String name;
 
+    /** 한국에서 쓰는 한글 이름 (예: 르라보). 없으면 null. */
+    private String nameKo;
+
     public Brand(String name) {
         this.name = name;
+    }
+
+    public void changeNameKo(String nameKo) {
+        this.nameKo = nameKo;
     }
 }
