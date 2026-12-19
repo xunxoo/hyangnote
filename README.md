@@ -40,6 +40,28 @@ JPA는 엔티티와 테이블이 맞는지 검사만 하므로(`ddl-auto: valida
 - 이미 적용된 파일(V1 등)은 고치지 않습니다. 고치면 Flyway가 체크섬이 다르다며 서버를 멈춥니다.
 - 로컬 DB를 처음부터 다시 만들려면 `docker compose down -v` 후 `docker compose up -d` (향수 데이터는 서버가 CSV에서 다시 넣습니다).
 
+## 간편 로그인 설정 (카카오·구글)
+
+아이디·비밀번호 가입은 없고 카카오·구글 간편 로그인만 씁니다. 키가 없으면 백엔드가 뜨지 않습니다.
+
+1. `backend/application-secret.example.yml`을 같은 폴더에 `application-secret.yml`로 복사하고 키 4개를 채웁니다. 이 파일은 `.gitignore`에 있어서 깃허브에 올라가지 않습니다. (배포 때는 같은 이름의 환경변수로 넣습니다)
+2. 카카오 디벨로퍼스
+   - 카카오 로그인 활성화, Client Secret 활성화
+   - 리다이렉트 URI: `http://localhost:3000/login/oauth2/code/kakao`
+   - 동의항목: **닉네임(profile_nickname)만** 켭니다
+3. Google Cloud Console (OAuth 클라이언트, 웹 애플리케이션)
+   - 승인된 리디렉션 URI: `http://localhost:3000/login/oauth2/code/google`
+   - 범위는 `profile`만 씁니다 (이메일을 받지 않음)
+4. 백엔드와 프론트엔드를 띄우고 http://localhost:3000/login 에서 로그인합니다.
+
+동작 방식:
+
+- 로그인 버튼은 `/oauth2/authorization/{kakao|google}`로 가고, 카카오·구글은 로그인 후 `/login/oauth2/code/{kakao|google}`로 돌려보냅니다. 둘 다 프론트(3000) 주소이고 Next.js가 백엔드로 넘깁니다(`next.config.ts`의 rewrites). 그래서 로그인 쿠키가 프론트 주소에 생깁니다.
+- 로그인 상태는 세션(HttpOnly 쿠키 `JSESSIONID`)으로 유지합니다. 세션은 서버 메모리에 있어서 백엔드를 다시 켜면 다시 로그인해야 합니다.
+- 로그아웃·탈퇴처럼 상태를 바꾸는 요청은 CSRF 토큰이 필요합니다. 서버가 준 `XSRF-TOKEN` 쿠키 값을 `X-XSRF-TOKEN` 헤더로 보냅니다 (`frontend/lib/auth.ts`).
+- 탈퇴할 때 카카오·구글 연결 끊기는 로그인 때 받은 토큰이 서버 메모리에 있을 때만 됩니다. 백엔드를 다시 켠 뒤에 탈퇴하면 연결 끊기는 건너뛰고 회원 정보만 지웁니다.
+- 관리자 권한(ADMIN)은 화면이 없어서 DB에서 직접 바꿉니다: `update users set role = 'ADMIN' where id = ...;`
+
 ## 프론트엔드 실행
 
 필요한 것: Node.js 20.9 이상. 백엔드를 먼저 켜 둡니다(위 "로컬 실행").
@@ -128,7 +150,17 @@ erDiagram
         double score
         varchar overlap_notes "겹치는 노트, ; 구분"
     }
+    users {
+        bigint id PK
+        varchar provider "KAKAO, GOOGLE"
+        varchar provider_id "그 서비스의 회원 번호"
+        varchar nickname
+        varchar role "USER, ADMIN"
+        timestamptz created_at "가입일"
+    }
 ```
+
+`users`는 (provider, provider_id) 조합이 유일합니다. 아직 다른 테이블과 연결되지 않습니다.
 
 ### API
 
@@ -137,6 +169,11 @@ erDiagram
 | `GET /api/perfumes?q=&family=&season=&sort=&page=0&size=20` | 향수 목록 (페이지). `q`: 이름·브랜드 검색(대소문자 무시), `family`: 주 계열(Scento 이름, 예: `Wood & Root`), `season`: `spring`·`summer`·`autumn`·`winter`. `sort`: `id`(기본, CSV 순서) 또는 `popular`(Scento 인기 순위 순, 순위 없는 향수는 뒤). `page`는 0부터, `size`는 1~100(기본 20). 응답: `content`(id, brand, name, concentration, releaseYear, family, familyCode), `page`, `size`, `totalElements`, `totalPages`. |
 | `GET /api/perfumes/{id}` | 향수 상세. `notes.top / middle / base / unstaged`, 주·보조 계열(`family`, `secondaryFamily`, 한글), 향 느낌(`character`), 계절(`seasons`), 시간대(`timesOfDay`), 설명(`description`) 포함. 향 느낌·계절·시간대·설명은 Scento 원문(영어). 없는 id면 404 |
 | `GET /api/perfumes/{id}/similar?limit=10` | 비슷한 향수. 아래 참고 |
+| `GET /api/me` | 내 정보(`provider`: kakao·google, `nickname`, `role`, `createdAt`). 로그인 안 했으면 401 |
+| `POST /api/logout` | 로그아웃. CSRF 토큰 필요. 204 |
+| `DELETE /api/me` | 회원 탈퇴: 카카오·구글 연결 끊기(가능할 때) + 회원 정보 삭제 + 로그아웃. CSRF 토큰 필요. 204 |
+
+향수 조회 API는 로그인 없이 쓸 수 있고, 나머지는 로그인해야 합니다.
 
 ### 비슷한 향수 API
 
