@@ -1,0 +1,2001 @@
+{
+  "description": "취향 테스트: 향수 특징(노트 묶음 비율 + 향 느낌 + 계절)을 K-means로 묶은 유형과 질문 점수표",
+  "features": {
+    "family": [
+      "Amber",
+      "Aromatic herb",
+      "Citrus",
+      "Earth & moss",
+      "Floral",
+      "Fruit",
+      "Gourmand",
+      "Green",
+      "Marine & mineral",
+      "Musk",
+      "Oud",
+      "Powdery",
+      "Resin & incense",
+      "Smoke & leather",
+      "Spice",
+      "White floral",
+      "Wood"
+    ],
+    "character": [
+      "amber",
+      "citrusy",
+      "clean",
+      "creamy",
+      "earthy",
+      "floral",
+      "fresh",
+      "fruity",
+      "green",
+      "herbal",
+      "leathery",
+      "musky",
+      "powdery",
+      "resinous",
+      "rich",
+      "salty",
+      "smoky",
+      "spicy",
+      "sweet",
+      "warm",
+      "woody"
+    ],
+    "season": [
+      "spring",
+      "summer",
+      "autumn",
+      "winter"
+    ]
+  },
+  "block_weights": {
+    "family": 3.0,
+    "character": 0.7,
+    "season": 0.5
+  },
+  "scoring": "고른 답마다 scores × weight를 칸별로 더함 → 덩어리(family, character, season)별로 길이 1로 맞추고(0이면 그대로) block_weights를 곱해 이어 붙인 사용자 특징 → 유형 centroid와 코사인 유사도가 가장 큰 유형. centroid는 features의 family, character, season 순서로 이어 붙인 값",
+  "recommendation": "추천은 유형이 아니라 사용자 특징과 향수 특징(같은 방식: family는 노트의 material_family 개수, character·season은 있으면 1)의 코사인 유사도로 한다. 유형은 결과 이름·공유용. 점수가 큰 순(같으면 CSV 순서), 결과 유형의 대표 향수는 빼고, 같은 브랜드는 최대 recommend.brand_cap개, recommend.count개",
+  "recommend": {
+    "count": 10,
+    "brand_cap": 2
+  },
+  "kmeans": {
+    "k": 9,
+    "n_init": 100,
+    "random_state": 0,
+    "silhouette": 0.1113
+  },
+  "types": [
+    {
+      "id": "woody",
+      "name": "원목 서재의 오후형",
+      "description": "샌달우드·시더 같은 부드러운 나무 향. 차분하고 세련된 분위기를 좋아해요.",
+      "perfume_count": 110,
+      "representative_perfumes": [
+        {
+          "brand": "Le Labo",
+          "name": "Santal 33",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Byredo",
+          "name": "Mojave Ghost",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Diptyque",
+          "name": "Tam Dao",
+          "concentration": "EDT"
+        },
+        {
+          "brand": "Montblanc",
+          "name": "Explorer",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Frédéric Malle",
+          "name": "Vetiver Extraordinaire",
+          "concentration": "EDP"
+        }
+      ],
+      "centroid": [
+        0.52633,
+        0.158419,
+        0.241592,
+        0.589875,
+        0.264628,
+        0.377748,
+        0.215117,
+        0.335348,
+        0.12115,
+        0.407815,
+        0.082356,
+        0.449461,
+        0.128156,
+        0.305012,
+        0.596322,
+        0.406211,
+        1.463118,
+        0.052227,
+        0.035,
+        0.012727,
+        0.022273,
+        0.078666,
+        0.136818,
+        0.08053,
+        0.076364,
+        0.067803,
+        0.015909,
+        0.025947,
+        0.044545,
+        0.105,
+        0.025455,
+        0.003182,
+        0.015909,
+        0.045038,
+        0.10231,
+        0.019091,
+        0.167265,
+        0.253666,
+        0.278768,
+        0.123933,
+        0.28841,
+        0.167691
+      ]
+    },
+    {
+      "id": "herbal",
+      "name": "비 온 뒤 숲 산책형",
+      "description": "허브와 풀잎, 솔잎 냄새. 차분하고 시원한 자연의 향을 좋아해요.",
+      "perfume_count": 168,
+      "representative_perfumes": [
+        {
+          "brand": "Dior",
+          "name": "Eau Sauvage",
+          "concentration": "EDT"
+        },
+        {
+          "brand": "Creed",
+          "name": "Green Irish Tweed",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Acqua di Parma",
+          "name": "Colonia Intensa",
+          "concentration": "Cologne"
+        },
+        {
+          "brand": "Hugo Boss",
+          "name": "HUGO Man",
+          "concentration": "EDT"
+        },
+        {
+          "brand": "Dolce&Gabbana",
+          "name": "K by Dolce&Gabbana",
+          "concentration": "EDP"
+        }
+      ],
+      "centroid": [
+        0.334577,
+        1.58554,
+        1.010667,
+        0.536423,
+        0.293483,
+        0.196579,
+        0.334278,
+        0.280822,
+        0.140588,
+        0.218807,
+        0.045085,
+        0.164349,
+        0.169395,
+        0.157733,
+        0.607644,
+        0.21322,
+        0.810852,
+        0.008333,
+        0.158978,
+        -0.0,
+        0.002083,
+        0.048239,
+        0.09375,
+        0.342956,
+        0.020833,
+        0.052083,
+        0.297123,
+        0.0,
+        0.010417,
+        0.025,
+        0.014583,
+        0.0,
+        0.016667,
+        0.0125,
+        0.075,
+        0.029167,
+        0.104167,
+        0.083656,
+        0.293695,
+        0.274794,
+        0.266337,
+        0.018901
+      ]
+    },
+    {
+      "id": "spicy",
+      "name": "향신료 시장 산책형",
+      "description": "후추·카다멈 같은 향신료와 흙내음. 따뜻하면서 개성 있는 향을 좋아해요.",
+      "perfume_count": 215,
+      "representative_perfumes": [
+        {
+          "brand": "Yves Saint Laurent",
+          "name": "La Nuit de L'Homme",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Versace",
+          "name": "Dylan Blue",
+          "concentration": "EDT"
+        },
+        {
+          "brand": "Hugo Boss",
+          "name": "Boss Bottled",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Issey Miyake",
+          "name": "L'Eau d'Issey Pour Homme",
+          "concentration": "EDT"
+        },
+        {
+          "brand": "Moschino",
+          "name": "Toy Boy",
+          "concentration": "EDP"
+        }
+      ],
+      "centroid": [
+        0.441285,
+        0.31215,
+        0.830919,
+        0.81734,
+        0.376404,
+        0.23021,
+        0.464693,
+        0.165811,
+        0.044433,
+        0.281712,
+        0.134935,
+        0.126795,
+        0.228987,
+        0.230968,
+        1.732792,
+        0.296557,
+        0.567136,
+        0.018159,
+        0.125349,
+        -0.0,
+        0.004884,
+        0.097926,
+        0.138372,
+        0.105814,
+        0.024419,
+        0.013023,
+        0.029302,
+        0.001628,
+        0.006512,
+        0.029302,
+        0.026298,
+        0.001628,
+        0.001628,
+        0.014651,
+        0.318449,
+        0.057229,
+        0.318449,
+        0.063488,
+        0.280619,
+        0.126211,
+        0.290486,
+        0.164274
+      ]
+    },
+    {
+      "id": "fruity",
+      "name": "과일 바구니 피크닉형",
+      "description": "잘 익은 과일과 꽃이 어우러진 화사함. 밝고 사랑스러운 분위기를 좋아해요.",
+      "perfume_count": 190,
+      "representative_perfumes": [
+        {
+          "brand": "Creed",
+          "name": "Aventus",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Yves Saint Laurent",
+          "name": "Mon Paris",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Lancôme",
+          "name": "Idôle",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Marc Jacobs",
+          "name": "Daisy Eau So Fresh",
+          "concentration": "EDT"
+        },
+        {
+          "brand": "Carolina Herrera",
+          "name": "Very Good Girl",
+          "concentration": "EDP"
+        }
+      ],
+      "centroid": [
+        0.340488,
+        0.059483,
+        0.720241,
+        0.443974,
+        0.886505,
+        1.714721,
+        0.584826,
+        0.107187,
+        0.026482,
+        0.539216,
+        0.053758,
+        0.181691,
+        0.092247,
+        0.085449,
+        0.22171,
+        0.500977,
+        0.522349,
+        0.012895,
+        0.158421,
+        0.009211,
+        0.027632,
+        0.055833,
+        0.296162,
+        0.057105,
+        0.329605,
+        0.016579,
+        0.009211,
+        0.001842,
+        0.033158,
+        0.047895,
+        0.012895,
+        -0.0,
+        0.0,
+        0.005526,
+        0.025789,
+        0.088706,
+        0.12739,
+        0.078223,
+        0.289017,
+        0.255591,
+        0.287156,
+        0.033426
+      ]
+    },
+    {
+      "id": "resinous",
+      "name": "오래된 성당의 촛불형",
+      "description": "송진·인센스의 깊은 향. 묵직하고 신비로운 분위기를 좋아해요.",
+      "perfume_count": 100,
+      "representative_perfumes": [
+        {
+          "brand": "Parfums de Marly",
+          "name": "Herod",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Yves Saint Laurent",
+          "name": "Babycat",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Amouage",
+          "name": "Honour Man",
+          "concentration": ""
+        },
+        {
+          "brand": "Etat Libre d'Orange",
+          "name": "Fat Electrician",
+          "concentration": ""
+        },
+        {
+          "brand": "James Heeley",
+          "name": "Cardinal",
+          "concentration": "EDP"
+        }
+      ],
+      "centroid": [
+        0.293865,
+        0.216554,
+        0.258948,
+        0.61942,
+        0.399702,
+        0.147665,
+        0.541285,
+        0.127354,
+        0.007746,
+        0.23875,
+        0.174481,
+        0.153395,
+        1.636737,
+        0.363064,
+        0.823757,
+        0.276256,
+        0.691668,
+        0.014,
+        0.028,
+        0.0,
+        0.0105,
+        0.077,
+        0.133,
+        0.0385,
+        0.0175,
+        0.014,
+        0.0315,
+        0.0035,
+        0.0105,
+        0.0245,
+        0.309083,
+        0.0035,
+        0.0035,
+        0.0315,
+        0.123041,
+        0.077541,
+        0.340583,
+        0.105,
+        0.23094,
+        0.020207,
+        0.301651,
+        0.281444
+      ]
+    },
+    {
+      "id": "sweet",
+      "name": "디저트 카페형",
+      "description": "바닐라·캐러멜 같은 달콤함과 따뜻함. 다정하고 포근한 향을 좋아해요.",
+      "perfume_count": 178,
+      "representative_perfumes": [
+        {
+          "brand": "Kilian Paris",
+          "name": "Angels' Share",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Yves Saint Laurent",
+          "name": "Black Opium",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Dior",
+          "name": "Hypnotic Poison",
+          "concentration": "EDT"
+        },
+        {
+          "brand": "Elie Saab",
+          "name": "Girl of Now",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Carolina Herrera",
+          "name": "Good Girl Blush",
+          "concentration": "EDP"
+        }
+      ],
+      "centroid": [
+        0.182858,
+        0.253159,
+        0.344906,
+        0.33325,
+        0.257774,
+        0.307142,
+        2.189117,
+        0.078261,
+        0.04076,
+        0.202516,
+        0.053771,
+        0.193847,
+        0.160566,
+        0.165789,
+        0.369305,
+        0.364998,
+        0.374408,
+        0.020271,
+        0.057022,
+        0.001966,
+        0.023596,
+        0.03736,
+        0.150351,
+        0.051124,
+        0.06353,
+        0.011798,
+        0.05309,
+        0.001966,
+        0.021629,
+        0.041292,
+        0.023596,
+        0.001966,
+        0.009831,
+        0.021629,
+        0.0658,
+        0.35189,
+        0.328295,
+        0.049157,
+        0.2384,
+        0.040544,
+        0.299974,
+        0.25943
+      ]
+    },
+    {
+      "id": "floral",
+      "name": "장미 정원 산책형",
+      "description": "장미·아이리스 같은 꽃 그 자체의 향. 로맨틱하고 클래식한 분위기를 좋아해요.",
+      "perfume_count": 156,
+      "representative_perfumes": [
+        {
+          "brand": "Byredo",
+          "name": "Bal d'Afrique",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Viktor&Rolf",
+          "name": "Flowerbomb",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Narciso Rodriguez",
+          "name": "For Her",
+          "concentration": "EDT"
+        },
+        {
+          "brand": "Salvatore Ferragamo",
+          "name": "Signorina",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Dolce&Gabbana",
+          "name": "Dolce",
+          "concentration": "EDP"
+        }
+      ],
+      "centroid": [
+        0.272627,
+        0.121697,
+        0.53364,
+        0.419138,
+        1.825507,
+        0.304898,
+        0.586145,
+        0.133798,
+        0.005234,
+        0.567645,
+        0.073352,
+        0.325663,
+        0.097957,
+        0.042405,
+        0.180151,
+        0.66363,
+        0.538429,
+        0.017949,
+        0.121154,
+        0.020886,
+        0.073765,
+        0.053846,
+        0.353012,
+        0.089744,
+        0.065064,
+        0.022436,
+        0.029167,
+        0.002244,
+        0.065758,
+        0.08336,
+        0.017949,
+        0.002244,
+        0.0,
+        0.004487,
+        0.040385,
+        0.105796,
+        0.130475,
+        0.090438,
+        0.289507,
+        0.228441,
+        0.284974,
+        0.061066
+      ]
+    },
+    {
+      "id": "creamy",
+      "name": "하얀 꽃다발형",
+      "description": "재스민·튜베로즈 같은 하얀 꽃의 크리미한 향. 우아하고 성숙한 분위기를 좋아해요.",
+      "perfume_count": 173,
+      "representative_perfumes": [
+        {
+          "brand": "Yves Saint Laurent",
+          "name": "Libre",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Gucci",
+          "name": "Bloom",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Prada",
+          "name": "La Femme Prada",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Rabanne",
+          "name": "Olympéa",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Elie Saab",
+          "name": "Le Parfum",
+          "concentration": "EDP"
+        }
+      ],
+      "centroid": [
+        0.303795,
+        0.070973,
+        0.446056,
+        0.367418,
+        0.320596,
+        0.441394,
+        0.670452,
+        0.078353,
+        0.021371,
+        0.382064,
+        0.030681,
+        0.163935,
+        0.128797,
+        0.063093,
+        0.180002,
+        2.06238,
+        0.457122,
+        0.024277,
+        0.09104,
+        0.006069,
+        0.313404,
+        0.051517,
+        0.353867,
+        0.040462,
+        0.085284,
+        0.010116,
+        0.006069,
+        0.0,
+        0.030347,
+        0.034393,
+        0.010116,
+        -0.0,
+        0.0,
+        0.006069,
+        0.026301,
+        0.117341,
+        0.121387,
+        0.059609,
+        0.282001,
+        0.125148,
+        0.290175,
+        0.165027
+      ]
+    },
+    {
+      "id": "citrusy",
+      "name": "햇살 아래 레모네이드형",
+      "description": "상큼한 시트러스와 깨끗한 공기. 가볍고 산뜻한 첫인상을 좋아해요.",
+      "perfume_count": 189,
+      "representative_perfumes": [
+        {
+          "brand": "Acqua di Parma",
+          "name": "Colonia Essenza",
+          "concentration": "Cologne"
+        },
+        {
+          "brand": "Annick Goutal",
+          "name": "Eau d'Hadrien",
+          "concentration": ""
+        },
+        {
+          "brand": "Creed",
+          "name": "Himalaya",
+          "concentration": "EDP"
+        },
+        {
+          "brand": "Versace",
+          "name": "Pour Homme",
+          "concentration": "EDT"
+        },
+        {
+          "brand": "Carolina Herrera",
+          "name": "CH",
+          "concentration": "EDT"
+        }
+      ],
+      "centroid": [
+        0.322084,
+        0.252207,
+        1.907731,
+        0.486746,
+        0.293827,
+        0.213359,
+        0.415307,
+        0.223948,
+        0.079767,
+        0.571992,
+        0.024321,
+        0.173547,
+        0.122838,
+        0.071604,
+        0.232732,
+        0.683589,
+        0.557602,
+        0.022222,
+        0.346869,
+        0.007407,
+        0.05,
+        0.065101,
+        0.201852,
+        0.26724,
+        0.042593,
+        0.044444,
+        0.046583,
+        0.001852,
+        0.033333,
+        0.031481,
+        0.011111,
+        -0.0,
+        0.009259,
+        0.007407,
+        0.02963,
+        0.048148,
+        0.062963,
+        0.068519,
+        0.295541,
+        0.287904,
+        0.258128,
+        0.007637
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "text": "주말에 한나절 쉬러 간다면 어디로 가고 싶나요?",
+      "answers": [
+        {
+          "id": "q1a1",
+          "text": "햇살 좋은 바닷가",
+          "weight": 0.522,
+          "scores": {
+            "family": {
+              "Citrus": 2,
+              "Marine & mineral": 1,
+              "Fruit": 1
+            },
+            "character": {
+              "fresh": 1,
+              "citrusy": 1
+            },
+            "season": {
+              "summer": 1
+            }
+          }
+        },
+        {
+          "id": "q1a2",
+          "text": "비 온 뒤 숲길",
+          "weight": 0.522,
+          "scores": {
+            "family": {
+              "Aromatic herb": 1,
+              "Green": 1,
+              "Wood": 1,
+              "Earth & moss": 1
+            },
+            "character": {
+              "herbal": 1,
+              "woody": 1
+            }
+          }
+        },
+        {
+          "id": "q1a3",
+          "text": "꽃이 활짝 핀 정원",
+          "weight": 0.522,
+          "scores": {
+            "family": {
+              "Floral": 2,
+              "White floral": 1,
+              "Fruit": 1
+            },
+            "character": {
+              "floral": 2
+            },
+            "season": {
+              "spring": 1
+            }
+          }
+        },
+        {
+          "id": "q1a4",
+          "text": "따뜻한 디저트 카페",
+          "weight": 0.522,
+          "scores": {
+            "family": {
+              "Gourmand": 2,
+              "Spice": 1
+            },
+            "character": {
+              "sweet": 1,
+              "warm": 1
+            }
+          }
+        },
+        {
+          "id": "q1a5",
+          "text": "촛불 켜진 오래된 성당",
+          "weight": 0.3205,
+          "scores": {
+            "family": {
+              "Resin & incense": 2,
+              "Wood": 1
+            },
+            "character": {
+              "resinous": 1,
+              "woody": 1
+            },
+            "season": {
+              "winter": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "가장 좋아하는 계절은?",
+      "answers": [
+        {
+          "id": "q2a1",
+          "text": "봄",
+          "weight": 0.6141,
+          "scores": {
+            "family": {
+              "Floral": 1,
+              "Fruit": 1
+            },
+            "character": {
+              "floral": 1
+            },
+            "season": {
+              "spring": 2
+            }
+          }
+        },
+        {
+          "id": "q2a2",
+          "text": "여름",
+          "weight": 0.6141,
+          "scores": {
+            "family": {
+              "Citrus": 1,
+              "Aromatic herb": 1
+            },
+            "character": {
+              "fresh": 1
+            },
+            "season": {
+              "summer": 2
+            }
+          }
+        },
+        {
+          "id": "q2a3",
+          "text": "가을",
+          "weight": 0.6141,
+          "scores": {
+            "family": {
+              "Spice": 1,
+              "Wood": 1
+            },
+            "character": {
+              "warm": 1,
+              "woody": 1
+            },
+            "season": {
+              "autumn": 2
+            }
+          }
+        },
+        {
+          "id": "q2a4",
+          "text": "겨울",
+          "weight": 0.7225,
+          "scores": {
+            "family": {
+              "Gourmand": 1,
+              "Resin & incense": 1
+            },
+            "character": {
+              "warm": 1
+            },
+            "season": {
+              "winter": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "사람들에게 어떤 분위기로 보이고 싶나요?",
+      "answers": [
+        {
+          "id": "q3a1",
+          "text": "산뜻하고 깔끔한",
+          "weight": 0.6141,
+          "scores": {
+            "family": {
+              "Citrus": 1,
+              "Aromatic herb": 1,
+              "Musk": 1
+            },
+            "character": {
+              "fresh": 1,
+              "clean": 1
+            }
+          }
+        },
+        {
+          "id": "q3a2",
+          "text": "차분하고 세련된",
+          "weight": 0.2315,
+          "scores": {
+            "family": {
+              "Wood": 2,
+              "Musk": 1,
+              "Powdery": 1
+            },
+            "character": {
+              "woody": 1,
+              "powdery": 1
+            }
+          }
+        },
+        {
+          "id": "q3a3",
+          "text": "화사하고 사랑스러운",
+          "weight": 0.6141,
+          "scores": {
+            "family": {
+              "Fruit": 1,
+              "Floral": 1,
+              "Gourmand": 1
+            },
+            "character": {
+              "fruity": 1,
+              "floral": 1
+            }
+          }
+        },
+        {
+          "id": "q3a4",
+          "text": "우아하고 성숙한",
+          "weight": 0.7225,
+          "scores": {
+            "family": {
+              "White floral": 2,
+              "Floral": 1
+            },
+            "character": {
+              "creamy": 1,
+              "floral": 1
+            }
+          }
+        },
+        {
+          "id": "q3a5",
+          "text": "깊고 신비로운",
+          "weight": 0.6141,
+          "scores": {
+            "family": {
+              "Resin & incense": 1,
+              "Spice": 1,
+              "Oud": 1
+            },
+            "character": {
+              "resinous": 1,
+              "warm": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "text": "카페에서 끌리는 음료는?",
+      "answers": [
+        {
+          "id": "q4a1",
+          "text": "레몬에이드",
+          "weight": 0.4437,
+          "scores": {
+            "family": {
+              "Citrus": 2,
+              "Fruit": 1
+            },
+            "character": {
+              "citrusy": 1
+            }
+          }
+        },
+        {
+          "id": "q4a2",
+          "text": "민트·로즈마리 허브티",
+          "weight": 0.2724,
+          "scores": {
+            "family": {
+              "Aromatic herb": 2,
+              "Green": 1
+            },
+            "character": {
+              "herbal": 1
+            }
+          }
+        },
+        {
+          "id": "q4a3",
+          "text": "바닐라 라떼",
+          "weight": 0.7225,
+          "scores": {
+            "family": {
+              "Gourmand": 2,
+              "White floral": 1
+            },
+            "character": {
+              "sweet": 1,
+              "creamy": 1
+            }
+          }
+        },
+        {
+          "id": "q4a4",
+          "text": "시나몬 짜이",
+          "weight": 0.6141,
+          "scores": {
+            "family": {
+              "Spice": 2,
+              "Gourmand": 1
+            },
+            "character": {
+              "spicy": 1,
+              "warm": 1
+            }
+          }
+        },
+        {
+          "id": "q4a5",
+          "text": "따뜻한 장미 꽃차",
+          "weight": 0.4437,
+          "scores": {
+            "family": {
+              "Floral": 2,
+              "Fruit": 1
+            },
+            "character": {
+              "floral": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "text": "이건 정말 싫다! 하는 냄새는?",
+      "answers": [
+        {
+          "id": "q5a1",
+          "text": "너무 달달한 사탕 냄새",
+          "weight": 1.0,
+          "scores": {
+            "family": {
+              "Gourmand": -2,
+              "Fruit": -1
+            },
+            "character": {
+              "sweet": -1
+            }
+          }
+        },
+        {
+          "id": "q5a2",
+          "text": "진한 꽃집 냄새",
+          "weight": 1.0,
+          "scores": {
+            "family": {
+              "White floral": -1,
+              "Floral": -1
+            },
+            "character": {
+              "floral": -1
+            }
+          }
+        },
+        {
+          "id": "q5a3",
+          "text": "풀·흙 냄새",
+          "weight": 1.0,
+          "scores": {
+            "family": {
+              "Green": -1,
+              "Earth & moss": -1,
+              "Aromatic herb": -1
+            },
+            "character": {
+              "earthy": -1
+            }
+          }
+        },
+        {
+          "id": "q5a4",
+          "text": "맵고 무거운 냄새",
+          "weight": 1.0,
+          "scores": {
+            "family": {
+              "Spice": -1,
+              "Resin & incense": -1
+            },
+            "character": {
+              "spicy": -1
+            }
+          }
+        },
+        {
+          "id": "q5a5",
+          "text": "시큼한 냄새",
+          "weight": 1.0,
+          "scores": {
+            "family": {
+              "Citrus": -2
+            },
+            "character": {
+              "citrusy": -1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "text": "향수를 가장 뿌리고 싶은 때는?",
+      "answers": [
+        {
+          "id": "q6a1",
+          "text": "출근·등교할 때",
+          "weight": 0.85,
+          "scores": {
+            "family": {
+              "Citrus": 1,
+              "Wood": 1,
+              "Musk": 1
+            },
+            "character": {
+              "fresh": 1,
+              "clean": 1
+            }
+          }
+        },
+        {
+          "id": "q6a2",
+          "text": "데이트할 때",
+          "weight": 0.85,
+          "scores": {
+            "family": {
+              "White floral": 1,
+              "Fruit": 1,
+              "Floral": 1
+            },
+            "character": {
+              "floral": 1
+            }
+          }
+        },
+        {
+          "id": "q6a3",
+          "text": "저녁 약속이나 파티",
+          "weight": 1.0,
+          "scores": {
+            "family": {
+              "Spice": 1,
+              "Amber": 1,
+              "Gourmand": 1
+            },
+            "character": {
+              "warm": 1,
+              "sweet": 1
+            }
+          }
+        },
+        {
+          "id": "q6a4",
+          "text": "혼자 쉴 때",
+          "weight": 0.7225,
+          "scores": {
+            "family": {
+              "Wood": 1,
+              "Resin & incense": 1,
+              "Musk": 1
+            },
+            "character": {
+              "woody": 1,
+              "musky": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "text": "가장 좋아하는 옷의 느낌은?",
+      "answers": [
+        {
+          "id": "q7a1",
+          "text": "빳빳한 흰 셔츠",
+          "weight": 0.85,
+          "scores": {
+            "family": {
+              "Citrus": 1,
+              "Aromatic herb": 1
+            },
+            "character": {
+              "clean": 1,
+              "fresh": 1
+            }
+          }
+        },
+        {
+          "id": "q7a2",
+          "text": "부드러운 캐시미어 니트",
+          "weight": 0.7225,
+          "scores": {
+            "family": {
+              "Wood": 1,
+              "Musk": 1,
+              "Powdery": 1
+            },
+            "character": {
+              "powdery": 1,
+              "warm": 1
+            }
+          }
+        },
+        {
+          "id": "q7a3",
+          "text": "하늘하늘한 실크 원피스",
+          "weight": 0.6141,
+          "scores": {
+            "family": {
+              "White floral": 2,
+              "Floral": 1
+            },
+            "character": {
+              "creamy": 1,
+              "floral": 1
+            }
+          }
+        },
+        {
+          "id": "q7a4",
+          "text": "낡은 가죽 재킷",
+          "weight": 0.522,
+          "scores": {
+            "family": {
+              "Smoke & leather": 1,
+              "Resin & incense": 1,
+              "Spice": 1
+            },
+            "character": {
+              "leathery": 1,
+              "smoky": 1
+            }
+          }
+        },
+        {
+          "id": "q7a5",
+          "text": "편한 리넨 셔츠",
+          "weight": 0.85,
+          "scores": {
+            "family": {
+              "Green": 1,
+              "Aromatic herb": 1,
+              "Wood": 1
+            },
+            "character": {
+              "herbal": 1,
+              "green": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "text": "여행을 간다면 어디로?",
+      "answers": [
+        {
+          "id": "q8a1",
+          "text": "지중해 해변 마을",
+          "weight": 0.522,
+          "scores": {
+            "family": {
+              "Citrus": 1,
+              "Aromatic herb": 1,
+              "Marine & mineral": 1
+            },
+            "character": {
+              "citrusy": 1,
+              "fresh": 1
+            }
+          }
+        },
+        {
+          "id": "q8a2",
+          "text": "교토의 이끼 정원",
+          "weight": 0.3205,
+          "scores": {
+            "family": {
+              "Wood": 2,
+              "Earth & moss": 1,
+              "Green": 1
+            },
+            "character": {
+              "woody": 1,
+              "earthy": 1
+            }
+          }
+        },
+        {
+          "id": "q8a3",
+          "text": "파리의 꽃집 골목",
+          "weight": 0.2724,
+          "scores": {
+            "family": {
+              "Floral": 2,
+              "Powdery": 1
+            },
+            "character": {
+              "floral": 1,
+              "powdery": 1
+            }
+          }
+        },
+        {
+          "id": "q8a4",
+          "text": "마라케시 향신료 시장",
+          "weight": 0.6141,
+          "scores": {
+            "family": {
+              "Spice": 2,
+              "Resin & incense": 1,
+              "Amber": 1
+            },
+            "character": {
+              "spicy": 1,
+              "warm": 1
+            }
+          }
+        },
+        {
+          "id": "q8a5",
+          "text": "하와이 열대 섬",
+          "weight": 0.7225,
+          "scores": {
+            "family": {
+              "Fruit": 1,
+              "White floral": 1,
+              "Citrus": 1
+            },
+            "character": {
+              "fruity": 1,
+              "creamy": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "text": "향이 어느 정도로 나면 좋겠어요?",
+      "answers": [
+        {
+          "id": "q9a1",
+          "text": "피부에서 나는 것처럼 은은하게",
+          "weight": 0.6141,
+          "scores": {
+            "family": {
+              "Musk": 2,
+              "Wood": 1,
+              "Powdery": 1
+            },
+            "character": {
+              "musky": 1,
+              "powdery": 1
+            }
+          }
+        },
+        {
+          "id": "q9a2",
+          "text": "가볍고 상쾌하게",
+          "weight": 0.6141,
+          "scores": {
+            "family": {
+              "Citrus": 1,
+              "Aromatic herb": 1
+            },
+            "character": {
+              "fresh": 1
+            }
+          }
+        },
+        {
+          "id": "q9a3",
+          "text": "달콤하게 오래",
+          "weight": 0.7225,
+          "scores": {
+            "family": {
+              "Gourmand": 1,
+              "Fruit": 1,
+              "Amber": 1
+            },
+            "character": {
+              "sweet": 1
+            }
+          }
+        },
+        {
+          "id": "q9a4",
+          "text": "묵직하고 존재감 있게",
+          "weight": 0.6141,
+          "scores": {
+            "family": {
+              "Resin & incense": 1,
+              "Spice": 1,
+              "Wood": 1
+            },
+            "character": {
+              "warm": 1,
+              "resinous": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "text": "마음이 편해지는 색은?",
+      "answers": [
+        {
+          "id": "q10a1",
+          "text": "하늘색",
+          "weight": 1.0,
+          "scores": {
+            "family": {
+              "Citrus": 1,
+              "Marine & mineral": 1
+            },
+            "character": {
+              "fresh": 1
+            }
+          }
+        },
+        {
+          "id": "q10a2",
+          "text": "연두색",
+          "weight": 0.522,
+          "scores": {
+            "family": {
+              "Green": 1,
+              "Aromatic herb": 1
+            },
+            "character": {
+              "green": 1,
+              "herbal": 1
+            }
+          }
+        },
+        {
+          "id": "q10a3",
+          "text": "분홍색",
+          "weight": 0.522,
+          "scores": {
+            "family": {
+              "Floral": 1,
+              "Fruit": 1
+            },
+            "character": {
+              "floral": 1,
+              "fruity": 1
+            }
+          }
+        },
+        {
+          "id": "q10a4",
+          "text": "크림색",
+          "weight": 1.0,
+          "scores": {
+            "family": {
+              "White floral": 1,
+              "Gourmand": 1
+            },
+            "character": {
+              "creamy": 1
+            }
+          }
+        },
+        {
+          "id": "q10a5",
+          "text": "갈색",
+          "weight": 0.85,
+          "scores": {
+            "family": {
+              "Wood": 1,
+              "Spice": 1,
+              "Resin & incense": 1
+            },
+            "character": {
+              "woody": 1,
+              "warm": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "answers": [
+        "q1a2",
+        "q2a3",
+        "q3a2",
+        "q4a4",
+        "q5a5",
+        "q6a1",
+        "q7a2",
+        "q8a2",
+        "q9a4",
+        "q10a5"
+      ],
+      "type": "woody"
+    },
+    {
+      "answers": [
+        "q1a2",
+        "q2a2",
+        "q3a1",
+        "q4a2",
+        "q5a2",
+        "q6a1",
+        "q7a1",
+        "q8a1",
+        "q9a2",
+        "q10a2"
+      ],
+      "type": "herbal"
+    },
+    {
+      "answers": [
+        "q1a4",
+        "q2a3",
+        "q3a5",
+        "q4a4",
+        "q5a2",
+        "q6a3",
+        "q7a4",
+        "q8a4",
+        "q9a4",
+        "q10a5"
+      ],
+      "type": "spicy"
+    },
+    {
+      "answers": [
+        "q1a3",
+        "q2a1",
+        "q3a3",
+        "q4a5",
+        "q5a4",
+        "q6a2",
+        "q7a3",
+        "q8a5",
+        "q9a3",
+        "q10a3"
+      ],
+      "type": "fruity"
+    },
+    {
+      "answers": [
+        "q1a5",
+        "q2a4",
+        "q3a5",
+        "q4a4",
+        "q5a5",
+        "q6a4",
+        "q7a4",
+        "q8a4",
+        "q9a4",
+        "q10a5"
+      ],
+      "type": "resinous"
+    },
+    {
+      "answers": [
+        "q1a4",
+        "q2a4",
+        "q3a3",
+        "q4a3",
+        "q5a5",
+        "q6a3",
+        "q7a2",
+        "q8a5",
+        "q9a3",
+        "q10a4"
+      ],
+      "type": "sweet"
+    },
+    {
+      "answers": [
+        "q1a3",
+        "q2a1",
+        "q3a3",
+        "q4a5",
+        "q5a4",
+        "q6a2",
+        "q7a3",
+        "q8a3",
+        "q9a1",
+        "q10a3"
+      ],
+      "type": "floral"
+    },
+    {
+      "answers": [
+        "q1a3",
+        "q2a1",
+        "q3a4",
+        "q4a3",
+        "q5a4",
+        "q6a2",
+        "q7a3",
+        "q8a5",
+        "q9a3",
+        "q10a4"
+      ],
+      "type": "creamy"
+    },
+    {
+      "answers": [
+        "q1a1",
+        "q2a2",
+        "q3a1",
+        "q4a1",
+        "q5a4",
+        "q6a1",
+        "q7a1",
+        "q8a5",
+        "q9a2",
+        "q10a1"
+      ],
+      "type": "citrusy"
+    },
+    {
+      "answers": [
+        "q1a3",
+        "q2a3",
+        "q3a2",
+        "q4a3",
+        "q5a1",
+        "q6a4",
+        "q7a3",
+        "q8a4",
+        "q9a3",
+        "q10a3"
+      ],
+      "type": "floral"
+    },
+    {
+      "answers": [
+        "q1a3",
+        "q2a1",
+        "q3a3",
+        "q4a5",
+        "q5a2",
+        "q6a2",
+        "q7a4",
+        "q8a4",
+        "q9a1",
+        "q10a4"
+      ],
+      "type": "fruity"
+    },
+    {
+      "answers": [
+        "q1a4",
+        "q2a3",
+        "q3a3",
+        "q4a3",
+        "q5a5",
+        "q6a2",
+        "q7a1",
+        "q8a2",
+        "q9a1",
+        "q10a2"
+      ],
+      "type": "sweet"
+    },
+    {
+      "answers": [
+        "q1a5",
+        "q2a3",
+        "q3a1",
+        "q4a3",
+        "q5a3",
+        "q6a3",
+        "q7a5",
+        "q8a2",
+        "q9a2",
+        "q10a3"
+      ],
+      "type": "sweet"
+    },
+    {
+      "answers": [
+        "q1a1",
+        "q2a1",
+        "q3a2",
+        "q4a2",
+        "q5a5",
+        "q6a1",
+        "q7a2",
+        "q8a3",
+        "q9a4",
+        "q10a4"
+      ],
+      "type": "woody"
+    },
+    {
+      "answers": [
+        "q1a1",
+        "q2a1",
+        "q3a1",
+        "q4a4",
+        "q5a3",
+        "q6a1",
+        "q7a2",
+        "q8a5",
+        "q9a1",
+        "q10a4"
+      ],
+      "type": "citrusy"
+    },
+    {
+      "answers": [
+        "q1a5",
+        "q2a1",
+        "q3a5",
+        "q4a5",
+        "q5a4",
+        "q6a1",
+        "q7a2",
+        "q8a1",
+        "q9a1",
+        "q10a5"
+      ],
+      "type": "woody"
+    },
+    {
+      "answers": [
+        "q1a5",
+        "q2a1",
+        "q3a5",
+        "q4a3",
+        "q5a2",
+        "q6a3",
+        "q7a1",
+        "q8a2",
+        "q9a1",
+        "q10a5"
+      ],
+      "type": "resinous"
+    },
+    {
+      "answers": [
+        "q1a2",
+        "q2a3",
+        "q3a1",
+        "q4a2",
+        "q5a1",
+        "q6a2",
+        "q7a1",
+        "q8a4",
+        "q9a4",
+        "q10a4"
+      ],
+      "type": "herbal"
+    },
+    {
+      "answers": [
+        "q1a2",
+        "q2a3",
+        "q3a2",
+        "q4a1",
+        "q5a1",
+        "q6a3",
+        "q7a3",
+        "q8a4",
+        "q9a2",
+        "q10a4"
+      ],
+      "type": "spicy"
+    },
+    {
+      "answers": [
+        "q1a5",
+        "q2a1",
+        "q3a2",
+        "q4a3",
+        "q5a2",
+        "q6a1",
+        "q7a1",
+        "q8a2",
+        "q9a2",
+        "q10a3"
+      ],
+      "type": "herbal"
+    },
+    {
+      "answers": [
+        "q1a3",
+        "q2a4",
+        "q3a4",
+        "q4a5",
+        "q5a5",
+        "q6a2",
+        "q7a3",
+        "q8a1",
+        "q9a1",
+        "q10a1"
+      ],
+      "type": "floral"
+    },
+    {
+      "answers": [
+        "q1a2",
+        "q2a2",
+        "q3a4",
+        "q4a5",
+        "q5a3",
+        "q6a3",
+        "q7a4",
+        "q8a4",
+        "q9a4",
+        "q10a1"
+      ],
+      "type": "spicy"
+    },
+    {
+      "answers": [
+        "q1a5",
+        "q2a2",
+        "q3a2",
+        "q4a4",
+        "q5a2",
+        "q6a2",
+        "q7a1",
+        "q8a5",
+        "q9a4",
+        "q10a5"
+      ],
+      "type": "spicy"
+    },
+    {
+      "answers": [
+        "q1a2",
+        "q2a1",
+        "q3a2",
+        "q4a4",
+        "q5a5",
+        "q6a3",
+        "q7a4",
+        "q8a5",
+        "q9a4",
+        "q10a4"
+      ],
+      "type": "spicy"
+    },
+    {
+      "answers": [
+        "q1a3",
+        "q2a3",
+        "q3a1",
+        "q4a2",
+        "q5a1",
+        "q6a4",
+        "q7a1",
+        "q8a2",
+        "q9a1",
+        "q10a4"
+      ],
+      "type": "herbal"
+    },
+    {
+      "answers": [
+        "q1a4",
+        "q2a4",
+        "q3a3",
+        "q4a3",
+        "q5a1",
+        "q6a3",
+        "q7a4",
+        "q8a3",
+        "q9a4",
+        "q10a3"
+      ],
+      "type": "resinous"
+    },
+    {
+      "answers": [
+        "q1a3",
+        "q2a4",
+        "q3a1",
+        "q4a5",
+        "q5a4",
+        "q6a3",
+        "q7a5",
+        "q8a2",
+        "q9a2",
+        "q10a1"
+      ],
+      "type": "herbal"
+    },
+    {
+      "answers": [
+        "q1a1",
+        "q2a4",
+        "q3a5",
+        "q4a4",
+        "q5a5",
+        "q6a3",
+        "q7a5",
+        "q8a5",
+        "q9a1",
+        "q10a4"
+      ],
+      "type": "sweet"
+    },
+    {
+      "answers": [
+        "q1a1",
+        "q2a1",
+        "q3a1",
+        "q4a3",
+        "q5a2",
+        "q6a1",
+        "q7a1",
+        "q8a2",
+        "q9a2",
+        "q10a4"
+      ],
+      "type": "citrusy"
+    }
+  ],
+  "data": {
+    "source": "Scento perfume-dataset",
+    "license": "CC BY 4.0",
+    "perfumes": 1479
+  }
+}
