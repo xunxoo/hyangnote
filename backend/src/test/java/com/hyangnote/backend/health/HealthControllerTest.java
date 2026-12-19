@@ -10,16 +10,23 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import com.hyangnote.backend.SecurityConfig;
+import com.hyangnote.backend.user.LoginUserService;
 
 /**
  * 실제 DB 없이 HealthController만 떼어서 테스트한다.
  * JdbcTemplate을 가짜(mock)로 바꿔서 "DB가 살아 있을 때"와 "죽었을 때"를 흉내 낸다.
  */
 @WebMvcTest(HealthController.class)
+// 실제 보안 설정을 켜서, 로그인 없이도 이 API가 되는지 함께 확인한다
+@Import(SecurityConfig.class)
+@MockitoBean(types = LoginUserService.class)
 class HealthControllerTest {
 
     @Autowired
