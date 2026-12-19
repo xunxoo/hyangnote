@@ -9,13 +9,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 import org.springframework.context.annotation.Import;
+
+import com.hyangnote.backend.PostgresTestContainer;
 
 import com.hyangnote.backend.perfume.PerfumeService.PageResponse;
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
 
-/** 메모리 DB(H2)에서 목록 검색(검색어, 계열, 계절, 페이지)을 확인한다. 향수 데이터는 테스트용 가짜 값. */
+/** 테스트용 PostgreSQL(Testcontainers)에서 목록 검색(검색어, 계열, 계절, 페이지)을 확인한다. 향수 데이터는 테스트용 가짜 값. */
 @DataJpaTest
+@ImportTestcontainers(PostgresTestContainer.class)
 @Import(PerfumeService.class)
 class PerfumeSearchTest {
 
