@@ -1,10 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FamilySwatch } from "@/components/family-swatch";
+import { LikeButton } from "@/components/my-perfume-buttons";
+import { perfumeHref, type ViewSource } from "@/lib/api";
 
 export function PerfumeCard({
   perfume,
   children,
+  from,
+  position,
 }: {
   perfume: {
     id: number;
@@ -17,9 +21,11 @@ export function PerfumeCard({
     brandId: number;
   };
   children?: ReactNode; // 카드 아래에 붙일 내용 (예: 추천 이유)
+  from?: ViewSource; // 본 향수 기록용: 어디 목록에서 눌렀는지
+  position?: number; // 그 목록에서 몇 번째인지 (1부터)
 }) {
   // 한글 이름을 크게, 영어 이름을 작게. 한글 이름이 없으면 영어 이름만 크게.
-  // 링크 안에 링크를 넣을 수 없어서, 향수 링크를 카드 전체에 덮고(after:inset-0) 브랜드 링크만 그 위로 올린다.
+  // 링크 안에 링크를 넣을 수 없어서, 향수 링크를 카드 전체에 덮고(after:inset-0) 브랜드 링크와 버튼만 그 위로 올린다.
   return (
     <div className="group relative">
       <FamilySwatch familyCode={perfume.familyCode} family={perfume.family} className="aspect-[4/3]" />
@@ -30,7 +36,7 @@ export function PerfumeCard({
         {perfume.brandKo ?? perfume.brand}
       </Link>
       <p className="font-medium group-hover:underline">
-        <Link href={`/perfumes/${perfume.id}`} className="after:absolute after:inset-0">
+        <Link href={perfumeHref(perfume.id, from, position)} className="after:absolute after:inset-0">
           {perfume.nameKo ?? perfume.name}
         </Link>
       </p>
@@ -40,6 +46,7 @@ export function PerfumeCard({
         </p>
       )}
       {children}
+      <LikeButton perfumeId={perfume.id} className="mt-1" />
     </div>
   );
 }

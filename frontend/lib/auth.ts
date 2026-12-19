@@ -21,8 +21,17 @@ export function csrfToken(): string {
   return match ? decodeURIComponent(match[1]) : "";
 }
 
-async function send(method: "POST" | "DELETE", path: string) {
-  const res = await fetch(path, { method, headers: { "X-XSRF-TOKEN": csrfToken() } });
+/** 아직 백엔드에 요청한 적이 없어 CSRF 쿠키가 없으면 하나 받아 온다 (서버가 모든 응답에 쿠키를 준다). */
+async function ensureCsrfToken(): Promise<string> {
+  if (!csrfToken()) await fetch("/api/health", { cache: "no-store" });
+  return csrfToken();
+}
+
+/** 상태를 바꾸는 요청. body가 있으면 JSON으로 보낸다. 실패하면 상태 코드를 담은 오류. */
+export async function send(method: "POST" | "PUT" | "DELETE", path: string, body?: unknown) {
+  const headers: Record<string, string> = { "X-XSRF-TOKEN": await ensureCsrfToken() };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   if (!res.ok) throw new Error(`API 오류 ${res.status}: ${path}`);
 }
 
