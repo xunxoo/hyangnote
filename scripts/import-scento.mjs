@@ -6,6 +6,7 @@
 // - 향 계열(주/보조), 향 느낌, 계절, 시간대, 설명, 인기 순위(popularity_rank, 1이 가장 유명, 없으면 빈칸)도 넣는다. 목록 값은 ';'로 구분한다.
 // - 탑/하트/베이스가 없는 향수는 notes(전체 노트)를 unstaged_notes(단계 없음)에 넣는다.
 // - 기존 perfumes.csv에서 직접 넣은 행(scento.com 주소가 아닌 행)은, Scento에 같은 향수가 있으면 Scento 것으로 바꾸고 없으면 남긴다.
+// - 한글 이름(brand_ko, name_ko)은 손으로 넣은 값이라 기존 perfumes.csv에서 브랜드·이름이 같은 행의 값을 이어받는다.
 // - source_url에는 Scento 페이지 주소를 넣는다. (Scento 데이터에는 브랜드 원문 출처 주소가 들어 있지 않다)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -15,8 +16,9 @@ const SCENTO_COMMIT = '086769ecf1add770ea6646bd4d88d39f0e7cddeb';
 const SCENTO_BASE = `https://raw.githubusercontent.com/Scento-com/perfume-dataset/${SCENTO_COMMIT}/`;
 const DATA_DIR = new URL('../backend/src/main/resources/data/', import.meta.url);
 const HEADER = 'brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,'
-  + 'family,secondary_family,character,seasons,times_of_day,description,popularity_rank';
-const COLUMN_COUNT = HEADER.split(',').length;
+  + 'family,secondary_family,character,seasons,times_of_day,description,popularity_rank,brand_ko,name_ko';
+const BRAND_KO = 16; // 한글 브랜드 이름 열 위치
+const NAME_KO = 17; // 한글 향수 이름 열 위치
 
 const CONCENTRATIONS = {
   'eau-de-parfum': 'EDP',
@@ -99,6 +101,26 @@ export function merge(scentoRows, existingRows) {
   return { rows: [...scentoRows, ...kept], replaced, kept };
 }
 
+// 한글 이름(brand_ko, name_ko)은 Scento에 없고 손으로 넣은 값이라, 기존 CSV에서 이어받는다.
+// 브랜드는 브랜드 이름으로, 향수는 브랜드+이름으로 찾는다 (농도가 달라도 같은 이름). 못 찾은 수를 함께 돌려준다.
+export function carryKoreanNames(rows, existingRows) {
+  const brandKo = new Map();
+  const nameKo = new Map();
+  for (const r of existingRows) {
+    if (r[BRAND_KO]) brandKo.set(r[0], r[BRAND_KO]);
+    if (r[NAME_KO]) nameKo.set(`${r[0]}|${r[1]}`, r[NAME_KO]);
+  }
+  let missing = 0;
+  const out = rows.map((r) => {
+    const base = [...r.slice(0, BRAND_KO), ...Array(Math.max(0, BRAND_KO - r.length)).fill('')];
+    const bk = brandKo.get(r[0]) ?? '';
+    const nk = nameKo.get(`${r[0]}|${r[1]}`) ?? '';
+    if (!bk || !nk) missing++;
+    return [...base, bk, nk];
+  });
+  return { rows: out, missing };
+}
+
 async function main() {
   const dict = new Map(readFileSync(new URL('notes_dictionary.csv', DATA_DIR), 'utf8')
     .trim().split(/\r?\n/).slice(1).map(splitCsvLine).map(([en, ko]) => [en, ko]));
@@ -145,8 +167,9 @@ async function main() {
     seen.add(key);
   }
 
-  // 직접 넣은 예전 행은 열이 모자랄 수 있어 빈칸으로 채운다
-  const padded = rows.map((r) => [...r, ...Array(Math.max(0, COLUMN_COUNT - r.length)).fill('')]);
+  // 직접 넣은 예전 행은 열이 모자랄 수 있어 빈칸으로 채우고, 한글 이름은 기존 CSV에서 이어받는다
+  const { rows: padded, missing: noKorean } = carryKoreanNames(rows, existing);
+  if (noKorean) console.warn(`한글 이름이 없는 향수 ${noKorean}개: perfumes.csv의 brand_ko, name_ko 열을 채워 주세요`);
   writeFileSync(csvPath, [HEADER, ...padded.map((r) => r.map(toCsvField).join(','))].join('\n') + '\n');
   console.log(`Scento ${scentoRows.length}개 + 직접 넣은 행 ${kept.length}개 = ${rows.length}개 저장`);
   console.log(`Scento 것으로 바뀐 직접 넣은 행: ${replaced.map((r) => `${r[0]} ${r[1]}`).join(', ') || '없음'}`);

@@ -1,7 +1,7 @@
 // 실행: node --test scripts/import-scento.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { convertRow, findDuplicateKorean, isSamePerfume, merge, splitCsvLine, toCsvField } from './import-scento.mjs';
+import { carryKoreanNames, convertRow, findDuplicateKorean, isSamePerfume, merge, splitCsvLine, toCsvField } from './import-scento.mjs';
 
 const dict = new Map([['Rose', '장미'], ['Turkish Rose', '장미'], ['Musk', '머스크'], ['Pear', '배']]);
 const scento = (o) => ({ house: 'B', name: 'N', concentration: 'eau-de-parfum', year: null,
@@ -56,4 +56,15 @@ test('CSV 쓰기/읽기: 쉼표와 따옴표가 있는 이름', () => {
 test('사전에서 한글 이름이 겹치면 찾아낸다', () => {
   assert.deepEqual(findDuplicateKorean(dict), [['장미', ['Rose', 'Turkish Rose']]]);
   assert.deepEqual(findDuplicateKorean(new Map([['Rose', '로즈'], ['Turkish Rose', '터키쉬 로즈']])), []);
+});
+
+test('한글 이름은 기존 CSV에서 브랜드·이름으로 이어받고, 없으면 빈칸과 개수', () => {
+  const row = (brand, name, conc = 'EDP') => [brand, name, conc, ...Array(13).fill('')];
+  const existing = [[...row('Le Labo', 'Santal 33'), '르라보', '상탈 33']];
+  const { rows, missing } = carryKoreanNames(
+    [row('Le Labo', 'Santal 33', 'Parfum'), row('Le Labo', 'Another 13'), ['B', 'N', 'EDP']], existing);
+  assert.deepEqual(rows[0].slice(16), ['르라보', '상탈 33']); // 농도가 달라도 같은 이름
+  assert.deepEqual(rows[1].slice(16), ['르라보', '']); // 브랜드만 알면 브랜드만
+  assert.equal(rows[2].length, 18); // 열이 모자란 예전 행도 18열로
+  assert.equal(missing, 2);
 });

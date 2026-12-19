@@ -9,7 +9,7 @@ export function SearchForm({ q, keep = {} }: { q?: string; keep?: Record<string,
         type="search"
         name="q"
         defaultValue={q}
-        placeholder="향수 이름이나 브랜드 (예: Santal, Le Labo)"
+        placeholder="향수 이름이나 브랜드 (예: 상탈, Santal, 르라보)"
         aria-label="향수 검색"
         className="h-10 bg-white"
       />
