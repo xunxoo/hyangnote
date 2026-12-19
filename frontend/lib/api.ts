@@ -11,6 +11,14 @@ export type PerfumeSummary = {
   familyCode: string | null; // Scento 계열 이름 (필터·색 카드용)
   brandKo: string | null; // 한글 브랜드 이름 (예: 르라보)
   nameKo: string | null; // 한글 향수 이름 (예: 상탈 33)
+  brandId: number;
+};
+
+export type Brand = {
+  id: number;
+  name: string;
+  nameKo: string | null;
+  perfumeCount: number;
 };
 
 export type Page<T> = {
@@ -38,6 +46,7 @@ export type PerfumeDetail = {
   familyCode: string | null;
   brandKo: string | null;
   nameKo: string | null;
+  brandId: number;
 };
 
 export type SimilarPerfume = {
@@ -51,6 +60,7 @@ export type SimilarPerfume = {
   reason: string;
   brandKo: string | null;
   nameKo: string | null;
+  brandId: number;
 };
 
 const BASE = typeof window === "undefined" ? (process.env.BACKEND_URL ?? "http://localhost:8080") : "";
@@ -66,6 +76,7 @@ export type PerfumeQuery = {
   q?: string;
   family?: string;
   season?: string;
+  brand?: number;
   sort?: "id" | "popular"; // popular: Scento 인기 순위 순 (순위 없는 향수는 뒤)
   page?: number;
   size?: number;
@@ -83,3 +94,7 @@ export const getPerfume = (id: number) => get<PerfumeDetail>(`/api/perfumes/${id
 
 export const getSimilar = (id: number, limit = 10) =>
   get<SimilarPerfume[]>(`/api/perfumes/${id}/similar?limit=${limit}`);
+
+export const getBrands = async () => (await get<Brand[]>("/api/brands"))!;
+
+export const getBrand = (id: number) => get<Brand>(`/api/brands/${id}`);
