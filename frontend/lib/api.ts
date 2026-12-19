@@ -112,3 +112,12 @@ export type TasteType = {
 export const getTasteQuestions = async () => (await get<TasteQuestion[]>("/api/taste-test/questions"))!;
 
 export const getTasteType = (id: string) => get<TasteType>(`/api/taste-test/types/${encodeURIComponent(id)}`);
+
+// 본 향수 기록: 어디서 들어왔는지. 향수 링크에 ?from=search&pos=3 처럼 붙이면 상세 화면이 기록한다.
+export type ViewSource = "search" | "similar" | "taste" | "home" | "recommend";
+export const VIEW_SOURCES: ViewSource[] = ["search", "similar", "taste", "home", "recommend"];
+
+export function perfumeHref(id: number, from?: ViewSource, position?: number) {
+  if (!from) return `/perfumes/${id}`;
+  return `/perfumes/${id}?from=${from}${position ? `&pos=${position}` : ""}`;
+}

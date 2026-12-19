@@ -1,0 +1,7 @@
+{
+  "description": "나를 위한 추천 가중치. 사용자 벡터 = a × 취향 테스트 특징 + (1 - a) × 좋아요(하트)한 향수 특징 합 - dislike_weight × 관심 없다고(×) 한 향수 특징 합 (각 항은 길이 1로 맞춤). a = test_half_life / (test_half_life + 좋아요한 향수 수), 테스트 결과가 없으면 0. 향수 특징은 취향 테스트와 같은 칸(taste_config.json)",
+  "dislike_weight": 0.5,
+  "test_half_life": 5,
+  "brand_cap": 2,
+  "max_limit": 20
+}

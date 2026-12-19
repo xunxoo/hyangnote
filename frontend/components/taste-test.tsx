@@ -146,8 +146,8 @@ function TasteResultView({ result, onRestart }: { result: TasteResult; onRestart
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">이 유형의 대표 향수</h2>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-5">
-          {type.representatives.map((p) => (
-            <PerfumeCard key={p.id} perfume={p} />
+          {type.representatives.map((p, i) => (
+            <PerfumeCard key={p.id} perfume={p} from="taste" position={i + 1} />
           ))}
         </div>
       </section>
@@ -156,8 +156,8 @@ function TasteResultView({ result, onRestart }: { result: TasteResult; onRestart
         <h2 className="text-xl font-semibold">나를 위한 추천 향수</h2>
         <p className="text-sm text-muted-foreground">유형이 아니라 내 답 전체와 가장 가까운 향수예요.</p>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-5">
-          {result.recommendations.map((p) => (
-            <PerfumeCard key={p.id} perfume={p} />
+          {result.recommendations.map((p, i) => (
+            <PerfumeCard key={p.id} perfume={p} from="taste" position={type.representatives.length + i + 1} />
           ))}
         </div>
       </section>

@@ -5,9 +5,11 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import org.slf4j.Logger;
@@ -51,8 +53,13 @@ public class TasteService {
             boolean saved, Instant createdAt) {
     }
 
-    /** 향수 목록과 길이 1로 맞춘 향수 특징 (같은 순서), 유형별 대표 향수의 번호 (perfumes 안). */
-    private record Catalog(List<PerfumeSummary> perfumes, double[][] features, Map<String, List<Integer>> representatives) {
+    /**
+     * 향수 목록과 길이 1로 맞춘 향수 특징 (같은 순서). 번호는 모두 perfumes 안의 번호.
+     * representatives: 유형별 대표 향수, indexById: 향수 id → 번호, popular: 인기 순위 순 (순위 없으면 뒤에서 id 순).
+     * 나를 위한 추천(myperfume)도 같은 특징을 쓴다.
+     */
+    public record Catalog(List<PerfumeSummary> perfumes, double[][] features, Map<String, List<Integer>> representatives,
+            Map<Long, Integer> indexById, List<Integer> popular) {
     }
 
     private final TasteConfig config;
@@ -143,7 +150,19 @@ public class TasteService {
                 c.representatives().get(t.id()).stream().map(c.perfumes()::get).toList());
     }
 
-    private Catalog catalog() {
+    /** 내 최근 테스트 결과의 사용자 특징. 결과가 없거나 지금 질문과 맞지 않으면 빈 값. */
+    @Transactional(readOnly = true)
+    public Optional<double[]> latestUserFeatures(Long userId) {
+        return tasteResultRepository.findFirstByUserIdOrderByCreatedAtDescIdDesc(userId).flatMap(saved -> {
+            try {
+                return Optional.of(calculator.userFeatures(List.of(saved.getAnswers().split(";"))));
+            } catch (IllegalArgumentException e) {
+                return Optional.empty();
+            }
+        });
+    }
+
+    public Catalog catalog() {
         Catalog c = catalog;
         if (c == null) {
             synchronized (this) {
@@ -169,9 +188,11 @@ public class TasteService {
         List<PerfumeSummary> summaries = new ArrayList<>(perfumes.size());
         double[][] features = new double[perfumes.size()][];
         Map<String, Integer> byKey = new HashMap<>();
+        Map<Long, Integer> indexById = new HashMap<>();
         for (int i = 0; i < perfumes.size(); i++) {
             Perfume p = perfumes.get(i);
             summaries.add(PerfumeSummary.from(p));
+            indexById.put(p.getId(), i);
             features[i] = TasteCalculator.l2(calculator.perfumeFeatures(familyCounts.getOrDefault(p.getId(), Map.of()),
                     split(p.getCharacter()), split(p.getSeasons())));
             byKey.put(key(p.getBrand().getName(), p.getName(), p.getConcentration()), i);
@@ -190,7 +211,13 @@ public class TasteService {
             }
             representatives.put(t.id(), list);
         }
-        return new Catalog(summaries, features, representatives);
+        List<Integer> popular = new ArrayList<>();
+        for (int i = 0; i < perfumes.size(); i++) {
+            popular.add(i);
+        }
+        popular.sort(Comparator.comparing((Integer i) -> perfumes.get(i).getPopularityRank(),
+                Comparator.nullsLast(Comparator.naturalOrder())));   // 정렬이 안정적이라 같으면 id 순
+        return new Catalog(summaries, features, representatives, indexById, List.copyOf(popular));
     }
 
     /** 농도가 없는 향수는 DB에 null, 설정 파일에 ""로 들어 있어서 ""로 맞춘다. */

@@ -103,8 +103,8 @@ export default async function PerfumesPage({ searchParams }: PageProps<"/perfume
         <p className="py-16 text-center text-muted-foreground">조건에 맞는 향수가 없어요.</p>
       ) : (
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
-          {result.content.map((p) => (
-            <PerfumeCard key={p.id} perfume={p} />
+          {result.content.map((p, i) => (
+            <PerfumeCard key={p.id} perfume={p} from="search" position={result.page * PAGE_SIZE + i + 1} />
           ))}
         </div>
       )}

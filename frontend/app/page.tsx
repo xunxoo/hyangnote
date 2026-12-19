@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MyRecommendations } from "@/components/my-recommendations";
 import { PerfumeCard } from "@/components/perfume-card";
 import { SearchForm } from "@/components/search-form";
 import { buttonVariants } from "@/components/ui/button";
@@ -24,6 +25,9 @@ export default async function Home() {
         </Link>
       </section>
 
+      {/* 로그인했을 때만 보인다 */}
+      <MyRecommendations limit={10} />
+
       <section className="space-y-4">
         <div className="flex items-baseline justify-between">
           <h2 className="text-xl font-semibold">인기 향수</h2>
@@ -32,8 +36,8 @@ export default async function Home() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
-          {popular.content.map((p) => (
-            <PerfumeCard key={p.id} perfume={p} />
+          {popular.content.map((p, i) => (
+            <PerfumeCard key={p.id} perfume={p} from="home" position={i + 1} />
           ))}
         </div>
       </section>
