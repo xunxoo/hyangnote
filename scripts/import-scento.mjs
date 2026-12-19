@@ -3,7 +3,7 @@
 //
 // - 노트 이름은 data/notes_dictionary.csv(english,korean)로 한글로 바꾼다. 사전에 없는 노트가 있으면 멈춘다.
 // - 사전의 material_family(노트 묶음) 열은 Scento materials.csv에서 채워 다시 쓴다.
-// - 향 계열(주/보조), 향 느낌, 계절, 시간대, 설명도 함께 넣는다. 목록 값은 ';'로 구분한다.
+// - 향 계열(주/보조), 향 느낌, 계절, 시간대, 설명, 인기 순위(popularity_rank, 1이 가장 유명, 없으면 빈칸)도 넣는다. 목록 값은 ';'로 구분한다.
 // - 탑/하트/베이스가 없는 향수는 notes(전체 노트)를 unstaged_notes(단계 없음)에 넣는다.
 // - 기존 perfumes.csv에서 직접 넣은 행(scento.com 주소가 아닌 행)은, Scento에 같은 향수가 있으면 Scento 것으로 바꾸고 없으면 남긴다.
 // - source_url에는 Scento 페이지 주소를 넣는다. (Scento 데이터에는 브랜드 원문 출처 주소가 들어 있지 않다)
@@ -15,7 +15,7 @@ const SCENTO_COMMIT = '086769ecf1add770ea6646bd4d88d39f0e7cddeb';
 const SCENTO_BASE = `https://raw.githubusercontent.com/Scento-com/perfume-dataset/${SCENTO_COMMIT}/`;
 const DATA_DIR = new URL('../backend/src/main/resources/data/', import.meta.url);
 const HEADER = 'brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,'
-  + 'family,secondary_family,character,seasons,times_of_day,description';
+  + 'family,secondary_family,character,seasons,times_of_day,description,popularity_rank';
 const COLUMN_COUNT = HEADER.split(',').length;
 
 const CONCENTRATIONS = {
@@ -69,6 +69,7 @@ export function convertRow(p, dict, missing) {
     tiered ? '' : ko(p.notes),
     p.url,
     p.family, p.secondary_family, p.character.join(';'), p.seasons.join(';'), p.times_of_day.join(';'), p.description,
+    p.popularity_rank ?? '',
   ];
 }
 

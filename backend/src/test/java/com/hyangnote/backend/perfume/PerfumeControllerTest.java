@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.hyangnote.backend.perfume.PerfumeService.Notes;
+import com.hyangnote.backend.perfume.PerfumeService.PageResponse;
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeDetail;
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
 
@@ -30,22 +31,48 @@ class PerfumeControllerTest {
     PerfumeService perfumeService;
 
     @Test
-    void 목록을_돌려준다() throws Exception {
-        given(perfumeService.findAll()).willReturn(List.of(
-                new PerfumeSummary(1L, "테스트브랜드", "향수A", "EDP", 2020)));
+    void 목록을_페이지로_돌려준다_기본값은_0페이지_20개() throws Exception {
+        given(perfumeService.search(null, null, null, false, 0, 20)).willReturn(new PageResponse<>(List.of(
+                new PerfumeSummary(1L, "테스트브랜드", "향수A", "EDP", 2020, "우디", "Wood & Root")), 0, 20, 1, 1));
 
         mockMvc.perform(get("/api/perfumes"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].brand").value("테스트브랜드"))
-                .andExpect(jsonPath("$[0].name").value("향수A"));
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].brand").value("테스트브랜드"))
+                .andExpect(jsonPath("$.content[0].name").value("향수A"))
+                .andExpect(jsonPath("$.content[0].family").value("우디"))
+                .andExpect(jsonPath("$.content[0].familyCode").value("Wood & Root"))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.totalPages").value(1));
+    }
+
+    @Test
+    void 검색어_계열_계절_정렬_페이지를_서비스에_넘긴다() throws Exception {
+        given(perfumeService.search("santal", "Wood & Root", "autumn", true, 2, 5))
+                .willReturn(new PageResponse<>(List.of(), 2, 5, 0, 0));
+
+        mockMvc.perform(get("/api/perfumes").param("q", "santal").param("family", "Wood & Root")
+                        .param("season", "autumn").param("sort", "popular").param("page", "2").param("size", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(2))
+                .andExpect(jsonPath("$.size").value(5));
+    }
+
+    @Test
+    void 잘못된_page_size_sort는_400() throws Exception {
+        mockMvc.perform(get("/api/perfumes").param("page", "-1")).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/perfumes").param("size", "0")).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/perfumes").param("size", "101")).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/perfumes").param("sort", "name")).andExpect(status().isBadRequest());
     }
 
     @Test
     void 상세를_노트와_함께_돌려준다() throws Exception {
         given(perfumeService.findById(1L)).willReturn(new PerfumeDetail(1L, "테스트브랜드", "향수A", "EDP", 2020,
                 "https://example.com/a", new Notes(List.of("노트1"), List.of("노트2"), List.of("노트3"), List.of("노트4")),
-                "우디", "머스크", List.of("woody", "warm"), List.of("autumn"), List.of("evening"), "가짜 설명"));
+                "우디", "머스크", List.of("woody", "warm"), List.of("autumn"), List.of("evening"), "가짜 설명",
+                "Wood & Root"));
 
         mockMvc.perform(get("/api/perfumes/1"))
                 .andExpect(status().isOk())

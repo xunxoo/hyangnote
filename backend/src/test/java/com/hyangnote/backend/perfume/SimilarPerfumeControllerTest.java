@@ -29,7 +29,7 @@ class SimilarPerfumeControllerTest {
     SimilarPerfumeService similarPerfumeService;
 
     static final SimilarPerfumeResponse BETA = new SimilarPerfumeResponse(2L, "다른브랜드", "향수B", "우디", 0.6,
-            List.of("로즈", "바닐라"), "로즈·바닐라가 겹치고 같은 우디 계열이에요");
+            List.of("로즈", "바닐라"), "로즈·바닐라가 겹치고 같은 우디 계열이에요", "Wood & Root");
 
     @Test
     void 비슷한_향수를_이유와_함께_돌려준다_limit_기본값은_10() throws Exception {
@@ -43,7 +43,8 @@ class SimilarPerfumeControllerTest {
                 .andExpect(jsonPath("$[0].family").value("우디"))
                 .andExpect(jsonPath("$[0].score").value(0.6))
                 .andExpect(jsonPath("$[0].overlapNotes[1]").value("바닐라"))
-                .andExpect(jsonPath("$[0].reason").value("로즈·바닐라가 겹치고 같은 우디 계열이에요"));
+                .andExpect(jsonPath("$[0].reason").value("로즈·바닐라가 겹치고 같은 우디 계열이에요"))
+                .andExpect(jsonPath("$[0].familyCode").value("Wood & Root"));
     }
 
     @Test

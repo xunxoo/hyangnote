@@ -36,7 +36,7 @@ public class PerfumeCsvLoader implements ApplicationRunner {
     private static final String CSV_PATH = "data/perfumes.csv";
     private static final String DICTIONARY_PATH = "data/notes_dictionary.csv";
     private static final int OLD_COLUMNS = 9;   // 향 정보 열이 생기기 전 형식
-    private static final int COLUMNS = 15;
+    private static final int COLUMNS = 16;
 
     private final BrandRepository brandRepository;
     private final NoteRepository noteRepository;
@@ -114,12 +114,12 @@ public class PerfumeCsvLoader implements ApplicationRunner {
             Perfume existing = perfumeRepository.findByBrandAndNameAndConcentration(brand, name, concentration)
                     .orElse(null);
             if (existing != null) {
-                updateProfile(existing, cols);   // 값이 같으면 JPA가 UPDATE를 보내지 않는다
+                updateProfile(existing, cols, lineNo);   // 값이 같으면 JPA가 UPDATE를 보내지 않는다
                 continue;
             }
             Perfume perfume = perfumeRepository.save(
                     new Perfume(brand, name, concentration, releaseYear, blankToNull(cols.get(8))));
-            updateProfile(perfume, cols);
+            updateProfile(perfume, cols, lineNo);
             saveNotes(perfume, cols.get(4), Position.TOP);
             saveNotes(perfume, cols.get(5), Position.MIDDLE);
             saveNotes(perfume, cols.get(6), Position.BASE);
@@ -129,12 +129,20 @@ public class PerfumeCsvLoader implements ApplicationRunner {
         return added;
     }
 
-    private static void updateProfile(Perfume perfume, List<String> cols) {
+    private static void updateProfile(Perfume perfume, List<String> cols, int lineNo) {
         if (cols.size() < COLUMNS) {
             return;
         }
+        Integer popularityRank = null;
+        String rank = blankToNull(cols.get(15));
+        try {
+            popularityRank = rank == null ? null : Integer.valueOf(rank);
+        } catch (NumberFormatException e) {
+            // 순위 하나가 잘못됐다고 향수를 빼지는 않는다. 순위 없음으로 저장한다.
+            log.warn("perfumes.csv {}번째 줄: 인기 순위 '{}'가 숫자가 아니라서 비워 둡니다.", lineNo, rank);
+        }
         perfume.updateProfile(blankToNull(cols.get(9)), blankToNull(cols.get(10)), blankToNull(cols.get(11)),
-                blankToNull(cols.get(12)), blankToNull(cols.get(13)), blankToNull(cols.get(14)));
+                blankToNull(cols.get(12)), blankToNull(cols.get(13)), blankToNull(cols.get(14)), popularityRank);
     }
 
     /** 사전(english,korean,material_family)을 읽어 DB 노트의 묶음을 맞추고, 바뀐 노트 수를 돌려준다. */
