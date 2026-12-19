@@ -31,6 +31,15 @@ curl http://localhost:8080/api/health
 DB 접속 정보는 `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` 환경변수로 바꿀 수 있습니다.
 값이 없으면 `docker-compose.yml`과 같은 로컬 기본값을 씁니다.
 
+## DB 변경 방법
+
+테이블은 Flyway가 `backend/src/main/resources/db/migration`의 SQL 파일로 만듭니다. 서버가 시작될 때 아직 적용하지 않은 파일을 버전 순서대로 적용합니다.
+JPA는 엔티티와 테이블이 맞는지 검사만 하므로(`ddl-auto: validate`), 엔티티만 고치면 서버가 뜨지 않습니다.
+
+- 새 테이블이나 컬럼은 `V2__add_member.sql`, `V3__...sql`처럼 **다음 번호의 새 SQL 파일**로 추가하고, 엔티티도 같이 고칩니다.
+- 이미 적용된 파일(V1 등)은 고치지 않습니다. 고치면 Flyway가 체크섬이 다르다며 서버를 멈춥니다.
+- 로컬 DB를 처음부터 다시 만들려면 `docker compose down -v` 후 `docker compose up -d` (향수 데이터는 서버가 CSV에서 다시 넣습니다).
+
 ## 프론트엔드 실행
 
 필요한 것: Node.js 20.9 이상. 백엔드를 먼저 켜 둡니다(위 "로컬 실행").
@@ -256,13 +265,24 @@ VS Code에서 열 때는 `analysis/01_eda.ipynb`를 열고 커널로 `analysis/.
 
 ## 테스트
 
-테스트는 메모리 DB(H2)를 써서 Docker 없이 돌아갑니다.
-
+DB 테스트는 Testcontainers가 Docker로 띄운 진짜 PostgreSQL 16에서 돌고, 테이블은 운영과 같은 Flyway SQL로 만듭니다.
+**Docker가 켜져 있어야 합니다** (Docker Desktop 실행). `docker compose`로 띄운 로컬 DB와는 따로 돌아서 로컬 데이터는 건드리지 않습니다.
 
 ```bash
 cd backend
-./gradlew test
+./gradlew test           # Windows: .\gradlew.bat test
 ```
+
+프론트엔드 검사:
+
+```bash
+cd frontend
+npm run lint
+npm run typecheck        # 라우트 타입 생성(next typegen) 후 tsc
+npm run build
+```
+
+PR을 열거나 main에 올리면 GitHub Actions(`.github/workflows/ci.yml`)가 위 검사를 모두 자동으로 돌립니다.
 
 ## 개선할 점
 
