@@ -2,6 +2,11 @@ spring:
   application:
     name: hyangnote-backend
 
+  # 깃에 올리지 않는 로컬 비밀값(간편 로그인 키 등). backend 폴더에서 실행할 때 backend/application-secret.yml을 읽는다.
+  # 배포 때는 파일 대신 같은 이름의 환경변수(KAKAO_CLIENT_ID 등)로 넣으면 된다. 키가 하나라도 없으면 서버가 뜨지 않는다.
+  config:
+    import: "optional:file:./application-secret.yml"
+
   # DB 접속 정보. ${이름:기본값} 형태라서
   # 환경변수가 있으면 그 값을, 없으면 로컬 Docker용 기본값을 쓴다.
   # (나중에 AWS RDS로 배포할 때는 코드 수정 없이 환경변수만 바꾸면 된다)
@@ -19,5 +24,41 @@ spring:
       hibernate:
         format_sql: true
 
+  # 간편 로그인. 키 값은 application-secret.yml(또는 환경변수)에서 온다.
+  # redirect-uri를 프론트 주소(3000)로 두고 Next.js가 백엔드로 넘겨서, 로그인 쿠키가 프론트 주소에 생기게 한다.
+  security:
+    oauth2:
+      client:
+        registration:
+          kakao:
+            client-name: 카카오
+            client-id: ${KAKAO_CLIENT_ID}
+            client-secret: ${KAKAO_CLIENT_SECRET}
+            client-authentication-method: client_secret_post
+            authorization-grant-type: authorization_code
+            redirect-uri: "${app.frontend-url}/login/oauth2/code/{registrationId}"
+            scope: profile_nickname # 닉네임만 받는다
+          google:
+            client-name: 구글
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            redirect-uri: "${app.frontend-url}/login/oauth2/code/{registrationId}"
+            scope: profile # openid·email 없이 프로필(회원 번호 sub, 이름)만
+        provider:
+          kakao:
+            authorization-uri: https://kauth.kakao.com/oauth/authorize
+            token-uri: https://kauth.kakao.com/oauth/token
+            user-info-uri: https://kapi.kakao.com/v2/user/me
+            user-name-attribute: id
+
+app:
+  # 프론트엔드 주소. 로그인 후 돌아갈 곳, 간편 로그인 redirect-uri에 쓴다.
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+
 server:
   port: 8080
+  servlet:
+    session:
+      cookie:
+        http-only: true # 자바스크립트로 세션 쿠키를 못 읽게
+        same-site: lax # 다른 사이트에서 보낸 POST에는 쿠키를 안 붙인다 (CSRF 토큰과 함께 이중 방어)

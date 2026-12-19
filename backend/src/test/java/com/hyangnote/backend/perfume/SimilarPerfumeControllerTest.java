@@ -11,15 +11,21 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.hyangnote.backend.SecurityConfig;
 import com.hyangnote.backend.perfume.SimilarPerfumeService.SimilarPerfumeResponse;
+import com.hyangnote.backend.user.LoginUserService;
 
 /** DB 없이 컨트롤러만: 주소, limit 처리, JSON 모양을 확인한다. 데이터는 테스트용 가짜 값. */
 @WebMvcTest(SimilarPerfumeController.class)
+// 실제 보안 설정을 켜서, 로그인 없이도 이 API가 되는지 함께 확인한다
+@Import(SecurityConfig.class)
+@MockitoBean(types = LoginUserService.class)
 class SimilarPerfumeControllerTest {
 
     @Autowired

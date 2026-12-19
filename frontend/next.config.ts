@@ -12,9 +12,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // 브라우저는 같은 주소(:3000)의 /api로 요청하고, Next.js가 백엔드로 넘긴다. 그래서 CORS 설정이 필요 없다.
+  // 브라우저는 같은 주소(:3000)로 요청하고, Next.js가 백엔드로 넘긴다. 그래서 CORS 설정이 필요 없고,
+  // 로그인 쿠키(세션)도 프론트 주소에 생긴다.
+  // /oauth2/authorization/*: 간편 로그인 시작, /login/oauth2/code/*: 카카오·구글이 로그인 후 돌려보내는 주소
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
+    return [
+      { source: "/api/:path*", destination: `${backendUrl}/api/:path*` },
+      { source: "/oauth2/:path*", destination: `${backendUrl}/oauth2/:path*` },
+      { source: "/login/oauth2/:path*", destination: `${backendUrl}/login/oauth2/:path*` },
+    ];
   },
 };
 
