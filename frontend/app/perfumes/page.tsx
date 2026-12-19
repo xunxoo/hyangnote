@@ -1,21 +1,15 @@
 import Link from "next/link";
+import { BrandSelect } from "@/components/brand-select";
+import { PageNav } from "@/components/page-nav";
 import { PerfumeCard } from "@/components/perfume-card";
 import { SearchForm } from "@/components/search-form";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
-import { getPerfumes } from "@/lib/api";
+import { getBrands, getPerfumes } from "@/lib/api";
 import { FAMILIES, SEASONS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
 
-type Filters = { q?: string; family?: string; season?: string; page?: number };
+type Filters = { q?: string; family?: string; season?: string; brand?: number; page?: number };
 
 function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -28,6 +22,7 @@ function hrefWith(current: Filters, change: Filters) {
   if (next.q) params.set("q", next.q);
   if (next.family) params.set("family", next.family);
   if (next.season) params.set("season", next.season);
+  if (next.brand) params.set("brand", String(next.brand));
   if (next.page && next.page > 1) params.set("page", String(next.page));
   const query = params.toString();
   return query ? `/perfumes?${query}` : "/perfumes";
@@ -54,20 +49,32 @@ export default async function PerfumesPage({ searchParams }: PageProps<"/perfume
     q: first(sp.q)?.trim() || undefined,
     family: first(sp.family) || undefined,
     season: first(sp.season) || undefined,
+    brand: Number(first(sp.brand)) || undefined, // 숫자가 아니면 무시
     page: Math.max(1, Number(first(sp.page)) || 1), // 화면은 1페이지부터, API는 0부터
   };
-  const result = await getPerfumes({ ...filters, page: filters.page! - 1, size: PAGE_SIZE });
-  const current = result.page + 1;
-  const pages = pageNumbers(current, result.totalPages);
+  const [result, brands] = await Promise.all([
+    getPerfumes({ ...filters, page: filters.page! - 1, size: PAGE_SIZE }),
+    getBrands(),
+  ]);
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">향수 찾기</h1>
-      <SearchForm q={filters.q} keep={{ family: filters.family, season: filters.season }} />
+      <SearchForm q={filters.q} keep={{ family: filters.family, season: filters.season, brand: filters.brand?.toString() }} />
 
       <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <span className="w-12 shrink-0 text-sm text-muted-foreground">브랜드</span>
+          {/* key: 브랜드를 바꾸면 새로 그려서 펼친 상자를 닫는다 */}
+          <BrandSelect
+            key={filters.brand ?? "all"}
+            options={brands.map((b) => ({ ...b, href: hrefWith(filters, { brand: b.id }) }))}
+            selectedId={filters.brand}
+            allHref={hrefWith(filters, { brand: undefined })}
+          />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="w-10 text-sm text-muted-foreground">계열</span>
+          <span className="w-12 text-sm text-muted-foreground">계열</span>
           <Chip href={hrefWith(filters, { family: undefined })} active={!filters.family}>
             전체
           </Chip>
@@ -78,7 +85,7 @@ export default async function PerfumesPage({ searchParams }: PageProps<"/perfume
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="w-10 text-sm text-muted-foreground">계절</span>
+          <span className="w-12 text-sm text-muted-foreground">계절</span>
           <Chip href={hrefWith(filters, { season: undefined })} active={!filters.season}>
             전체
           </Chip>
@@ -102,36 +109,8 @@ export default async function PerfumesPage({ searchParams }: PageProps<"/perfume
         </div>
       )}
 
-      {result.totalPages > 1 && (
-        <Pagination>
-          <PaginationContent>
-            {current > 1 && (
-              <PaginationItem>
-                <PaginationPrevious href={hrefWith(filters, { page: current - 1 })} text="이전" />
-              </PaginationItem>
-            )}
-            {pages.map((n) => (
-              <PaginationItem key={n}>
-                <PaginationLink href={hrefWith(filters, { page: n })} isActive={n === current}>
-                  {n}
-                </PaginationLink>
-              </PaginationItem>
-            ))}
-            {current < result.totalPages && (
-              <PaginationItem>
-                <PaginationNext href={hrefWith(filters, { page: current + 1 })} text="다음" />
-              </PaginationItem>
-            )}
-          </PaginationContent>
-        </Pagination>
-      )}
+      <PageNav current={result.page + 1} totalPages={result.totalPages} href={(n) => hrefWith(filters, { page: n })} />
     </div>
   );
 }
 
-// 현재 페이지 앞뒤로 2개씩 (최대 5개)
-function pageNumbers(current: number, total: number) {
-  const start = Math.max(1, Math.min(current - 2, total - 4));
-  const end = Math.min(total, start + 4);
-  return Array.from({ length: end - start + 1 }, (_, i) => start + i);
-}

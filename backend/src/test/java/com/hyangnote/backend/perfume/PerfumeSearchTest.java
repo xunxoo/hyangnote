@@ -1,6 +1,7 @@
 package com.hyangnote.backend.perfume;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.StringReader;
 import java.util.List;
@@ -11,6 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.hyangnote.backend.PostgresTestContainer;
 
@@ -50,7 +53,7 @@ class PerfumeSearchTest {
 
     @Test
     void 조건이_없으면_전체를_CSV_순서로_돌려준다() {
-        PageResponse<PerfumeSummary> page = service.search(null, null, null, false, 0, 20);
+        PageResponse<PerfumeSummary> page = service.search(null, null, null, null, false, 0, 20);
         assertThat(names(page)).containsExactly("Santal Alpha", "Beta", "Gamma", "Delta 100%", "Epsilon_X");
         assertThat(page.totalElements()).isEqualTo(5);
         assertThat(page.content().get(0).family()).isEqualTo("우디");
@@ -60,62 +63,93 @@ class PerfumeSearchTest {
     @Test
     void 검색어는_이름과_브랜드에서_대소문자_없이_찾는다() {
         // "santal": 이름(Santal Alpha)과 브랜드(Santal Works) 둘 다
-        assertThat(names(service.search("SANTAL", null, null, false, 0, 20))).containsExactly("Santal Alpha", "Gamma");
-        assertThat(names(service.search("  other  ", null, null, false, 0, 20))).containsExactly("Beta", "Delta 100%", "Epsilon_X");
+        assertThat(names(service.search("SANTAL", null, null, null, false, 0, 20))).containsExactly("Santal Alpha", "Gamma");
+        assertThat(names(service.search("  other  ", null, null, null, false, 0, 20))).containsExactly("Beta", "Delta 100%", "Epsilon_X");
     }
 
     @Test
     void 한글_이름과_한글_브랜드로도_찾고_목록에_한글_이름이_나온다() {
-        assertThat(names(service.search("상탈", null, null, false, 0, 20))).containsExactly("Santal Alpha");
-        assertThat(names(service.search("아더 하우스", null, null, false, 0, 20))).containsExactly("Beta", "Delta 100%", "Epsilon_X");
-        PerfumeSummary first = service.search("상탈", null, null, false, 0, 20).content().get(0);
+        assertThat(names(service.search("상탈", null, null, null, false, 0, 20))).containsExactly("Santal Alpha");
+        assertThat(names(service.search("아더 하우스", null, null, null, false, 0, 20))).containsExactly("Beta", "Delta 100%", "Epsilon_X");
+        PerfumeSummary first = service.search("상탈", null, null, null, false, 0, 20).content().get(0);
         assertThat(first.nameKo()).isEqualTo("상탈 알파");
         assertThat(first.brandKo()).isEqualTo("르 테스트");
     }
 
     @Test
     void 띄어쓰기가_달라도_찾는다() {
-        assertThat(names(service.search("르테스트", null, null, false, 0, 20))).containsExactly("Santal Alpha"); // 저장: 르 테스트
-        assertThat(names(service.search("상 탈알파", null, null, false, 0, 20))).containsExactly("Santal Alpha");
-        assertThat(names(service.search("santalalpha", null, null, false, 0, 20))).containsExactly("Santal Alpha");
+        assertThat(names(service.search("르테스트", null, null, null, false, 0, 20))).containsExactly("Santal Alpha"); // 저장: 르 테스트
+        assertThat(names(service.search("상 탈알파", null, null, null, false, 0, 20))).containsExactly("Santal Alpha");
+        assertThat(names(service.search("santalalpha", null, null, null, false, 0, 20))).containsExactly("Santal Alpha");
     }
 
     @Test
     void 검색어의_퍼센트와_밑줄은_글자_그대로_찾는다() {
-        assertThat(names(service.search("%", null, null, false, 0, 20))).containsExactly("Delta 100%");
-        assertThat(names(service.search("_", null, null, false, 0, 20))).containsExactly("Epsilon_X");
+        assertThat(names(service.search("%", null, null, null, false, 0, 20))).containsExactly("Delta 100%");
+        assertThat(names(service.search("_", null, null, null, false, 0, 20))).containsExactly("Epsilon_X");
     }
 
     @Test
     void 계열과_계절로_거르고_함께_쓸_수_있다() {
-        assertThat(names(service.search(null, "Wood & Root", null, false, 0, 20))).containsExactly("Santal Alpha", "Beta");
-        assertThat(names(service.search(null, null, "summer", false, 0, 20))).containsExactly("Beta", "Gamma");
-        assertThat(names(service.search(null, "Sunlit Citrus", "spring", false, 0, 20))).containsExactly("Delta 100%");
-        assertThat(names(service.search("other", "Wood & Root", "spring", false, 0, 20))).containsExactly("Beta");
+        assertThat(names(service.search(null, "Wood & Root", null, null, false, 0, 20))).containsExactly("Santal Alpha", "Beta");
+        assertThat(names(service.search(null, null, "summer", null, false, 0, 20))).containsExactly("Beta", "Gamma");
+        assertThat(names(service.search(null, "Sunlit Citrus", "spring", null, false, 0, 20))).containsExactly("Delta 100%");
+        assertThat(names(service.search("other", "Wood & Root", "spring", null, false, 0, 20))).containsExactly("Beta");
     }
 
     @Test
     void 계절은_단어_단위로만_찾는다() {
-        assertThat(names(service.search(null, null, "sum", false, 0, 20))).isEmpty();
+        assertThat(names(service.search(null, null, "sum", null, false, 0, 20))).isEmpty();
     }
 
     @Test
     void 인기순은_순위가_있는_향수부터_순위대로_순위가_없으면_뒤에서_CSV_순서() {
         // Delta의 순위 "모름"은 숫자가 아니라 순위 없음으로 저장된다
-        assertThat(names(service.search(null, null, null, true, 0, 20)))
+        assertThat(names(service.search(null, null, null, null, true, 0, 20)))
                 .containsExactly("Gamma", "Santal Alpha", "Beta", "Delta 100%", "Epsilon_X");
-        assertThat(names(service.search(null, "Wood & Root", null, true, 0, 20))).containsExactly("Santal Alpha", "Beta");
-        assertThat(names(service.search(null, null, null, true, 0, 1))).containsExactly("Gamma");
+        assertThat(names(service.search(null, "Wood & Root", null, null, true, 0, 20))).containsExactly("Santal Alpha", "Beta");
+        assertThat(names(service.search(null, null, null, null, true, 0, 1))).containsExactly("Gamma");
     }
 
     @Test
     void 페이지를_나눠서_돌려준다() {
-        PageResponse<PerfumeSummary> second = service.search(null, null, null, false, 1, 2);
+        PageResponse<PerfumeSummary> second = service.search(null, null, null, null, false, 1, 2);
         assertThat(names(second)).containsExactly("Gamma", "Delta 100%");
         assertThat(second.page()).isEqualTo(1);
         assertThat(second.size()).isEqualTo(2);
         assertThat(second.totalElements()).isEqualTo(5);
         assertThat(second.totalPages()).isEqualTo(3);
-        assertThat(service.search(null, null, null, false, 9, 2).content()).isEmpty();
+        assertThat(service.search(null, null, null, null, false, 9, 2).content()).isEmpty();
+    }
+
+    private Long brandId(String name) {
+        return brandRepository.findByName(name).orElseThrow().getId();
+    }
+
+    @Test
+    void 브랜드로_거르고_다른_조건과_함께_쓸_수_있다() {
+        Long other = brandId("Other House");
+        assertThat(names(service.search(null, null, null, other, false, 0, 20))).containsExactly("Beta", "Delta 100%", "Epsilon_X");
+        assertThat(names(service.search(null, "Sunlit Citrus", null, other, false, 0, 20))).containsExactly("Delta 100%");
+        assertThat(names(service.search("santal", null, null, other, false, 0, 20))).isEmpty();
+        assertThat(service.search(null, null, null, other, false, 0, 20).content().get(0).brandId()).isEqualTo(other);
+        assertThat(service.search(null, null, null, 999_999L, false, 0, 20).content()).isEmpty();
+    }
+
+    @Test
+    void 브랜드_목록은_향수_많은_순이고_같으면_한글_이름_없으면_영어_이름_순() {
+        // 아더 하우스(3개) 먼저, 1개끼리는 Santal Works(영어) < 르 테스트
+        assertThat(service.brands()).containsExactly(
+                new BrandSummary(brandId("Other House"), "Other House", "아더 하우스", 3L),
+                new BrandSummary(brandId("Santal Works"), "Santal Works", null, 1L),
+                new BrandSummary(brandId("Le Test"), "Le Test", "르 테스트", 1L));
+    }
+
+    @Test
+    void 브랜드_하나를_찾고_없으면_404() {
+        assertThat(service.brand(brandId("Other House")).perfumeCount()).isEqualTo(3L);
+        assertThatThrownBy(() -> service.brand(999_999L))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
     }
 }

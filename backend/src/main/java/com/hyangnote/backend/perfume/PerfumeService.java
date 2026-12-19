@@ -1,6 +1,8 @@
 package com.hyangnote.backend.perfume;
 
+import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -29,11 +31,11 @@ public class PerfumeService {
      * brandKo, nameKo는 한글 이름 (없으면 null).
      */
     public record PerfumeSummary(Long id, String brand, String name, String concentration, Integer releaseYear,
-            String family, String familyCode, String brandKo, String nameKo) {
+            String family, String familyCode, String brandKo, String nameKo, Long brandId) {
         static PerfumeSummary from(Perfume p) {
             return new PerfumeSummary(p.getId(), p.getBrand().getName(), p.getName(), p.getConcentration(),
                     p.getReleaseYear(), SimilarPerfumeService.familyKo(p.getFamily()), p.getFamily(),
-                    p.getBrand().getNameKo(), p.getNameKo());
+                    p.getBrand().getNameKo(), p.getNameKo(), p.getBrand().getId());
         }
     }
 
@@ -48,7 +50,7 @@ public class PerfumeService {
     public record PerfumeDetail(Long id, String brand, String name, String concentration, Integer releaseYear,
             String sourceUrl, Notes notes, String family, String secondaryFamily, List<String> character,
             List<String> seasons, List<String> timesOfDay, String description, String familyCode,
-            String brandKo, String nameKo) {
+            String brandKo, String nameKo, Long brandId) {
     }
 
     /** unstaged: 공식 정보에 단계 구분이 없는 노트. */
@@ -57,10 +59,30 @@ public class PerfumeService {
 
     private final PerfumeRepository perfumeRepository;
     private final PerfumeNoteRepository perfumeNoteRepository;
+    private final BrandRepository brandRepository;
 
-    public PerfumeService(PerfumeRepository perfumeRepository, PerfumeNoteRepository perfumeNoteRepository) {
+    public PerfumeService(PerfumeRepository perfumeRepository, PerfumeNoteRepository perfumeNoteRepository,
+            BrandRepository brandRepository) {
         this.perfumeRepository = perfumeRepository;
         this.perfumeNoteRepository = perfumeNoteRepository;
+        this.brandRepository = brandRepository;
+    }
+
+    /**
+     * 향수 많은 순, 같으면 한글 이름(없으면 영어 이름) 가나다순.
+     * DB 정렬(en_US)은 한글 순서가 엉켜서 Java Collator(한국어)로 정렬한다.
+     */
+    public List<BrandSummary> brands() {
+        Collator korean = Collator.getInstance(Locale.KOREAN);
+        return brandRepository.findAllSummaries().stream()
+                .sorted(Comparator.comparing(BrandSummary::perfumeCount, Comparator.reverseOrder())
+                        .thenComparing(b -> b.nameKo() != null ? b.nameKo() : b.name(), korean))
+                .toList();
+    }
+
+    public BrandSummary brand(Long id) {
+        return brandRepository.findSummaryById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "브랜드를 찾을 수 없습니다: " + id));
     }
 
     /**
@@ -69,9 +91,10 @@ public class PerfumeService {
      * @param q 이름 또는 브랜드에 들어간 글자 (대소문자 무시)
      * @param family 주 계열 (Scento 원래 이름, 예: Wood & Root)
      * @param season 계절 (spring, summer, autumn, winter)
+     * @param brandId 브랜드 id
      */
-    public PageResponse<PerfumeSummary> search(String q, String family, String season, boolean popular, int page,
-            int size) {
+    public PageResponse<PerfumeSummary> search(String q, String family, String season, Long brandId,
+            boolean popular, int page, int size) {
         Specification<Perfume> spec = Specification.unrestricted();
         if (q != null && !q.isBlank()) {
             // 영어·한글 이름 모두에서, 대소문자와 띄어쓰기를 무시하고 찾는다 (르라보 = 르 라보, santal33 = Santal 33)
@@ -93,6 +116,9 @@ public class PerfumeService {
             String pattern = "%;" + escapeLike(season.trim().toLowerCase(Locale.ROOT)) + ";%";
             spec = spec.and((root, query, cb) -> cb.like(
                     cb.concat(cb.concat(";", root.get("seasons")), ";"), pattern, '\\'));
+        }
+        if (brandId != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("brand").get("id"), brandId));
         }
         Sort sort = popular ? Sort.by(Sort.Order.asc("popularityRank").nullsLast(), Sort.Order.asc("id")) : Sort.by("id");
         Page<Perfume> result = perfumeRepository.findAll(spec, PageRequest.of(page, size, sort));
@@ -130,7 +156,7 @@ public class PerfumeService {
                 p.getReleaseYear(), p.getSourceUrl(), new Notes(top, middle, base, unstaged),
                 SimilarPerfumeService.familyKo(p.getFamily()), SimilarPerfumeService.familyKo(p.getSecondaryFamily()),
                 splitList(p.getCharacter()), splitList(p.getSeasons()), splitList(p.getTimesOfDay()),
-                p.getDescription(), p.getFamily(), p.getBrand().getNameKo(), p.getNameKo());
+                p.getDescription(), p.getFamily(), p.getBrand().getNameKo(), p.getNameKo(), p.getBrand().getId());
     }
 
     /** DB에 ';'로 이어 붙여 저장한 목록 값을 나눈다. 없으면 빈 목록. */

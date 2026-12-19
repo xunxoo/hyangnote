@@ -27,7 +27,7 @@ public class SecurityConfig {
             @Value("${app.frontend-url}") String frontendUrl) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/api/perfumes/**", "/api/health").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/perfumes/**", "/api/brands/**", "/api/health").permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated())
             // 로그인 시작: /oauth2/authorization/{kakao|google}, 돌아오는 주소: /login/oauth2/code/{kakao|google}
