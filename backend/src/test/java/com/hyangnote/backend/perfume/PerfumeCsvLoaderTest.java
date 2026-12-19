@@ -9,16 +9,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 import org.springframework.context.annotation.Import;
+
+import com.hyangnote.backend.PostgresTestContainer;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeDetail;
 
 /**
- * 메모리 DB(H2)에 CSV를 실제로 넣어 보고, 서비스로 다시 꺼내서 확인한다.
+ * 테스트용 PostgreSQL(Testcontainers)에 CSV를 실제로 넣어 보고, 서비스로 다시 꺼내서 확인한다.
  * 아래 향수 데이터는 테스트용 가짜 값이다.
  */
 @DataJpaTest
+@ImportTestcontainers(PostgresTestContainer.class)
 // 로더는 ApplicationRunner라서 @Import하면 테스트 시작 때 실제 perfumes.csv까지 읽어 버린다. 그래서 직접 만든다.
 @Import(PerfumeService.class)
 class PerfumeCsvLoaderTest {

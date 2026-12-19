@@ -12,9 +12,8 @@ spring:
 
   jpa:
     hibernate:
-      # update: 엔티티 클래스를 보고 테이블을 자동으로 만들고 고친다. 개발 초기에만 편하게 쓰고,
-      # 운영에서는 validate + 마이그레이션 도구(Flyway 등)로 바꾸는 게 안전하다.
-      ddl-auto: update
+      # 테이블은 Flyway(db/migration의 SQL)가 만든다. JPA는 엔티티와 테이블이 맞는지 검사만 하고, 안 맞으면 서버가 뜨지 않는다.
+      ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:

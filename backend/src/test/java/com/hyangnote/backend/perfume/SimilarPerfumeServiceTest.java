@@ -10,16 +10,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 import org.springframework.context.annotation.Import;
+
+import com.hyangnote.backend.PostgresTestContainer;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.hyangnote.backend.perfume.SimilarPerfumeService.SimilarPerfumeResponse;
 
 /**
- * 메모리 DB(H2)에서 CSV 넣기 → 비슷한 향수 계산·저장 → 조회까지 이어서 확인한다. 향수 데이터는 테스트용 가짜 값.
+ * 테스트용 PostgreSQL(Testcontainers)에서 CSV 넣기 → 비슷한 향수 계산·저장 → 조회까지 이어서 확인한다. 향수 데이터는 테스트용 가짜 값.
  * 계산 방식은 실제 리소스 설정 파일(similarity/similarity_config.json)을 쓴다.
  */
 @DataJpaTest
+@ImportTestcontainers(PostgresTestContainer.class)
 @Import({ SimilarPerfumeService.class, PerfumeService.class })
 class SimilarPerfumeServiceTest {
 
