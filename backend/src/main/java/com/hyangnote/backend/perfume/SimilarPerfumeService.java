@@ -45,7 +45,7 @@ public class SimilarPerfumeService {
             Map.entry("Smoke & Leather", "레더"), Map.entry("Oud Court", "오우드"));
 
     public record SimilarPerfumeResponse(Long id, String brand, String name, String family, double score,
-            List<String> overlapNotes, String reason, String familyCode, String brandKo, String nameKo) {
+            List<String> overlapNotes, String reason, String familyCode, String brandKo, String nameKo, Long brandId) {
     }
 
     private final PerfumeRepository perfumeRepository;
@@ -121,7 +121,7 @@ public class SimilarPerfumeService {
                     return new SimilarPerfumeResponse(s.getId(), s.getBrand().getName(), s.getName(),
                             familyKo(s.getFamily()), sp.getScore(), overlap,
                             reason(overlap, perfume.getFamily(), s.getFamily()), s.getFamily(),
-                            s.getBrand().getNameKo(), s.getNameKo());
+                            s.getBrand().getNameKo(), s.getNameKo(), s.getBrand().getId());
                 }).toList();
     }
 

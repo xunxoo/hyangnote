@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FamilySwatch } from "@/components/family-swatch";
 import { PerfumeCard } from "@/components/perfume-card";
@@ -44,10 +45,10 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
         <FamilySwatch familyCode={perfume.familyCode} family={perfume.family} className="aspect-square" />
         <div className="space-y-4">
           <div>
-            <p className="text-muted-foreground">
+            <Link href={`/brands/${perfume.brandId}`} className="text-muted-foreground hover:text-foreground hover:underline">
               {perfume.brandKo ?? perfume.brand}
               {perfume.brandKo && <span className="ml-2 text-sm">{perfume.brand}</span>}
-            </p>
+            </Link>
             <h1 className="text-3xl font-bold">{perfume.nameKo ?? perfume.name}</h1>
             {perfume.nameKo && <p className="text-lg text-muted-foreground">{perfume.name}</p>}
             <p className="mt-1 text-sm text-muted-foreground">
