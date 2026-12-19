@@ -16,7 +16,7 @@ export async function getMe(): Promise<Me | null> {
 }
 
 // 상태를 바꾸는 요청에는 CSRF 토큰이 필요하다. 서버가 준 XSRF-TOKEN 쿠키 값을 X-XSRF-TOKEN 헤더로 돌려보낸다.
-function csrfToken(): string {
+export function csrfToken(): string {
   const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : "";
 }

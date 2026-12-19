@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PerfumeCard } from "@/components/perfume-card";
 import { SearchForm } from "@/components/search-form";
+import { buttonVariants } from "@/components/ui/button";
 import { getPerfumes } from "@/lib/api";
 
 const POPULAR_COUNT = 8;
@@ -17,6 +18,10 @@ export default async function Home() {
         <div className="mx-auto max-w-xl">
           <SearchForm />
         </div>
+        <p className="pt-4 text-sm text-muted-foreground">어떤 향을 좋아하는지 잘 모르겠다면</p>
+        <Link href="/taste" className={buttonVariants({ size: "lg" })}>
+          취향 테스트
+        </Link>
       </section>
 
       <section className="space-y-4">

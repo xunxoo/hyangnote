@@ -98,3 +98,17 @@ export const getSimilar = (id: number, limit = 10) =>
 export const getBrands = async () => (await get<Brand[]>("/api/brands"))!;
 
 export const getBrand = (id: number) => get<Brand>(`/api/brands/${id}`);
+
+// 취향 테스트
+export type TasteQuestion = { id: string; text: string; answers: { id: string; text: string }[] };
+
+export type TasteType = {
+  id: string; // 예: woody. 공유 주소 /taste/types/{id}
+  name: string;
+  description: string;
+  representatives: PerfumeSummary[];
+};
+
+export const getTasteQuestions = async () => (await get<TasteQuestion[]>("/api/taste-test/questions"))!;
+
+export const getTasteType = (id: string) => get<TasteType>(`/api/taste-test/types/${encodeURIComponent(id)}`);

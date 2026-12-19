@@ -1,0 +1,204 @@
+package com.hyangnote.backend.taste;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.hyangnote.backend.perfume.Perfume;
+import com.hyangnote.backend.perfume.PerfumeNote;
+import com.hyangnote.backend.perfume.PerfumeNoteRepository;
+import com.hyangnote.backend.perfume.PerfumeRepository;
+import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
+import com.hyangnote.backend.taste.TasteCalculator.Pick;
+import com.hyangnote.backend.taste.TasteConfig.PerfumeRef;
+import com.hyangnote.backend.taste.TasteConfig.Type;
+import com.hyangnote.backend.user.UserRepository;
+
+/** 취향 테스트: 질문, 유형 계산과 추천, 로그인한 회원의 결과 저장. */
+@Service
+public class TasteService {
+
+    private static final Logger log = LoggerFactory.getLogger(TasteService.class);
+
+    /** analysis/taste_config.json의 복사본. 테스트가 원본과 같은지 확인한다. */
+    static final String CONFIG_PATH = "taste/taste_config.json";
+
+    public record AnswerResponse(String id, String text) {
+    }
+
+    public record QuestionResponse(String id, String text, List<AnswerResponse> answers) {
+    }
+
+    public record TypeResponse(String id, String name, String description, List<PerfumeSummary> representatives) {
+    }
+
+    /** saved: 회원 결과로 저장됐는지. createdAt: 저장한 시각 (저장 안 했으면 null). answers: 질문 순서대로 답 id. */
+    public record ResultResponse(TypeResponse type, List<PerfumeSummary> recommendations, List<String> answers,
+            boolean saved, Instant createdAt) {
+    }
+
+    /** 향수 목록과 길이 1로 맞춘 향수 특징 (같은 순서), 유형별 대표 향수의 번호 (perfumes 안). */
+    private record Catalog(List<PerfumeSummary> perfumes, double[][] features, Map<String, List<Integer>> representatives) {
+    }
+
+    private final TasteConfig config;
+    private final TasteCalculator calculator;
+    private final PerfumeRepository perfumeRepository;
+    private final PerfumeNoteRepository perfumeNoteRepository;
+    private final TasteResultRepository tasteResultRepository;
+    private final UserRepository userRepository;
+    // 향수 데이터는 서버를 켤 때만 바뀌므로(PerfumeCsvLoader) 첫 요청 때 한 번 만들어 둔다
+    private volatile Catalog catalog;
+
+    public TasteService(PerfumeRepository perfumeRepository, PerfumeNoteRepository perfumeNoteRepository,
+            TasteResultRepository tasteResultRepository, UserRepository userRepository) {
+        this.perfumeRepository = perfumeRepository;
+        this.perfumeNoteRepository = perfumeNoteRepository;
+        this.tasteResultRepository = tasteResultRepository;
+        this.userRepository = userRepository;
+        try (InputStream in = new ClassPathResource(CONFIG_PATH).getInputStream()) {
+            this.config = TasteConfig.read(in);   // 파일이 잘못됐으면 서버가 뜨지 않는다
+        } catch (IOException e) {
+            throw new UncheckedIOException(CONFIG_PATH + " 파일을 읽지 못했습니다.", e);
+        }
+        this.calculator = new TasteCalculator(config);
+    }
+
+    public List<QuestionResponse> questions() {
+        return config.questions().stream().map(q -> new QuestionResponse(q.id(), q.text(),
+                q.answers().stream().map(a -> new AnswerResponse(a.id(), a.text())).toList())).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public TypeResponse type(String id) {
+        return config.types().stream().filter(t -> t.id().equals(id)).findFirst().map(this::typeResponse)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "없는 유형입니다: " + id));
+    }
+
+    /** 답으로 유형과 추천을 계산한다. userId가 있으면(로그인) 결과를 저장한다. 답이 잘못됐으면 400. */
+    @Transactional
+    public ResultResponse result(List<String> answerIds, Long userId) {
+        if (answerIds == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "answers가 없습니다.");
+        }
+        ResultResponse result;
+        try {
+            result = compute(answerIds);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+        // 세션은 살아 있는데 다른 기기에서 탈퇴한 경우는 저장하지 않는다
+        if (userId == null || !userRepository.existsById(userId)) {
+            return result;
+        }
+        TasteResult saved = tasteResultRepository.save(
+                new TasteResult(userId, result.type().id(), String.join(";", result.answers())));
+        return new ResultResponse(result.type(), result.recommendations(), result.answers(), true, saved.getCreatedAt());
+    }
+
+    /** 내 최근 결과. 없으면 404. 저장한 답으로 다시 계산한다(추천은 지금 향수 데이터 기준). */
+    @Transactional(readOnly = true)
+    public ResultResponse latest(Long userId) {
+        TasteResult saved = tasteResultRepository.findFirstByUserIdOrderByCreatedAtDescIdDesc(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "저장한 결과가 없습니다."));
+        ResultResponse result;
+        try {
+            result = compute(List.of(saved.getAnswers().split(";")));
+        } catch (IllegalArgumentException e) {
+            // shortcut: 질문이 바뀌어 예전 답이 맞지 않으면 결과가 없는 것으로 본다. 질문을 바꿀 때 예전 결과 처리 방법을 정한다
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "저장한 결과가 지금 질문과 맞지 않습니다.");
+        }
+        return new ResultResponse(result.type(), result.recommendations(), result.answers(), true, saved.getCreatedAt());
+    }
+
+    private ResultResponse compute(List<String> answerIds) {
+        double[] user = calculator.userFeatures(answerIds);
+        Type type = config.types().get(calculator.typeIndex(user));
+        Catalog c = catalog();
+        // 결과 화면에 대표 향수가 따로 나오므로 추천에서는 뺀다
+        List<Pick> top = TasteCalculator.recommend(user, c.features(),
+                c.perfumes().stream().map(PerfumeSummary::brand).toList(), Set.copyOf(c.representatives().get(type.id())),
+                config.recommend().count(), config.recommend().brandCap());
+        return new ResultResponse(typeResponse(type), top.stream().map(p -> c.perfumes().get(p.index())).toList(),
+                calculator.sorted(answerIds), false, null);
+    }
+
+    private TypeResponse typeResponse(Type t) {
+        Catalog c = catalog();
+        return new TypeResponse(t.id(), t.name(), t.description(),
+                c.representatives().get(t.id()).stream().map(c.perfumes()::get).toList());
+    }
+
+    private Catalog catalog() {
+        Catalog c = catalog;
+        if (c == null) {
+            synchronized (this) {
+                if (catalog == null) {
+                    catalog = loadCatalog();
+                }
+                c = catalog;
+            }
+        }
+        return c;
+    }
+
+    /** 향수 특징: 노트북과 같이 노트(단계마다 따로)의 묶음 개수, 향 느낌, 계절. 향수 순서는 id 순. */
+    private Catalog loadCatalog() {
+        List<Perfume> perfumes = perfumeRepository.findAllByOrderByIdAsc();
+        Map<Long, Map<String, Integer>> familyCounts = new HashMap<>();
+        for (PerfumeNote pn : perfumeNoteRepository.findAllByOrderByIdAsc()) {
+            String family = pn.getNote().getMaterialFamily();
+            if (family != null) {
+                familyCounts.computeIfAbsent(pn.getPerfume().getId(), id -> new HashMap<>()).merge(family, 1, Integer::sum);
+            }
+        }
+        List<PerfumeSummary> summaries = new ArrayList<>(perfumes.size());
+        double[][] features = new double[perfumes.size()][];
+        Map<String, Integer> byKey = new HashMap<>();
+        for (int i = 0; i < perfumes.size(); i++) {
+            Perfume p = perfumes.get(i);
+            summaries.add(PerfumeSummary.from(p));
+            features[i] = TasteCalculator.l2(calculator.perfumeFeatures(familyCounts.getOrDefault(p.getId(), Map.of()),
+                    split(p.getCharacter()), split(p.getSeasons())));
+            byKey.put(key(p.getBrand().getName(), p.getName(), p.getConcentration()), i);
+        }
+        Map<String, List<Integer>> representatives = new HashMap<>();
+        for (Type t : config.types()) {
+            List<Integer> list = new ArrayList<>();
+            for (PerfumeRef ref : t.representativePerfumes()) {
+                Integer i = byKey.get(key(ref.brand(), ref.name(), ref.concentration()));
+                // 테스트 전체를 막지 않도록 빼고 넘어간다. 실제 데이터에 다 있는지는 TasteCalculatorTest가 확인한다
+                if (i == null) {
+                    log.warn("유형 {}의 대표 향수가 DB에 없어서 뺍니다: {}", t.id(), ref);
+                } else {
+                    list.add(i);
+                }
+            }
+            representatives.put(t.id(), list);
+        }
+        return new Catalog(summaries, features, representatives);
+    }
+
+    /** 농도가 없는 향수는 DB에 null, 설정 파일에 ""로 들어 있어서 ""로 맞춘다. */
+    private static String key(String brand, String name, String concentration) {
+        return brand + "\n" + name + "\n" + (concentration == null ? "" : concentration);
+    }
+
+    private static List<String> split(String joined) {
+        return joined == null || joined.isEmpty() ? List.of() : List.of(joined.split(";"));
+    }
+}
