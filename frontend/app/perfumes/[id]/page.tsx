@@ -44,8 +44,12 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
         <FamilySwatch familyCode={perfume.familyCode} family={perfume.family} className="aspect-square" />
         <div className="space-y-4">
           <div>
-            <p className="text-muted-foreground">{perfume.brand}</p>
-            <h1 className="text-3xl font-bold">{perfume.name}</h1>
+            <p className="text-muted-foreground">
+              {perfume.brandKo ?? perfume.brand}
+              {perfume.brandKo && <span className="ml-2 text-sm">{perfume.brand}</span>}
+            </p>
+            <h1 className="text-3xl font-bold">{perfume.nameKo ?? perfume.name}</h1>
+            {perfume.nameKo && <p className="text-lg text-muted-foreground">{perfume.name}</p>}
             <p className="mt-1 text-sm text-muted-foreground">
               {[perfume.concentration, perfume.releaseYear && `${perfume.releaseYear}년`].filter(Boolean).join(" · ")}
             </p>

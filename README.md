@@ -101,6 +101,7 @@ Attribution: Scento — https://www.scento.com/perfume-database
 - 쉼표가 들어간 칸은 큰따옴표로 감쌉니다. 예: `"이름, 부제"`
 - 모르는 칸은 비워 둡니다. 형식이 잘못된 줄은 경고 로그를 남기고 건너뜁니다.
 - 향 정보 열(`family, secondary_family, character, seasons, times_of_day, description`)은 Scento 값 그대로입니다(영어). `popularity_rank`는 Scento 인기 순위(1이 가장 유명)로, 1,479개 중 613개에만 있습니다. 향 느낌·계절·시간대는 여러 개면 `;`로 구분합니다.
+- 한글 이름 열(`brand_ko, name_ko`)은 Scento에 없어서 직접 넣은 값입니다 (예: Le Labo → 르라보, Santal 33 → 상탈 33). 국내에서 흔히 부르는 이름이 있으면 그것을 썼고, 없으면 발음대로 옮겼습니다. Oud는 '우드'로 통일했습니다(톰 포드만 국내 공식 표기 '오드'). `import-scento.mjs`로 다시 받으면 기존 CSV에서 브랜드·이름이 같은 행의 한글 이름을 이어받고, 없는 향수는 개수를 알려 줍니다.
 
 ### ERD
 
@@ -115,6 +116,7 @@ erDiagram
     BRAND {
         bigint id PK
         varchar name UK
+        varchar name_ko "한글 이름 (예: 르라보)"
     }
     PERFUME {
         bigint id PK
@@ -130,6 +132,7 @@ erDiagram
         varchar times_of_day "시간대, ; 구분"
         varchar description
         int popularity_rank "Scento 인기 순위, 1이 가장 유명 (없으면 null)"
+        varchar name_ko "한글 이름 (예: 상탈 33)"
     }
     NOTE {
         bigint id PK
@@ -166,7 +169,7 @@ erDiagram
 
 | 주소 | 설명 |
 |------|------|
-| `GET /api/perfumes?q=&family=&season=&sort=&page=0&size=20` | 향수 목록 (페이지). `q`: 이름·브랜드 검색(대소문자 무시), `family`: 주 계열(Scento 이름, 예: `Wood & Root`), `season`: `spring`·`summer`·`autumn`·`winter`. `sort`: `id`(기본, CSV 순서) 또는 `popular`(Scento 인기 순위 순, 순위 없는 향수는 뒤). `page`는 0부터, `size`는 1~100(기본 20). 응답: `content`(id, brand, name, concentration, releaseYear, family, familyCode), `page`, `size`, `totalElements`, `totalPages`. |
+| `GET /api/perfumes?q=&family=&season=&sort=&page=0&size=20` | 향수 목록 (페이지). `q`: 이름·브랜드 검색(영어·한글 모두, 대소문자와 띄어쓰기 무시: `상탈`, `santal`, `르 라보` 모두 Santal 33), `family`: 주 계열(Scento 이름, 예: `Wood & Root`), `season`: `spring`·`summer`·`autumn`·`winter`. `sort`: `id`(기본, CSV 순서) 또는 `popular`(Scento 인기 순위 순, 순위 없는 향수는 뒤). `page`는 0부터, `size`는 1~100(기본 20). 응답: `content`(id, brand, name, concentration, releaseYear, family, familyCode, brandKo, nameKo), `page`, `size`, `totalElements`, `totalPages`. |
 | `GET /api/perfumes/{id}` | 향수 상세. `notes.top / middle / base / unstaged`, 주·보조 계열(`family`, `secondaryFamily`, 한글), 향 느낌(`character`), 계절(`seasons`), 시간대(`timesOfDay`), 설명(`description`) 포함. 향 느낌·계절·시간대·설명은 Scento 원문(영어). 없는 id면 404 |
 | `GET /api/perfumes/{id}/similar?limit=10` | 비슷한 향수. 아래 참고 |
 | `GET /api/me` | 내 정보(`provider`: kakao·google, `nickname`, `role`, `createdAt`). 로그인 안 했으면 401 |
@@ -317,6 +320,12 @@ cd frontend
 npm run lint
 npm run typecheck        # 라우트 타입 생성(next typegen) 후 tsc
 npm run build
+```
+
+데이터 스크립트 테스트 (저장소 루트에서):
+
+```bash
+node --test scripts/*.test.mjs
 ```
 
 PR을 열거나 main에 올리면 GitHub Actions(`.github/workflows/ci.yml`)가 위 검사를 모두 자동으로 돌립니다.

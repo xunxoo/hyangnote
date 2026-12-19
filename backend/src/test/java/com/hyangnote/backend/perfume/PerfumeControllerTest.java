@@ -39,7 +39,8 @@ class PerfumeControllerTest {
     @Test
     void 목록을_페이지로_돌려준다_기본값은_0페이지_20개() throws Exception {
         given(perfumeService.search(null, null, null, false, 0, 20)).willReturn(new PageResponse<>(List.of(
-                new PerfumeSummary(1L, "테스트브랜드", "향수A", "EDP", 2020, "우디", "Wood & Root")), 0, 20, 1, 1));
+                new PerfumeSummary(1L, "테스트브랜드", "향수A", "EDP", 2020, "우디", "Wood & Root", "테스트 브랜드", "향수 에이")),
+                0, 20, 1, 1));
 
         mockMvc.perform(get("/api/perfumes"))
                 .andExpect(status().isOk())
@@ -48,6 +49,8 @@ class PerfumeControllerTest {
                 .andExpect(jsonPath("$.content[0].name").value("향수A"))
                 .andExpect(jsonPath("$.content[0].family").value("우디"))
                 .andExpect(jsonPath("$.content[0].familyCode").value("Wood & Root"))
+                .andExpect(jsonPath("$.content[0].brandKo").value("테스트 브랜드"))
+                .andExpect(jsonPath("$.content[0].nameKo").value("향수 에이"))
                 .andExpect(jsonPath("$.page").value(0))
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.totalPages").value(1));
@@ -78,7 +81,7 @@ class PerfumeControllerTest {
         given(perfumeService.findById(1L)).willReturn(new PerfumeDetail(1L, "테스트브랜드", "향수A", "EDP", 2020,
                 "https://example.com/a", new Notes(List.of("노트1"), List.of("노트2"), List.of("노트3"), List.of("노트4")),
                 "우디", "머스크", List.of("woody", "warm"), List.of("autumn"), List.of("evening"), "가짜 설명",
-                "Wood & Root"));
+                "Wood & Root", "테스트 브랜드", "향수 에이"));
 
         mockMvc.perform(get("/api/perfumes/1"))
                 .andExpect(status().isOk())
@@ -91,7 +94,8 @@ class PerfumeControllerTest {
                 .andExpect(jsonPath("$.character[1]").value("warm"))
                 .andExpect(jsonPath("$.seasons[0]").value("autumn"))
                 .andExpect(jsonPath("$.timesOfDay[0]").value("evening"))
-                .andExpect(jsonPath("$.description").value("가짜 설명"));
+                .andExpect(jsonPath("$.description").value("가짜 설명"))
+                .andExpect(jsonPath("$.nameKo").value("향수 에이"));
     }
 
     @Test
