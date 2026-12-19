@@ -53,6 +53,9 @@ public class Perfume {
     @Column(length = 1000)
     private String description;
 
+    /** Scento 인기 순위. 1이 가장 유명. 순위가 없는 향수가 많다(null). */
+    private Integer popularityRank;
+
     public Perfume(Brand brand, String name, String concentration, Integer releaseYear, String sourceUrl) {
         this.brand = brand;
         this.name = name;
@@ -63,12 +66,13 @@ public class Perfume {
 
     /** 향 정보를 CSV 값으로 바꾼다. 이미 저장된 향수에도 새 열을 채우려고 쓴다. */
     public void updateProfile(String family, String secondaryFamily, String character, String seasons,
-            String timesOfDay, String description) {
+            String timesOfDay, String description, Integer popularityRank) {
         this.family = family;
         this.secondaryFamily = secondaryFamily;
         this.character = character;
         this.seasons = seasons;
         this.timesOfDay = timesOfDay;
         this.description = description;
+        this.popularityRank = popularityRank;
     }
 }

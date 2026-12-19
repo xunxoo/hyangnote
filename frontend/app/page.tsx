@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { PerfumeCard } from "@/components/perfume-card";
+import { SearchForm } from "@/components/search-form";
+import { getPerfumes } from "@/lib/api";
+
+const POPULAR_COUNT = 8;
+
+export default async function Home() {
+  // Scento popularity_rank(1이 가장 유명) 순서로 앞에서 몇 개
+  const popular = await getPerfumes({ sort: "popular", size: POPULAR_COUNT });
+
+  return (
+    <div className="space-y-12">
+      <section className="space-y-4 py-8 text-center">
+        <h1 className="text-3xl font-bold text-primary">향노트</h1>
+        <p className="text-muted-foreground">좋아하는 향수로 비슷한 향수를 찾아보세요</p>
+        <div className="mx-auto max-w-xl">
+          <SearchForm />
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-xl font-semibold">인기 향수</h2>
+          <Link href="/perfumes" className="text-sm text-muted-foreground hover:text-foreground">
+            전체 보기
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+          {popular.content.map((p) => (
+            <PerfumeCard key={p.id} perfume={p} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

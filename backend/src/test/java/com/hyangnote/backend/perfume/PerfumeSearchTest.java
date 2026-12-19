@@ -1,0 +1,101 @@
+package com.hyangnote.backend.perfume;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.StringReader;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.context.annotation.Import;
+
+import com.hyangnote.backend.perfume.PerfumeService.PageResponse;
+import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
+
+/** 메모리 DB(H2)에서 목록 검색(검색어, 계열, 계절, 페이지)을 확인한다. 향수 데이터는 테스트용 가짜 값. */
+@DataJpaTest
+@Import(PerfumeService.class)
+class PerfumeSearchTest {
+
+    static final String CSV = """
+            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description,popularity_rank
+            Le Test,Santal Alpha,EDP,,로즈,,,,,Wood & Root,,,autumn;winter,,,5
+            Other House,Beta,EDP,,로즈,,,,,Wood & Root,,,spring;summer,,,
+            Santal Works,Gamma,EDT,,레몬,,,,,Sunlit Citrus,,,summer,,,1
+            Other House,Delta 100%,EDP,,레몬,,,,,Sunlit Citrus,,,spring,,,모름
+            Other House,Epsilon_X,EDP,,레몬,,,,,,,,,,,
+            """;
+
+    @Autowired PerfumeService service;
+    @Autowired BrandRepository brandRepository;
+    @Autowired NoteRepository noteRepository;
+    @Autowired PerfumeRepository perfumeRepository;
+    @Autowired PerfumeNoteRepository perfumeNoteRepository;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        new PerfumeCsvLoader(brandRepository, noteRepository, perfumeRepository, perfumeNoteRepository)
+                .load(new StringReader(CSV));
+    }
+
+    private List<String> names(PageResponse<PerfumeSummary> page) {
+        return page.content().stream().map(PerfumeSummary::name).toList();
+    }
+
+    @Test
+    void 조건이_없으면_전체를_CSV_순서로_돌려준다() {
+        PageResponse<PerfumeSummary> page = service.search(null, null, null, false, 0, 20);
+        assertThat(names(page)).containsExactly("Santal Alpha", "Beta", "Gamma", "Delta 100%", "Epsilon_X");
+        assertThat(page.totalElements()).isEqualTo(5);
+        assertThat(page.content().get(0).family()).isEqualTo("우디");
+        assertThat(page.content().get(0).familyCode()).isEqualTo("Wood & Root");
+    }
+
+    @Test
+    void 검색어는_이름과_브랜드에서_대소문자_없이_찾는다() {
+        // "santal": 이름(Santal Alpha)과 브랜드(Santal Works) 둘 다
+        assertThat(names(service.search("SANTAL", null, null, false, 0, 20))).containsExactly("Santal Alpha", "Gamma");
+        assertThat(names(service.search("  other  ", null, null, false, 0, 20))).containsExactly("Beta", "Delta 100%", "Epsilon_X");
+    }
+
+    @Test
+    void 검색어의_퍼센트와_밑줄은_글자_그대로_찾는다() {
+        assertThat(names(service.search("%", null, null, false, 0, 20))).containsExactly("Delta 100%");
+        assertThat(names(service.search("_", null, null, false, 0, 20))).containsExactly("Epsilon_X");
+    }
+
+    @Test
+    void 계열과_계절로_거르고_함께_쓸_수_있다() {
+        assertThat(names(service.search(null, "Wood & Root", null, false, 0, 20))).containsExactly("Santal Alpha", "Beta");
+        assertThat(names(service.search(null, null, "summer", false, 0, 20))).containsExactly("Beta", "Gamma");
+        assertThat(names(service.search(null, "Sunlit Citrus", "spring", false, 0, 20))).containsExactly("Delta 100%");
+        assertThat(names(service.search("other", "Wood & Root", "spring", false, 0, 20))).containsExactly("Beta");
+    }
+
+    @Test
+    void 계절은_단어_단위로만_찾는다() {
+        assertThat(names(service.search(null, null, "sum", false, 0, 20))).isEmpty();
+    }
+
+    @Test
+    void 인기순은_순위가_있는_향수부터_순위대로_순위가_없으면_뒤에서_CSV_순서() {
+        // Delta의 순위 "모름"은 숫자가 아니라 순위 없음으로 저장된다
+        assertThat(names(service.search(null, null, null, true, 0, 20)))
+                .containsExactly("Gamma", "Santal Alpha", "Beta", "Delta 100%", "Epsilon_X");
+        assertThat(names(service.search(null, "Wood & Root", null, true, 0, 20))).containsExactly("Santal Alpha", "Beta");
+        assertThat(names(service.search(null, null, null, true, 0, 1))).containsExactly("Gamma");
+    }
+
+    @Test
+    void 페이지를_나눠서_돌려준다() {
+        PageResponse<PerfumeSummary> second = service.search(null, null, null, false, 1, 2);
+        assertThat(names(second)).containsExactly("Gamma", "Delta 100%");
+        assertThat(second.page()).isEqualTo(1);
+        assertThat(second.size()).isEqualTo(2);
+        assertThat(second.totalElements()).isEqualTo(5);
+        assertThat(second.totalPages()).isEqualTo(3);
+        assertThat(service.search(null, null, null, false, 9, 2).content()).isEmpty();
+    }
+}
