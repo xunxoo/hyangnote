@@ -112,6 +112,7 @@ erDiagram
     NOTE ||--o{ PERFUME_NOTE : "쓰인다"
     PERFUME ||--o{ SIMILAR_PERFUME : "추천 기준"
     PERFUME ||--o{ SIMILAR_PERFUME : "추천됨"
+    users ||--o{ taste_result : "저장한다"
 
     BRAND {
         bigint id PK
@@ -161,9 +162,16 @@ erDiagram
         varchar role "USER, ADMIN"
         timestamptz created_at "가입일"
     }
+    taste_result {
+        bigint id PK
+        bigint user_id FK "회원 (탈퇴하면 함께 삭제)"
+        varchar type_id "유형 id (예: woody)"
+        varchar answers "답 id, 질문 순서, ; 구분"
+        timestamptz created_at
+    }
 ```
 
-`users`는 (provider, provider_id) 조합이 유일합니다. 아직 다른 테이블과 연결되지 않습니다.
+`users`는 (provider, provider_id) 조합이 유일합니다. `taste_result`는 로그인한 회원의 취향 테스트 결과입니다.
 
 ### API
 
@@ -175,8 +183,16 @@ erDiagram
 | `GET /api/me` | 내 정보(`provider`: kakao·google, `nickname`, `role`, `createdAt`). 로그인 안 했으면 401 |
 | `POST /api/logout` | 로그아웃. CSRF 토큰 필요. 204 |
 | `DELETE /api/me` | 회원 탈퇴: 카카오·구글 연결 끊기(가능할 때) + 회원 정보 삭제 + 로그아웃. CSRF 토큰 필요. 204 |
+| `GET /api/taste-test/questions` | 취향 테스트 질문과 답 (`id`, `text`, `answers[].id`, `answers[].text`) |
+| `POST /api/taste-test/result` | `{"answers": ["q1a2", ...]}` (질문마다 답 하나) → 유형(`type`: id, name, description, 대표 향수 `representatives` 5개), 추천 향수 `recommendations` 10개(결과 유형의 대표 향수는 빼고, 같은 브랜드 최대 2개. 개수와 상한은 config의 `recommend`), `saved`, `createdAt`. 로그인했으면 결과를 저장. CSRF 토큰 필요. 답이 빠지거나 겹치면 400 |
+| `GET /api/taste-test/types/{id}` | 유형 소개 (공유 페이지 `/taste/types/{id}`용). 없는 유형이면 404 |
+| `GET /api/me/taste-result` | 내 최근 취향 테스트 결과 (저장한 답으로 다시 계산). 로그인 필요, 없으면 404 |
 
-향수 조회 API는 로그인 없이 쓸 수 있고, 나머지는 로그인해야 합니다.
+향수 조회와 취향 테스트 API는 로그인 없이 쓸 수 있고, 나머지는 로그인해야 합니다.
+
+**취향 테스트 계산**: `backend/src/main/resources/taste/taste_config.json`(`analysis/taste_config.json`의 복사본)을 읽습니다. 노트북을 다시 실행해 설정이 바뀌면 이 파일로 복사합니다(테스트가 두 파일이 같은지 확인).
+유형은 답으로 만든 사용자 특징과 유형 중심값의 코사인 유사도, 추천은 사용자 특징과 향수 특징의 코사인 유사도로 고릅니다(README 아래 "취향 테스트 유형" 참고). 파이썬과 같은 유형이 나오는지는 config의 예시 29개로 `TasteCalculatorTest`가, 같은 추천 10개(순서·점수)가 나오는지는 노트북이 저장한 정답 파일(`backend/src/test/resources/taste/expected_recommendations.json`, 예시 12개)로 `TasteRecommendationTest`가 확인합니다. 특징이 똑같아 점수가 같은 향수끼리는 순서가 바뀌어도 통과합니다.
+로그인 안 하고 테스트한 결과는 브라우저 탭(sessionStorage)에 답만 잠깐 두었다가, 같은 탭에서 로그인하면 저장합니다.
 
 ### 비슷한 향수 API
 

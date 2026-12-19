@@ -32,7 +32,7 @@ public class PerfumeService {
      */
     public record PerfumeSummary(Long id, String brand, String name, String concentration, Integer releaseYear,
             String family, String familyCode, String brandKo, String nameKo, Long brandId) {
-        static PerfumeSummary from(Perfume p) {
+        public static PerfumeSummary from(Perfume p) {
             return new PerfumeSummary(p.getId(), p.getBrand().getName(), p.getName(), p.getConcentration(),
                     p.getReleaseYear(), SimilarPerfumeService.familyKo(p.getFamily()), p.getFamily(),
                     p.getBrand().getNameKo(), p.getNameKo(), p.getBrand().getId());

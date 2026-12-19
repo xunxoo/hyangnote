@@ -56,7 +56,11 @@
     "season": 0.5
   },
   "scoring": "고른 답마다 scores × weight를 칸별로 더함 → 덩어리(family, character, season)별로 길이 1로 맞추고(0이면 그대로) block_weights를 곱해 이어 붙인 사용자 특징 → 유형 centroid와 코사인 유사도가 가장 큰 유형. centroid는 features의 family, character, season 순서로 이어 붙인 값",
-  "recommendation": "추천은 유형이 아니라 사용자 특징과 향수 특징(같은 방식: family는 노트의 material_family 개수, character·season은 있으면 1)의 코사인 유사도로 한다. 유형은 결과 이름·공유용",
+  "recommendation": "추천은 유형이 아니라 사용자 특징과 향수 특징(같은 방식: family는 노트의 material_family 개수, character·season은 있으면 1)의 코사인 유사도로 한다. 유형은 결과 이름·공유용. 점수가 큰 순(같으면 CSV 순서), 결과 유형의 대표 향수는 빼고, 같은 브랜드는 최대 recommend.brand_cap개, recommend.count개",
+  "recommend": {
+    "count": 10,
+    "brand_cap": 2
+  },
   "kmeans": {
     "k": 9,
     "n_init": 100,
