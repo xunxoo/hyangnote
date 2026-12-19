@@ -1,0 +1,79 @@
+// 백엔드 API 타입과 호출 함수.
+// 서버 컴포넌트는 백엔드에 직접, 브라우저는 같은 주소의 /api(next.config.ts의 rewrites)로 요청한다.
+
+export type PerfumeSummary = {
+  id: number;
+  brand: string;
+  name: string;
+  concentration: string | null;
+  releaseYear: number | null;
+  family: string | null; // 한글 계열
+  familyCode: string | null; // Scento 계열 이름 (필터·색 카드용)
+};
+
+export type Page<T> = {
+  content: T[];
+  page: number; // 0부터
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};
+
+export type PerfumeDetail = {
+  id: number;
+  brand: string;
+  name: string;
+  concentration: string | null;
+  releaseYear: number | null;
+  sourceUrl: string | null;
+  notes: { top: string[]; middle: string[]; base: string[]; unstaged: string[] };
+  family: string | null;
+  secondaryFamily: string | null;
+  character: string[];
+  seasons: string[];
+  timesOfDay: string[];
+  description: string | null;
+  familyCode: string | null;
+};
+
+export type SimilarPerfume = {
+  id: number;
+  brand: string;
+  name: string;
+  family: string | null;
+  familyCode: string | null;
+  score: number;
+  overlapNotes: string[];
+  reason: string;
+};
+
+const BASE = typeof window === "undefined" ? (process.env.BACKEND_URL ?? "http://localhost:8080") : "";
+
+async function get<T>(path: string): Promise<T | null> {
+  const res = await fetch(`${BASE}${path}`, { cache: "no-store" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`API 오류 ${res.status}: ${path}`);
+  return res.json() as Promise<T>;
+}
+
+export type PerfumeQuery = {
+  q?: string;
+  family?: string;
+  season?: string;
+  sort?: "id" | "popular"; // popular: Scento 인기 순위 순 (순위 없는 향수는 뒤)
+  page?: number;
+  size?: number;
+};
+
+export async function getPerfumes(query: PerfumeQuery): Promise<Page<PerfumeSummary>> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== "") params.set(key, String(value));
+  }
+  return (await get<Page<PerfumeSummary>>(`/api/perfumes?${params}`))!;
+}
+
+export const getPerfume = (id: number) => get<PerfumeDetail>(`/api/perfumes/${id}`);
+
+export const getSimilar = (id: number, limit = 10) =>
+  get<SimilarPerfume[]>(`/api/perfumes/${id}/similar?limit=${limit}`);
