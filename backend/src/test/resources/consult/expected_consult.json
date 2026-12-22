@@ -1,0 +1,333 @@
+[
+  {
+    "id": 3,
+    "want": [
+      "floral",
+      "sweet"
+    ],
+    "avoid": [],
+    "seasons": [],
+    "target": "FEMALE",
+    "perfumes": [
+      {
+        "brand": "Guerlain",
+        "name": "Shalimar",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Yves Saint Laurent",
+        "name": "Black Opium",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Kilian Paris",
+        "name": "Love, Don't Be Shy",
+        "concentration": ""
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "want": [
+      "warm",
+      "sweet",
+      "woody"
+    ],
+    "avoid": [],
+    "seasons": [
+      "winter"
+    ],
+    "target": "MALE",
+    "perfumes": [
+      {
+        "brand": "Kilian Paris",
+        "name": "Angels' Share",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Maison Margiela Fragrances",
+        "name": "Replica By the Fireplace",
+        "concentration": "EDT"
+      },
+      {
+        "brand": "Penhaligon's",
+        "name": "The Tragedy of Lord George",
+        "concentration": "EDP"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "want": [
+      "citrusy",
+      "fresh"
+    ],
+    "avoid": [],
+    "seasons": [
+      "summer"
+    ],
+    "target": "NONE",
+    "perfumes": [
+      {
+        "brand": "Yves Saint Laurent",
+        "name": "Libre",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Byredo",
+        "name": "Gypsy Water",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Creed",
+        "name": "Silver Mountain Water",
+        "concentration": "EDP"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "want": [
+      "floral",
+      "clean",
+      "fresh"
+    ],
+    "avoid": [],
+    "seasons": [],
+    "target": "FEMALE",
+    "perfumes": [
+      {
+        "brand": "Yves Saint Laurent",
+        "name": "Libre",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Maison Francis Kurkdjian",
+        "name": "Aqua Universalis",
+        "concentration": "EDT"
+      },
+      {
+        "brand": "Byredo",
+        "name": "Bal d'Afrique",
+        "concentration": "EDP"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "want": [
+      "clean",
+      "fresh",
+      "woody"
+    ],
+    "avoid": [
+      "sweet"
+    ],
+    "seasons": [],
+    "target": "NONE",
+    "perfumes": [
+      {
+        "brand": "Diptyque",
+        "name": "Tam Dao",
+        "concentration": "EDT"
+      },
+      {
+        "brand": "Montblanc",
+        "name": "Explorer",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Loewe",
+        "name": "001 Man",
+        "concentration": "EDT"
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "want": [
+      "fresh",
+      "floral",
+      "clean"
+    ],
+    "avoid": [
+      "rich",
+      "warm",
+      "spicy"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "target": "NONE",
+    "perfumes": [
+      {
+        "brand": "Maison Francis Kurkdjian",
+        "name": "Aqua Universalis",
+        "concentration": "EDT"
+      },
+      {
+        "brand": "Maison Margiela Fragrances",
+        "name": "Replica Lazy Sunday Morning",
+        "concentration": "EDT"
+      },
+      {
+        "brand": "Loewe",
+        "name": "001 Woman",
+        "concentration": "EDT"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "want": [
+      "warm",
+      "woody",
+      "amber"
+    ],
+    "avoid": [
+      "citrusy"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "target": "NONE",
+    "perfumes": [
+      {
+        "brand": "Maison Francis Kurkdjian",
+        "name": "Baccarat Rouge 540",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Le Labo",
+        "name": "Santal 33",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Kilian Paris",
+        "name": "Angels' Share",
+        "concentration": "EDP"
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "want": [
+      "fresh",
+      "citrusy"
+    ],
+    "avoid": [
+      "leathery",
+      "smoky"
+    ],
+    "seasons": [],
+    "target": "MALE",
+    "perfumes": [
+      {
+        "brand": "Creed",
+        "name": "Silver Mountain Water",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Maison Francis Kurkdjian",
+        "name": "Aqua Universalis",
+        "concentration": "EDT"
+      },
+      {
+        "brand": "Giorgio Armani",
+        "name": "Acqua di Giò",
+        "concentration": "EDP"
+      }
+    ]
+  },
+  {
+    "id": 101,
+    "want": [
+      "warm",
+      "powdery",
+      "creamy",
+      "sweet"
+    ],
+    "avoid": [],
+    "seasons": [
+      "winter"
+    ],
+    "target": "NONE",
+    "perfumes": [
+      {
+        "brand": "Yves Saint Laurent",
+        "name": "Black Opium",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Kilian Paris",
+        "name": "Love, Don't Be Shy",
+        "concentration": ""
+      },
+      {
+        "brand": "Rabanne",
+        "name": "Olympéa",
+        "concentration": "EDP"
+      }
+    ]
+  },
+  {
+    "id": 106,
+    "want": [
+      "fresh",
+      "clean",
+      "citrusy"
+    ],
+    "avoid": [],
+    "seasons": [
+      "summer"
+    ],
+    "target": "NONE",
+    "perfumes": [
+      {
+        "brand": "Initio Parfums Prives",
+        "name": "Musk Therapy",
+        "concentration": "Extrait"
+      },
+      {
+        "brand": "Yves Saint Laurent",
+        "name": "Libre",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Byredo",
+        "name": "Gypsy Water",
+        "concentration": "EDP"
+      }
+    ]
+  },
+  {
+    "id": 113,
+    "want": [
+      "warm",
+      "sweet",
+      "woody"
+    ],
+    "avoid": [
+      "spicy"
+    ],
+    "seasons": [],
+    "target": "NONE",
+    "perfumes": [
+      {
+        "brand": "Penhaligon's",
+        "name": "The Tragedy of Lord George",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Nishane",
+        "name": "Fan Your Flames",
+        "concentration": "Extrait"
+      },
+      {
+        "brand": "Michael Kors",
+        "name": "Wonderlust",
+        "concentration": ""
+      }
+    ]
+  }
+]

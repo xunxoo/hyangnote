@@ -29,6 +29,7 @@ public class PerfumeViewCleanup {
     }
 
     @Scheduled(cron = "0 0 4 * * *", zone = "Asia/Seoul")
+    @Transactional   // 같은 클래스 안에서 부르면 아래 메서드의 @Transactional은 적용되지 않는다
     public void deleteNightly() {
         deleteOlderThanRetention(Instant.now());
     }
