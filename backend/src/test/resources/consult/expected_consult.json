@@ -3,27 +3,26 @@
     "id": 3,
     "want": [
       "floral",
-      "sweet",
-      "fresh"
+      "sweet"
     ],
     "avoid": [],
     "seasons": [],
     "target": "FEMALE",
     "perfumes": [
       {
-        "brand": "Carolina Herrera",
-        "name": "CH",
-        "concentration": "EDT"
+        "brand": "Guerlain",
+        "name": "Shalimar",
+        "concentration": "EDP"
       },
       {
-        "brand": "Dior",
-        "name": "Dune",
-        "concentration": "EDT"
+        "brand": "Yves Saint Laurent",
+        "name": "Black Opium",
+        "concentration": "EDP"
       },
       {
-        "brand": "Nina Ricci",
-        "name": "Nina Fantasy",
-        "concentration": "EDT"
+        "brand": "Kilian Paris",
+        "name": "Love, Don't Be Shy",
+        "concentration": ""
       }
     ]
   },
@@ -31,8 +30,8 @@
     "id": 14,
     "want": [
       "warm",
-      "woody",
-      "spicy"
+      "sweet",
+      "woody"
     ],
     "avoid": [],
     "seasons": [
@@ -41,18 +40,18 @@
     "target": "MALE",
     "perfumes": [
       {
-        "brand": "Maison Francis Kurkdjian",
-        "name": "Baccarat Rouge 540",
-        "concentration": "EDP"
-      },
-      {
-        "brand": "Le Labo",
-        "name": "Santal 33",
-        "concentration": "EDP"
-      },
-      {
         "brand": "Kilian Paris",
         "name": "Angels' Share",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Maison Margiela Fragrances",
+        "name": "Replica By the Fireplace",
+        "concentration": "EDT"
+      },
+      {
+        "brand": "Penhaligon's",
+        "name": "The Tragedy of Lord George",
         "concentration": "EDP"
       }
     ]
@@ -61,8 +60,7 @@
     "id": 15,
     "want": [
       "citrusy",
-      "fresh",
-      "fruity"
+      "fresh"
     ],
     "avoid": [],
     "seasons": [
@@ -71,18 +69,18 @@
     "target": "NONE",
     "perfumes": [
       {
+        "brand": "Yves Saint Laurent",
+        "name": "Libre",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Byredo",
+        "name": "Gypsy Water",
+        "concentration": "EDP"
+      },
+      {
         "brand": "Creed",
         "name": "Silver Mountain Water",
-        "concentration": "EDP"
-      },
-      {
-        "brand": "Le Labo",
-        "name": "Thé Noir 29",
-        "concentration": "EDP"
-      },
-      {
-        "brand": "Kilian Paris",
-        "name": "Moonlight in Heaven",
         "concentration": "EDP"
       }
     ]
@@ -129,19 +127,19 @@
     "target": "NONE",
     "perfumes": [
       {
-        "brand": "Creed",
-        "name": "Green Irish Tweed",
-        "concentration": "EDP"
-      },
-      {
         "brand": "Diptyque",
         "name": "Tam Dao",
         "concentration": "EDT"
       },
       {
-        "brand": "Initio Parfums Prives",
-        "name": "Rehab",
-        "concentration": "Extrait"
+        "brand": "Montblanc",
+        "name": "Explorer",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Loewe",
+        "name": "001 Man",
+        "concentration": "EDT"
       }
     ]
   },
@@ -154,7 +152,8 @@
     ],
     "avoid": [
       "rich",
-      "warm"
+      "warm",
+      "spicy"
     ],
     "seasons": [
       "spring"
@@ -162,19 +161,19 @@
     "target": "NONE",
     "perfumes": [
       {
-        "brand": "Yves Saint Laurent",
-        "name": "Libre",
-        "concentration": "EDP"
-      },
-      {
         "brand": "Maison Francis Kurkdjian",
         "name": "Aqua Universalis",
         "concentration": "EDT"
       },
       {
-        "brand": "Byredo",
-        "name": "Bal d'Afrique",
-        "concentration": "EDP"
+        "brand": "Maison Margiela Fragrances",
+        "name": "Replica Lazy Sunday Morning",
+        "concentration": "EDT"
+      },
+      {
+        "brand": "Loewe",
+        "name": "001 Woman",
+        "concentration": "EDT"
       }
     ]
   },
@@ -194,19 +193,19 @@
     "target": "NONE",
     "perfumes": [
       {
-        "brand": "Afnan",
-        "name": "Oud Rising",
+        "brand": "Maison Francis Kurkdjian",
+        "name": "Baccarat Rouge 540",
         "concentration": "EDP"
       },
       {
-        "brand": "Amouage",
-        "name": "Opus XV King Blue",
-        "concentration": "Extrait"
+        "brand": "Le Labo",
+        "name": "Santal 33",
+        "concentration": "EDP"
       },
       {
-        "brand": "Fugazzi",
-        "name": "Angel Dust",
-        "concentration": "Extrait"
+        "brand": "Kilian Paris",
+        "name": "Angels' Share",
+        "concentration": "EDP"
       }
     ]
   },
@@ -224,18 +223,18 @@
     "target": "MALE",
     "perfumes": [
       {
-        "brand": "Yves Saint Laurent",
-        "name": "Libre",
-        "concentration": "EDP"
-      },
-      {
-        "brand": "Byredo",
-        "name": "Gypsy Water",
-        "concentration": "EDP"
-      },
-      {
         "brand": "Creed",
         "name": "Silver Mountain Water",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Maison Francis Kurkdjian",
+        "name": "Aqua Universalis",
+        "concentration": "EDT"
+      },
+      {
+        "brand": "Giorgio Armani",
+        "name": "Acqua di Giò",
         "concentration": "EDP"
       }
     ]
@@ -245,7 +244,8 @@
     "want": [
       "warm",
       "powdery",
-      "woody"
+      "creamy",
+      "sweet"
     ],
     "avoid": [],
     "seasons": [
@@ -254,18 +254,18 @@
     "target": "NONE",
     "perfumes": [
       {
-        "brand": "Le Labo",
-        "name": "Santal 33",
+        "brand": "Yves Saint Laurent",
+        "name": "Black Opium",
         "concentration": "EDP"
       },
       {
-        "brand": "Ajmal",
-        "name": "Amber Wood",
-        "concentration": "EDP"
+        "brand": "Kilian Paris",
+        "name": "Love, Don't Be Shy",
+        "concentration": ""
       },
       {
-        "brand": "Acqua di Parma",
-        "name": "Buongiorno Buonanotte",
+        "brand": "Rabanne",
+        "name": "Olympéa",
         "concentration": "EDP"
       }
     ]
@@ -274,8 +274,8 @@
     "id": 106,
     "want": [
       "fresh",
-      "citrusy",
-      "clean"
+      "clean",
+      "citrusy"
     ],
     "avoid": [],
     "seasons": [
@@ -289,13 +289,13 @@
         "concentration": "Extrait"
       },
       {
-        "brand": "Dior",
-        "name": "Homme Cologne",
-        "concentration": ""
-      },
-      {
         "brand": "Yves Saint Laurent",
         "name": "Libre",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Byredo",
+        "name": "Gypsy Water",
         "concentration": "EDP"
       }
     ]
@@ -314,9 +314,9 @@
     "target": "NONE",
     "perfumes": [
       {
-        "brand": "Afnan",
-        "name": "9 PM Night Out",
-        "concentration": ""
+        "brand": "Penhaligon's",
+        "name": "The Tragedy of Lord George",
+        "concentration": "EDP"
       },
       {
         "brand": "Nishane",

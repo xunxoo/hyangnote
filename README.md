@@ -89,7 +89,7 @@ npm run dev                      # http://localhost:3000
 
 데이터 출처: Scento (CC BY 4.0), https://github.com/Scento-com/perfume-dataset
 Attribution: Scento — https://www.scento.com/perfume-database
-변경 사항: 형식을 이 프로젝트 CSV에 맞게 바꾸고, 노트 이름을 한글로 옮겼습니다(원래 영어 이름과 노트 묶음은 `notes_dictionary.csv`). 다시 받으려면 `node scripts/import-scento.mjs`.
+변경 사항: 형식을 이 프로젝트 CSV에 맞게 바꾸고, 노트 이름을 한글로 옮겼습니다(원래 영어 이름과 노트 묶음은 `notes_dictionary.csv`). 노트에서 찾은 향 느낌을 더한 "들어 있는 향"(`perfume_contains.csv`)과, 향 상담이 추천에 쓰는 향수 목록·성별(`consult_pool.csv`)을 따로 만들었습니다. 다시 받으려면 `node scripts/import-scento.mjs`.
 
 서버가 시작될 때 `backend/src/main/resources/data/perfumes.csv`를 읽어 DB에 넣습니다.
 브랜드 + 이름 + 농도가 같은 향수는 이미 있다고 보고 새로 만들지 않습니다. 그래서 서버를 여러 번 켜도 중복으로 들어가지 않습니다.
@@ -101,6 +101,8 @@ Attribution: Scento — https://www.scento.com/perfume-database
 - 쉼표가 들어간 칸은 큰따옴표로 감쌉니다. 예: `"이름, 부제"`
 - 모르는 칸은 비워 둡니다. 형식이 잘못된 줄은 경고 로그를 남기고 건너뜁니다.
 - 향 정보 열(`family, secondary_family, character, seasons, times_of_day, description`)은 Scento 값 그대로입니다(영어). `popularity_rank`는 Scento 인기 순위(1이 가장 유명)로, 1,479개 중 613개에만 있습니다. 향 느낌·계절·시간대는 여러 개면 `;`로 구분합니다.
+- **들어 있는 향** (`data/perfume_contains.csv`): 기존 태그(`character`)는 향수마다 4개 안팎의 주된 향만 있어서, 노트에 바닐라·통카빈 같은 단 재료가 있어도 `sweet`가 없는 향수가 많습니다(단 재료가 있는 672개 중 299개). 그래서 노트마다 향 느낌을 정한 규칙표(`analysis/retag/note_feel_rules.csv`, 노트 묶음 기본값 + 노트 117개는 따로 정함)로 노트에서 찾은 향을 기존 태그에 더했습니다. 향수당 평균 4.0개 → 8.4개. **향 상담에서 싫은 향을 뺄 때만** 쓰고, 추천·비슷한 향수·화면의 향 느낌은 기존 태그 그대로입니다. 노트에 단 재료가 없지만 달콤하기로 유명하거나 Scento 설명에 sweet가 나오는 인기 향수 10개(Baccarat Rouge 540, Angel Nova, Angel Elixir, Tuxedo 등)는 `sweet`를 직접 더했고 `manual` 열에 표시했습니다. 다시 만들려면 `analysis`에서 `python retag/retag.py` 다음 `python retag/contains.py`. 이 열은 Scento 데이터(CC BY 4.0)를 바탕으로 이 프로젝트가 더한 값입니다.
+- **상담 추천 목록과 성별** (`data/consult_pool.csv`): 향 상담은 547개만 추천합니다. 인기 순위가 있는 613개 중 상위 500개(순위 880까지), 순위 밖이지만 한국에서 유명해서 직접 고른 것(Dior Sauvage, Diptyque Do Son, CK One 등, `analysis/retag/consult_pool.py`의 `KOREA`), 국내에서 잘 알려진 향수 목록에 있는 239개를 모으고, Armaf·Afnan·Lattafa·Ajmal·Rasasi·Al Haramain·Swiss Arabian·Arabian Oud·Orientica·Rayhaan·Khadlaj·Nabeel·French Avenue·Kajal·Widian·Gisada·Montale·Mancera·Kenneth Cole·Trussardi 20개 브랜드는 뺐습니다. 국내 목록에 있는 239개는 "먼저 추천"(`priority`)으로 표시해, 계절과 원하는 느낌이 같으면 인기순보다 먼저 고릅니다. 국내 목록 308개 중 우리 데이터에 없는 69개(Chanel, Aesop, Tamburins, Clean 등)는 추가하지 않고 `analysis/popular/missing.csv`에 적었습니다(국내 목록 원본 파일은 저장소에 넣지 않습니다). 나머지 932개는 DB와 목록·검색·비슷한 향수 화면에 그대로 있고 상담에서만 빠집니다. Mugler Angel은 상담에서 주된 향을 sweet, earthy, warm으로 직접 고친 값(`main_feels`)으로 씁니다(원본 `perfumes.csv`는 그대로). 성별(`male`, `female`, `unisex`)은 향의 느낌이 아니라 **브랜드가 누구용으로 파는지**입니다. 이름에 성별 단어(Homme, Femme, Her, Man 등)가 있으면 그것을 쓰고, 나머지는 브랜드 라인을 보고 정한 뒤 확신이 낮은 것은 판매처·브랜드 페이지를 웹에서 검색해 확인했습니다. 근거와 확신(`high` 491개 / `low` 56개)을 함께 적었습니다 (판단 기록 `analysis/retag/gender_judgments.csv`). 확신이 낮은 성별은 공용처럼 다뤄 추천에서 빼지 않습니다. 확신 높음 기준 남성용 124, 여성용 187, 공용 180. 다시 만들려면 `analysis`에서 `python retag/consult_pool.py <국내 목록 CSV>`
 - 한글 이름 열(`brand_ko, name_ko`)은 Scento에 없어서 직접 넣은 값입니다 (예: Le Labo → 르라보, Santal 33 → 상탈 33). 국내에서 흔히 부르는 이름이 있으면 그것을 썼고, 없으면 발음대로 옮겼습니다. Oud는 '우드'로 통일했습니다(톰 포드만 국내 공식 표기 '오드'). `import-scento.mjs`로 다시 받으면 기존 CSV에서 브랜드·이름이 같은 행의 한글 이름을 이어받고, 없는 향수는 개수를 알려 줍니다.
 
 ### ERD
@@ -214,7 +216,7 @@ erDiagram
 | `GET /api/me/recommendations?limit=10` | 나를 위한 추천 `perfumes`와 근거 `basis`(`TASTE_TEST`, `PERSONAL`, `POPULAR`). 아래 참고. `limit`은 1~config의 `max_limit` |
 | `GET /api/me/recent-views?limit=10` | 최근 본 향수 (같은 향수는 한 번). 지금은 화면에서 쓰지 않음 |
 | `POST /api/perfumes/{id}/views` | `{"source": "SEARCH", "position": 3}` 본 향수 기록. 로그인 안 했으면 무작위 번호 쿠키(`hn_vid`, HttpOnly, 1년)로 남기고 없으면 새로 줌. 위치가 1~10000 밖이면 비움. 기록은 90일 보관(`app.view-retention-days`), 매일 새벽 4시에 지난 기록 삭제. 204 |
-| `POST /api/consult` | 향 상담. `{"message": "엄마 줄 봄 향수, 너무 달지 않게"}` (앞뒤 공백을 빼고 1~200자, 아니면 400). Gemini는 문장에서 조건만 뽑고 향수는 서버가 고름(`analysis/05_gift_search.ipynb`의 방식 E, 3개, 같은 브랜드 1개, 피할 향이 있는 향수는 넣지 않음). 응답: `type`(`RECOMMEND`, `VAGUE`, `PERFUME_NAME`, `HEALTH`, `OFF_TOPIC`), `text`(서버가 만든 문장), `conditions`(`want`, `avoid`, `seasons`), `perfumes`(`perfume`: 목록과 같은 요약, `reason`; `RECOMMEND`일 때만), `notices`(가격·지속력·파는 곳은 아직 정보가 없다는 안내, 계절을 풀었다는 안내, 받는 사람 성별이 있으면 남녀 정보가 없다는 안내). 받는 사람 성별(엄마 → 여자, 아빠 → 남자)이 있으면 이름에 반대 성별이 단어로 적힌 향수(Pour Homme, Femme 등)는 뺌. 503처럼 바로 실패하면 0.5초 뒤 한 번만 다시 부름(합쳐서 8초 안, 429는 다시 안 부름). Gemini를 못 쓰면(키 없음, 실패, 8초 초과, 429 뒤 10분, 서버 하루 450번 초과) 변환표와 낱말 규칙(건강 질문, 가격·지속력·파는 곳, 받는 사람, 싫은 향 표현)으로 고름. 프롬프트와 답 형식은 `backend/src/main/resources/consult/`의 `prompt.txt`, `schema.json`. 같은 문장의 Gemini 답은 30일 재사용. 방문자 한 명당 하루 20번, 넘으면 429와 `text`. 로그인 없이 가능, CSRF 토큰 필요. 기록(문장, 조건, 방식, 고른 향수, 걸린 시간)은 회원·방문자 번호 없이 90일 보관. 설정은 `application.yml`의 `app.consult`, 키는 `gemini.api-key`(배포 때는 환경변수 `GEMINI_API_KEY`) |
+| `POST /api/consult` | 향 상담. `{"message": "엄마 줄 봄 향수, 너무 달지 않게"}` (앞뒤 공백을 빼고 1~200자, 아니면 400). Gemini는 문장에서 조건만 뽑고 향수는 서버가 고름(`analysis/05_gift_search.ipynb`의 방식 E, 3개, 같은 브랜드 1개, 피할 향이 "들어 있는 향"에 있는 향수는 넣지 않음, 후보는 `data/consult_pool.csv`의 547개, 계절 → 원하는 느낌 겹치는 수 → 먼저 추천 → 인기순). 응답: `type`(`RECOMMEND`, `VAGUE`, `PERFUME_NAME`, `HEALTH`, `OFF_TOPIC`), `text`(서버가 만든 문장), `conditions`(`want`, `avoid`, `seasons`), `perfumes`(`perfume`: 목록과 같은 요약, `reason`; `RECOMMEND`일 때만), `notices`(가격·지속력·파는 곳은 아직 정보가 없다는 안내, 계절을 풀었다는 안내). 받는 사람이 여자면(엄마 등) 남성용, 남자면(아빠 등) 여성용 향수를 뺌(공용과 확신 낮은 성별은 남김). 받는 사람의 성별은 성별이 분명한 말일 때만 정하고, 동생·친구·부모님·선생님·상사·애인처럼 알 수 없으면 보지 않음. Gemini는 문장에 실제로 나온 단서(`clues`: 받는 사람, 나이, 상황·장소·계절·날씨, 원하는 느낌, 싫은 향)도 돌려주고, `RECOMMEND`인데 단서가 하나도 없으면("좋은 향수 추천해줘") 서버가 `VAGUE`로 바꿔 되물음. 503처럼 바로 실패하면 0.5초 뒤 한 번만 다시 부름(합쳐서 8초 안, 429는 다시 안 부름). Gemini를 못 쓰면(키 없음, 실패, 8초 초과, 429 뒤 10분, 서버 하루 450번 초과) 변환표와 낱말 규칙(건강 질문, 가격·지속력·파는 곳, 받는 사람, 싫은 향 표현)으로 고름. 프롬프트와 답 형식은 `backend/src/main/resources/consult/`의 `prompt.txt`, `schema.json`. 같은 문장의 Gemini 답은 30일 재사용. 방문자 한 명당 하루 20번, 넘으면 429와 `text`. 로그인 없이 가능, CSRF 토큰 필요. 기록(문장, 조건, 방식, 고른 향수, 걸린 시간)은 회원·방문자 번호 없이 90일 보관. 설정은 `application.yml`의 `app.consult`, 키는 `gemini.api-key`(배포 때는 환경변수 `GEMINI_API_KEY`) |
 
 향수 조회, 취향 테스트, 본 향수 기록 API는 로그인 없이 쓸 수 있고, 나머지는 로그인해야 합니다(아니면 401). 상태를 바꾸는 요청(PUT, POST, DELETE)은 모두 CSRF 토큰이 필요하고, 없는 향수면 404입니다.
 향수 화면 링크에 `?from=search&pos=3`처럼 붙이면 상세 화면이 본 향수로 기록하고 주소에서 지웁니다.
@@ -393,7 +395,8 @@ VS Code에서 열 때는 `analysis/01_eda.ipynb`를 열고 커널로 `analysis/.
 | C: B + 싫은 향 빼기 | 0.620 | 0.367 | 30% / 66% |
 | D: 변환표만 (임베딩 없음) | 0.590 | 0.407 | 37% / 48% |
 | **E: Gemini가 조건만 뽑고 우리 코드가 고름** | **0.847** | **0.813** | **1% / 0%** |
-| E, 서비스 프롬프트(`consult-v3`) | 0.797 | 0.787 | - |
+| E, 서비스 (`consult-v4` 저장된 답, 후보 547개) — 기준 | 0.823 | 0.813 | - |
+| E, 서비스 (`consult-v5`, 후보 547개) | 0.743 | 0.867 | - |
 | 인기순 / 무작위 | 0.253 / 0.239 | 0.167 / 0.195 | - |
 
 - **E를 고른 이유**: 두 시험 모두 가장 높고, E − C 차이의 부트스트랩 95% 구간이 0을 넘습니다 (처음 30: [+0.087, +0.363], 새 15: [+0.287, +0.613]).
@@ -401,7 +404,7 @@ VS Code에서 열 때는 `analysis/01_eda.ipynb`를 열고 커널로 `analysis/.
   Gemini는 정해진 향 느낌·계절 목록 안에서만 고르고, 향수는 우리 코드가 고르므로 없는 향수가 나올 일이 없고 싫은 향은 확실히 빠집니다.
 - **한계**: 정답을 향 느낌 태그로 정해서 태그로 고르는 D·E에 유리하고, 문장·정답·변환표를 같은 사람이 만들었으며 실제 사용자로 확인하지 않았습니다.
   같은 문장을 다시 부르면 조건이 똑같이 나온 비율이 48.9%입니다 (대부분 좋아할 향 개수 차이, 점수는 비슷했음).
-- **서비스 프롬프트로 다시 채점** (노트북 13번): 서버는 문장 종류, 받는 사람, 가격 등 안내까지 받도록 프롬프트를 바꿨습니다(`consult-v3`). 같은 45문장을 서버와 같은 프롬프트·규칙으로 한 번씩 다시 받아 채점하면 0.797 / 0.787로, 처음 실험보다 5.0%p / 2.7%p 낮습니다. 1문장("향수 처음 써보는 스무 살 대학생 동생")은 너무 막연하다(VAGUE)고 판단해 추천하지 않아 0점입니다. 서버가 보여 주는 3개 기준으로 45문장에서 나온 향수는 59종입니다 (처음 실험 55종).
+- **서비스와 같은 규칙으로 다시 채점** (노트북 13번): 서버는 문장 종류, 받는 사람, 가격 등 안내, 문장에 나온 단서(`clues`)까지 받고, 싫은 향은 "들어 있는 향"으로 빼고, 후보를 상담 추천 목록 547개로 줄이고, 받는 사람과 반대 성별용 향수를 빼고, 계절·겹침이 같으면 국내 인기 목록에 있는 향수를 먼저 고릅니다. 후보와 순서가 달라 처음 실험(1,479개)과 바로 비교할 수 없어서, 바로 전 버전(`consult-v4`)의 저장된 답을 새 규칙으로 채점한 값(합친 45문장 0.820)을 기준으로 삼았습니다. `consult-v5`로 45문장을 새로 받아 채점하면 0.784로 기준보다 3.6%p 낮습니다(처음 30문장은 8.0%p 낮고, 새 15문장은 5.4%p 높음). "향수 처음 써보는 스무 살 대학생 동생"은 Gemini가 단서(받는 사람, 나이)를 적고도 VAGUE로 답해 0점입니다. 정답은 기존 태그 기준이라, 노트에만 있는 싫은 향 때문에 빠진 향수는 점수에서 손해를 봅니다. 서버가 보여 주는 3개 기준으로 45문장에서 나온 향수는 58종이고, 가장 자주 나온 것은 입생로랑 리브르, 르라보 상탈 33(각 8번), 바이레도 집시 워터, 이니시오 머스크 테라피, 메종 프란시스 커정 아쿠아 유니버설리스(각 7번)입니다.
 
 ## 테스트
 
