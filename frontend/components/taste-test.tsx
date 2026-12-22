@@ -1,15 +1,25 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { PerfumeCard } from "@/components/perfume-card";
+import { type ReactNode, useState } from "react";
+import { HeroMedia } from "@/components/hero-video";
+import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
 import { Button, buttonVariants } from "@/components/ui/button";
-import type { TasteQuestion } from "@/lib/api";
+import { cn, pageBox } from "@/lib/utils";
+import type { TasteQuestion, TasteType } from "@/lib/api";
+import { noteImage } from "@/lib/note-images";
 import { postTasteResult, rememberAnswers, type TasteResult } from "@/lib/taste";
+import { typeLook } from "@/lib/type-look";
+
+// 결과 화면의 대표 향수 수 (한 줄 4칸에 맞춘다)
+const REPRESENTATIVE_COUNT = 4;
+const RECOMMEND_COUNT = 8; // 나를 위한 추천 향수 (두 줄)
 
 // 취향 테스트: 시작 화면 → 질문 하나씩(진행 막대, 이전으로) → 결과.
 export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
   const [step, setStep] = useState(-1); // -1: 시작 화면
+  const [back, setBack] = useState(false); // 이전으로 넘겼는지 (카드가 들어오는 방향)
   const [answers, setAnswers] = useState<string[]>([]);
   const [result, setResult] = useState<TasteResult | null>(null);
   const [sending, setSending] = useState(false);
@@ -19,6 +29,7 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
     const next = [...answers.slice(0, step), answerId];
     setAnswers(next);
     if (step < questions.length - 1) {
+      setBack(false);
       setStep(step + 1);
       return;
     }
@@ -29,7 +40,7 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
       if (!r.saved) rememberAnswers(r.answers);
       setResult(r);
     } catch {
-      setError("결과를 불러오지 못했습니다. 다시 시도해 주세요.");
+      setError("결과를 불러오지 못했어요. 다시 시도해 주세요.");
     } finally {
       setSending(false);
     }
@@ -45,64 +56,86 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
 
   if (step < 0) {
     return (
-      <div className="mx-auto max-w-md space-y-6 py-12 text-center">
-        <h1 className="text-2xl font-bold">취향 테스트</h1>
-        <p className="text-muted-foreground">
-          향수를 몰라도 괜찮아요. 질문 {questions.length}개에 답하면 나에게 맞는 향 유형과 향수를 알려드려요.
-        </p>
-        <Button size="lg" onClick={() => setStep(0)}>
-          시작하기
-        </Button>
-      </div>
+      // 메인과 같은 영상과 사진을 화면 끝까지. PC(1024px 이상)는 왼쪽 벽 위에 글을 왼쪽 정렬로, 그보다 좁으면 영상 아래에 가운데 정렬로.
+      // PC 높이는 780px. 화면이 아주 넓으면(1950px 넘게) 폭의 40%로 늘려 병뚜껑과 오렌지 껍질이 잘리지 않게 한다.
+      <section data-bleed className="relative lg:h-[max(780px,40vw)]">
+        <div className="relative aspect-[375/540] bg-muted md:aspect-video lg:absolute lg:inset-0 lg:aspect-auto">
+          <HeroMedia alt="무화과 잎과 라벤더 곁에 놓인 향수병" position="lg:object-[center_48%]" />
+        </div>
+        <div className="px-[22px] pt-11 pb-[60px] text-center lg:absolute lg:top-1/2 lg:left-[9%] lg:w-[min(640px,40%)] lg:-translate-y-1/2 lg:p-0 lg:text-left">
+          <h1 className="text-[28px] sm:text-[38px] lg:text-[clamp(44px,3.2vw,60px)]">나에게 맞는 향 찾기</h1>
+          <p className="mx-auto mt-4 max-w-[24em] font-light text-muted-foreground sm:text-[17px] lg:mx-0 lg:text-[19px]">
+            향수를 몰라도 괜찮아요. 질문 {questions.length}개에 답하면 나에게 맞는 향 유형과 향수를 알려 드려요.
+          </p>
+          <Button className="mt-7" onClick={() => setStep(0)}>
+            질문 시작하기
+          </Button>
+        </div>
+      </section>
     );
   }
 
   const q = questions[step];
+  // 사진 없이 질문만: 어떤 답도 미리 떠올리게 하지 않는다. 진행은 검은 가는 선이 늘어나는 것으로.
   return (
-    <div className="mx-auto max-w-md space-y-6 py-8">
-      <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">
-          {step + 1} / {questions.length}
-        </p>
+    <div className="mx-auto max-w-xl">
+      <div
+        role="progressbar"
+        aria-label="답한 질문"
+        aria-valuemin={0}
+        aria-valuemax={questions.length}
+        aria-valuenow={step}
+        className="h-px bg-border"
+      >
         <div
-          role="progressbar"
-          aria-label="진행"
-          aria-valuemin={1}
-          aria-valuemax={questions.length}
-          aria-valuenow={step + 1}
-          className="h-2 overflow-hidden rounded-full bg-muted"
-        >
-          <div className="h-full bg-primary transition-all" style={{ width: `${((step + 1) / questions.length) * 100}%` }} />
+          className="h-px origin-left bg-foreground transition-[scale] duration-300 ease-(--ease-out) motion-reduce:transition-none"
+          style={{ scale: `${step / questions.length} 1` }}
+        />
+      </div>
+      <p className="mt-3 text-center text-sm text-muted-foreground tabular-nums">
+        질문 {step + 1} / {questions.length}
+      </p>
+
+      {/* 질문이 바뀔 때마다 새 질문이 넘어 들어온다 (이전으로는 반대 방향) */}
+      <div
+        key={step}
+        className={cn("mt-10 space-y-8 motion-reduce:animate-none", back ? "animate-card-prev" : "animate-card-next")}
+      >
+        <h2 className="text-center text-[28px] sm:text-[38px]">{q.text}</h2>
+
+        <div className="space-y-3">
+          {q.answers.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              disabled={sending}
+              aria-pressed={answers[step] === a.id}
+              onClick={() => choose(a.id)}
+              className="min-h-14 w-full border border-border bg-white px-5 py-4 text-left transition-colors duration-200 hover:border-foreground active:bg-foreground active:text-white aria-pressed:border-foreground disabled:opacity-50 motion-reduce:transition-none sm:text-[17px]"
+            >
+              {a.text}
+            </button>
+          ))}
         </div>
+
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        {sending && <p className="text-sm text-muted-foreground">결과를 계산하는 중…</p>}
+
+        <Button
+          variant="link"
+          disabled={sending}
+          onClick={() => {
+            setBack(true);
+            setStep(step - 1);
+          }}
+        >
+          {step === 0 ? "처음으로" : "이전으로"}
+        </Button>
       </div>
-
-      <h2 className="text-xl font-semibold">{q.text}</h2>
-
-      <div className="space-y-2">
-        {q.answers.map((a) => (
-          <button
-            key={a.id}
-            type="button"
-            disabled={sending}
-            aria-pressed={answers[step] === a.id}
-            onClick={() => choose(a.id)}
-            className="w-full rounded-lg border px-4 py-3 text-left hover:bg-muted aria-pressed:border-primary disabled:opacity-50"
-          >
-            {a.text}
-          </button>
-        ))}
-      </div>
-
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-      {sending && <p className="text-sm text-muted-foreground">결과를 계산하는 중…</p>}
-
-      <Button variant="ghost" disabled={sending} onClick={() => setStep(step - 1)}>
-        {step === 0 ? "처음으로" : "이전으로"}
-      </Button>
     </div>
   );
 }
@@ -118,49 +151,91 @@ function TasteResultView({ result, onRestart }: { result: TasteResult; onRestart
   }
 
   return (
-    <div className="space-y-10">
-      <section className="space-y-3 text-center">
-        <p className="text-sm text-muted-foreground">나의 향 취향은</p>
-        <h1 className="text-3xl font-bold text-primary">{type.name}</h1>
-        <p className="text-muted-foreground">{type.description}</p>
-        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-          <Button variant="outline" onClick={copyLink}>
-            링크 복사
+    <div data-bleed>
+      <TypeHero type={type} lead="나의 향 취향은">
+        {result.saved ? (
+          <p className="text-muted-foreground">내 결과로 저장했어요</p>
+        ) : (
+          <Link href="/login" className={buttonVariants()}>
+            로그인하고 결과 저장하기
+          </Link>
+        )}
+        <div className="flex gap-4">
+          <Button variant="link" onClick={copyLink}>
+            링크 복사하기
           </Button>
-          {result.saved ? (
-            <span className="text-sm text-muted-foreground">내 결과로 저장했어요</span>
-          ) : (
-            <Link href="/login" className={buttonVariants()}>
-              결과 저장하려면 로그인
-            </Link>
-          )}
-          <Button variant="ghost" onClick={onRestart}>
+          <Button variant="link" onClick={onRestart}>
             다시 하기
           </Button>
         </div>
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <p aria-live="polite" className="basis-full text-sm text-muted-foreground empty:hidden">
           {copied ? "링크를 복사했어요" : ""}
         </p>
-      </section>
+      </TypeHero>
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold">이 유형의 대표 향수</h2>
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-5">
-          {type.representatives.map((p, i) => (
-            <PerfumeCard key={p.id} perfume={p} from="taste" position={i + 1} />
-          ))}
-        </div>
-      </section>
+      <div className={cn(pageBox, "space-y-[60px] sm:space-y-[104px]")}>
+        <section className="space-y-10">
+          <h2 className="text-center text-[28px] sm:text-[38px]">이 유형의 대표 향수</h2>
+          <div className={perfumeGrid}>
+            {type.representatives.slice(0, REPRESENTATIVE_COUNT).map((p, i) => (
+              <PerfumeCard key={p.id} perfume={p} from="taste" position={i + 1} />
+            ))}
+          </div>
+        </section>
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold">나를 위한 추천 향수</h2>
-        <p className="text-sm text-muted-foreground">유형이 아니라 내 답 전체와 가장 가까운 향수예요.</p>
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-5">
-          {result.recommendations.map((p, i) => (
-            <PerfumeCard key={p.id} perfume={p} from="taste" position={type.representatives.length + i + 1} />
-          ))}
-        </div>
-      </section>
+        <section className="space-y-10">
+          <div className="text-center">
+            <h2 className="text-[28px] sm:text-[38px]">나를 위한 추천 향수</h2>
+            <p className="mt-3 font-light text-muted-foreground">유형이 아니라 내 답 전체와 가장 가까운 향수예요.</p>
+          </div>
+          <div className={perfumeGrid}>
+            {result.recommendations.slice(0, RECOMMEND_COUNT).map((p, i) => (
+              <PerfumeCard key={p.id} perfume={p} from="taste" position={Math.min(REPRESENTATIVE_COUNT, type.representatives.length) + i + 1} />
+            ))}
+          </div>
+        </section>
+      </div>
     </div>
+  );
+}
+
+// 유형 소개 머리 (결과 화면과 공유용 유형 페이지가 함께 쓴다). 섹션 전체를 사진의 배경색으로 채우고,
+// PC(1024px 이상)는 왼쪽 사진이 오른쪽으로 배경에 녹아들고 글은 오른쪽에 왼쪽 정렬. 그보다 좁으면 사진 아래에 가운데 정렬.
+// 처음 뜰 때 한 번만 사진이 1.05배에서 제자리로(1.2초), 글이 나타난다(0.6초). 움직임 줄이기에서는 바로 보인다.
+export function TypeHero({ type, lead, children }: { type: TasteType; lead: string; children?: ReactNode }) {
+  const look = typeLook(type.id);
+  return (
+    <section style={{ backgroundColor: look.background }} className="relative overflow-hidden lg:h-[680px]">
+      <div className="relative aspect-[33/20] overflow-hidden [mask-image:linear-gradient(180deg,#000_70%,transparent)] lg:absolute lg:inset-y-0 lg:left-0 lg:aspect-auto lg:w-[62%] lg:[mask-image:linear-gradient(90deg,#000_66%,transparent_98%)]">
+        <Image
+          src={look.image}
+          alt=""
+          fill
+          priority
+          quality={85}
+          sizes="(min-width: 1024px) 62vw, 100vw"
+          className="animate-photo-settle object-cover motion-reduce:animate-none"
+        />
+      </div>
+      <div className="animate-fade-in px-[22px] pt-6 pb-[60px] text-center motion-reduce:animate-none lg:absolute lg:top-1/2 lg:left-[60%] lg:w-[min(600px,36%)] lg:-translate-y-1/2 lg:p-0 lg:text-left">
+        <p className="text-muted-foreground">{lead}</p>
+        <h1 className="mt-2 text-[clamp(28px,3.2vw,60px)] leading-[1.3]">{type.name}</h1>
+        <p className="mx-auto mt-4 max-w-[24em] font-light text-balance text-muted-foreground sm:text-[17px] lg:mx-0 lg:text-[19px]">
+          {type.description}
+        </p>
+        {look.notes.length > 0 && (
+          <ul className="mt-7 flex justify-center gap-[18px] lg:justify-start">
+            {look.notes.map((n) => (
+              <li key={n} className="w-[84px] text-center text-[14.5px]">
+                {/* 재료 사진의 옅은 바탕이 배경색에 섞이도록 multiply */}
+                <Image src={noteImage(n)!} alt="" width={84} height={84} quality={85} className="mb-1.5 size-[84px] mix-blend-multiply" />
+                {n}
+              </li>
+            ))}
+          </ul>
+        )}
+        {children && <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:justify-start">{children}</div>}
+      </div>
+    </section>
   );
 }

@@ -1,16 +1,20 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { PerfumeCard } from "@/components/perfume-card";
+import { EmptyState } from "@/components/empty-state";
+import { MyRecommendations } from "@/components/my-recommendations";
+import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { PerfumeSummary } from "@/lib/api";
-import { getMe, PROVIDER_LABELS, withdraw, type Me } from "@/lib/auth";
+import { getMe, logout, PROVIDER_LABELS, withdraw, type Me } from "@/lib/auth";
 import { useMyPerfumes } from "@/lib/my-perfumes";
 import { getMyTasteResult, type TasteResult } from "@/lib/taste";
+import { typeImage } from "@/lib/type-look";
 
-// 내 정보, 나의 향(취향 유형), 찜한 향수, 맨 아래 회원 탈퇴. 로그인 안 했으면 로그인 화면으로 보낸다.
+// 내 정보와 로그아웃, 나의 향(취향 유형), 찜한 향수, 나를 위한 추천, 맨 아래 회원 탈퇴. 로그인 안 했으면 로그인 화면으로 보낸다.
 export default function MePage() {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
@@ -22,6 +26,13 @@ export default function MePage() {
       () => setError("내 정보를 불러오지 못했습니다."),
     );
   }, [router]);
+
+  async function onLogout() {
+    await logout();
+    // 라우터 이동은 위쪽 아이콘의 로그인 상태를 그대로 두므로, 페이지를 새로 불러서 모두 지운다
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.href = "/";
+  }
 
   async function onWithdraw() {
     if (
@@ -49,33 +60,31 @@ export default function MePage() {
   if (!me) return <p className="text-sm text-muted-foreground">불러오는 중…</p>;
 
   return (
-    <div className="space-y-12">
-      <section className="max-w-md space-y-3">
-        <h2 className="text-xl font-semibold">내 정보</h2>
-        <dl className="grid grid-cols-[6rem_1fr] gap-y-3 text-sm">
-          <dt className="text-muted-foreground">닉네임</dt>
-          <dd className="font-medium">{me.nickname}</dd>
-          <dt className="text-muted-foreground">로그인</dt>
-          <dd>{PROVIDER_LABELS[me.provider]}</dd>
-          <dt className="text-muted-foreground">가입일</dt>
-          <dd>{new Date(me.createdAt).toLocaleDateString("ko-KR")}</dd>
-        </dl>
+    <div className="space-y-[60px] sm:space-y-[104px]">
+      <section className="text-center">
+        <h1 className="text-[28px] sm:text-[38px]">{me.nickname}님의 향노트</h1>
+        <p className="mt-3 text-muted-foreground">
+          {PROVIDER_LABELS[me.provider]}로 로그인했어요. {new Date(me.createdAt).toLocaleDateString("ko-KR")} 가입
+        </p>
+        <Button variant="link" onClick={onLogout} className="mt-1">
+          로그아웃
+        </Button>
       </section>
 
       <MyTaste />
       <LikedPerfumes />
+      <MyRecommendations limit={8} />
 
       {/* 회원 탈퇴는 맨 아래에 작게 */}
-      <section className="space-y-2 border-t pt-6 text-xs text-muted-foreground">
+      <section className="space-y-1 border-t border-border pt-6 text-sm text-muted-foreground">
         <p>
           탈퇴하면 회원 정보와 찜한 향수·본 향수 기록·취향 테스트 결과가 바로
           삭제되고, {PROVIDER_LABELS[me.provider]} 계정과의 연결도 끊습니다.
         </p>
         <Button
           variant="link"
-          size="sm"
           onClick={onWithdraw}
-          className="h-auto p-0 text-xs text-muted-foreground hover:text-destructive"
+          className="font-sans text-sm text-muted-foreground hover:text-destructive"
         >
           회원 탈퇴
         </Button>
@@ -86,7 +95,7 @@ export default function MePage() {
 
 function Grid({ perfumes }: { perfumes: PerfumeSummary[] }) {
   return (
-    <div className="grid grid-cols-2 gap-6 sm:grid-cols-5">
+    <div className={perfumeGrid}>
       {perfumes.map((p) => (
         <PerfumeCard key={p.id} perfume={p} />
       ))}
@@ -98,18 +107,24 @@ function Grid({ perfumes }: { perfumes: PerfumeSummary[] }) {
 function LikedPerfumes() {
   const mine = useMyPerfumes();
   return (
-    <section className="space-y-4">
-      <h2 className="text-xl font-semibold">찜한 향수</h2>
+    <section id="liked" aria-labelledby="liked-title" className="scroll-mt-4 space-y-10">
+      <h2 id="liked-title" className="text-center text-[28px] sm:text-[38px]">찜한 향수</h2>
       {mine.status === "error" ? (
         <p role="alert" className="text-sm text-destructive">
-          불러오지 못했어요.
+          불러오지 못했어요. 잠시 후 새로고침해 주세요.
         </p>
       ) : mine.status !== "ready" ? (
         <p className="text-sm text-muted-foreground">불러오는 중…</p>
       ) : mine.data.liked.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          마음에 드는 향수에 하트를 눌러 찜해 보세요.
-        </p>
+        <EmptyState
+          title="아직 찜한 향수가 없어요"
+          description="향수 카드의 하트를 누르면 여기에 모이고, 추천도 더 정확해져요."
+          action={
+            <Link href="/perfumes" className={buttonVariants()}>
+              향수 둘러보기
+            </Link>
+          }
+        />
       ) : (
         <Grid perfumes={mine.data.liked} />
       )}
@@ -129,51 +144,44 @@ function MyTaste() {
   }, []);
 
   return (
-    <section className="space-y-3">
-      <h2 className="text-xl font-semibold">나의 향</h2>
-      <div className="rounded-lg bg-muted/50 px-4 py-3 text-sm">
-        {error ? (
-          <span role="alert" className="text-destructive">
-            취향 테스트 결과를 불러오지 못했습니다.
-          </span>
-        ) : result === undefined ? (
-          <span className="text-muted-foreground">불러오는 중…</span>
-        ) : result === null ? (
-          <span className="flex flex-wrap items-center gap-3">
-            <span className="text-muted-foreground">
-              아직 내 취향 유형이 없어요.
-            </span>
-            <Link href="/taste" className={buttonVariants({ size: "sm" })}>
-              취향 테스트 하러 가기
+    <section aria-labelledby="taste-title" className="space-y-10">
+      <h2 id="taste-title" className="text-center text-[28px] sm:text-[38px]">나의 향</h2>
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          취향 테스트 결과를 불러오지 못했어요. 잠시 후 새로고침해 주세요.
+        </p>
+      ) : result === undefined ? (
+        <p className="text-sm text-muted-foreground">불러오는 중…</p>
+      ) : result === null ? (
+        <EmptyState
+          title="아직 내 취향 유형이 없어요"
+          description="질문 몇 개에 답하면 나에게 맞는 향 유형과 향수를 알려드려요."
+          action={
+            <Link href="/taste" className={buttonVariants()}>
+              취향 테스트 하기
             </Link>
-          </span>
-        ) : (
-          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span>
-              내 취향 유형:{" "}
-              <strong className="text-primary">{result.type.name}</strong>
-            </span>
-            <span className="text-muted-foreground">
-              {result.type.description}
-            </span>
+          }
+        />
+      ) : (
+        <div className="-mx-[18px] grid sm:mx-0 md:grid-cols-2">
+          <div className="relative aspect-[4/3] bg-muted md:aspect-auto md:min-h-[420px]">
+            <Image src={typeImage(result.type.id)} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+          </div>
+          <div className="flex flex-col items-center justify-center bg-muted px-[22px] py-11 text-center md:px-12">
+            <p className="font-heading text-[28px] sm:text-[38px]">{result.type.name}</p>
+            <p className="mt-3 max-w-[24em] font-light text-muted-foreground">{result.type.description}</p>
             {result.createdAt && (
-              <span className="text-xs text-muted-foreground">
-                ({new Date(result.createdAt).toLocaleDateString("ko-KR")}{" "}
-                테스트)
-              </span>
+              <p className="mt-2 text-sm text-muted-foreground">{new Date(result.createdAt).toLocaleDateString("ko-KR")}에 테스트했어요</p>
             )}
-            <Link href={`/taste/types/${result.type.id}`} className="underline">
-              유형 페이지
+            <Link href={`/taste/types/${result.type.id}`} className={`${buttonVariants()} mt-7`}>
+              유형 자세히 보기
             </Link>
-            <Link
-              href="/taste"
-              className="text-muted-foreground underline hover:text-foreground"
-            >
-              다시 테스트
+            <Link href="/taste" className={buttonVariants({ variant: "link" })}>
+              다시 테스트하기
             </Link>
-          </span>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
