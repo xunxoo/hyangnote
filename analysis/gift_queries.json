@@ -1,0 +1,408 @@
+{
+ "relevance": "character 중 want 에 2개 이상 들고, avoid 에 하나도 없고, seasons 가 있으면 하나 이상 겹치면 정답",
+ "queries": [
+  {
+   "id": 1,
+   "kind": "direct",
+   "text": "달콤한 바닐라 향을 좋아하는 친구",
+   "want": [
+    "sweet",
+    "creamy",
+    "warm"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 2,
+   "kind": "direct",
+   "text": "상큼한 레몬이나 자몽 향 좋아해요",
+   "want": [
+    "citrusy",
+    "fresh",
+    "fruity"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 3,
+   "kind": "direct",
+   "text": "장미꽃 향기를 좋아하는 여자친구",
+   "want": [
+    "floral",
+    "powdery",
+    "fruity"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 4,
+   "kind": "direct",
+   "text": "나무 냄새 나는 차분한 향이 좋대요",
+   "want": [
+    "woody",
+    "earthy",
+    "warm"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 5,
+   "kind": "direct",
+   "text": "시원하고 깨끗한 느낌의 향수를 찾아요",
+   "want": [
+    "fresh",
+    "clean",
+    "citrusy"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 6,
+   "kind": "direct",
+   "text": "계피처럼 매콤하고 따뜻한 향",
+   "want": [
+    "spicy",
+    "warm",
+    "resinous"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 7,
+   "kind": "direct",
+   "text": "풀 냄새, 허브 향을 좋아하는 언니",
+   "want": [
+    "herbal",
+    "green",
+    "fresh"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 8,
+   "kind": "direct",
+   "text": "복숭아 같은 과일 향 좋아하는 동생",
+   "want": [
+    "fruity",
+    "sweet",
+    "fresh"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 9,
+   "kind": "direct",
+   "text": "살냄새처럼 은은한 머스크 향",
+   "want": [
+    "musky",
+    "clean",
+    "creamy"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 10,
+   "kind": "direct",
+   "text": "연기 나는 듯한 스모키한 향을 좋아하는 형",
+   "want": [
+    "smoky",
+    "woody",
+    "earthy",
+    "resinous"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 11,
+   "kind": "situation",
+   "text": "첫 월급 타서 엄마한테 드릴 선물이에요. 우아한 느낌이면 좋겠어요",
+   "want": [
+    "floral",
+    "powdery",
+    "creamy"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 12,
+   "kind": "situation",
+   "text": "취업한 친구가 회사에 뿌리고 다닐 만한 향",
+   "want": [
+    "fresh",
+    "clean",
+    "citrusy"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 13,
+   "kind": "situation",
+   "text": "소개팅 앞둔 남동생한테 줄 거예요",
+   "want": [
+    "fresh",
+    "woody",
+    "citrusy"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 14,
+   "kind": "situation",
+   "text": "크리스마스에 남자친구한테 줄 겨울 향수",
+   "want": [
+    "warm",
+    "spicy",
+    "sweet",
+    "woody"
+   ],
+   "avoid": [],
+   "seasons": [
+    "winter"
+   ]
+  },
+  {
+   "id": 15,
+   "kind": "situation",
+   "text": "여름휴가 가는 친구 생일 선물",
+   "want": [
+    "fresh",
+    "citrusy",
+    "fruity",
+    "salty"
+   ],
+   "avoid": [],
+   "seasons": [
+    "summer"
+   ]
+  },
+  {
+   "id": 16,
+   "kind": "situation",
+   "text": "향수 처음 써보는 스무 살 대학생 동생",
+   "want": [
+    "fresh",
+    "fruity",
+    "citrusy",
+    "clean"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 17,
+   "kind": "situation",
+   "text": "매일 운동하는 활동적인 오빠",
+   "want": [
+    "fresh",
+    "citrusy",
+    "herbal"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 18,
+   "kind": "situation",
+   "text": "책 읽는 거 좋아하는 조용한 친구",
+   "want": [
+    "woody",
+    "powdery",
+    "earthy"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 19,
+   "kind": "situation",
+   "text": "결혼식 올리는 신부 친구한테 줄 하얀 꽃 느낌",
+   "want": [
+    "floral",
+    "creamy",
+    "clean"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 20,
+   "kind": "situation",
+   "text": "환갑 맞으신 아버지께 드릴 점잖은 향",
+   "want": [
+    "woody",
+    "earthy",
+    "warm",
+    "spicy"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 21,
+   "kind": "avoid",
+   "text": "달달한 건 싫어하고 깔끔한 향 좋아하는 직장 상사",
+   "want": [
+    "fresh",
+    "clean",
+    "citrusy",
+    "woody"
+   ],
+   "avoid": [
+    "sweet"
+   ],
+   "seasons": []
+  },
+  {
+   "id": 22,
+   "kind": "avoid",
+   "text": "꽃향기는 안 좋아하는 여자친구한테 줄 향수",
+   "want": [
+    "woody",
+    "citrusy",
+    "fresh",
+    "warm"
+   ],
+   "avoid": [
+    "floral"
+   ],
+   "seasons": []
+  },
+  {
+   "id": 23,
+   "kind": "avoid",
+   "text": "머리 아픈 진한 향은 빼고, 가벼운 봄 향수",
+   "want": [
+    "fresh",
+    "floral",
+    "citrusy"
+   ],
+   "avoid": [
+    "smoky",
+    "resinous",
+    "rich"
+   ],
+   "seasons": [
+    "spring"
+   ]
+  },
+  {
+   "id": 24,
+   "kind": "avoid",
+   "text": "남자 스킨 냄새 같은 건 싫고 포근한 향",
+   "want": [
+    "warm",
+    "creamy",
+    "musky",
+    "powdery"
+   ],
+   "avoid": [
+    "herbal",
+    "leathery"
+   ],
+   "seasons": []
+  },
+  {
+   "id": 25,
+   "kind": "avoid",
+   "text": "시트러스 말고 따뜻한 가을 향수",
+   "want": [
+    "warm",
+    "woody",
+    "spicy",
+    "sweet"
+   ],
+   "avoid": [
+    "citrusy"
+   ],
+   "seasons": [
+    "autumn"
+   ]
+  },
+  {
+   "id": 26,
+   "kind": "avoid",
+   "text": "할머니 화장품 냄새 안 나는 꽃 향",
+   "want": [
+    "floral",
+    "fresh",
+    "fruity"
+   ],
+   "avoid": [
+    "powdery"
+   ],
+   "seasons": []
+  },
+  {
+   "id": 27,
+   "kind": "avoid",
+   "text": "너무 여성스럽지 않은 달콤한 향",
+   "want": [
+    "sweet",
+    "warm",
+    "woody",
+    "spicy"
+   ],
+   "avoid": [
+    "floral"
+   ],
+   "seasons": []
+  },
+  {
+   "id": 28,
+   "kind": "avoid",
+   "text": "가죽이나 담배 냄새 싫어하는 아빠, 산뜻한 걸로",
+   "want": [
+    "fresh",
+    "citrusy",
+    "woody"
+   ],
+   "avoid": [
+    "smoky",
+    "leathery"
+   ],
+   "seasons": []
+  },
+  {
+   "id": 29,
+   "kind": "avoid",
+   "text": "흙냄새 안 나는 우디 향",
+   "want": [
+    "woody",
+    "warm",
+    "creamy"
+   ],
+   "avoid": [
+    "earthy"
+   ],
+   "seasons": []
+  },
+  {
+   "id": 30,
+   "kind": "avoid",
+   "text": "과일 향은 어린 느낌이라 싫대요. 성숙하고 고급스러운 걸로",
+   "want": [
+    "floral",
+    "woody",
+    "warm",
+    "powdery"
+   ],
+   "avoid": [
+    "fruity"
+   ],
+   "seasons": []
+  }
+ ]
+}

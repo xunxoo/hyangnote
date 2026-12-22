@@ -10,6 +10,7 @@ Thumbs.db
 
 # 파이썬 분석 환경
 analysis/.venv/
+analysis/.cache/
 .ipynb_checkpoints/
 __pycache__/
 
