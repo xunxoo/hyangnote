@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
@@ -27,16 +29,29 @@ import com.hyangnote.backend.perfume.PerfumeNote.Position;
 public class PerfumeService {
 
     /**
-     * 목록용: 노트 없이 기본 정보만. family는 한글, familyCode는 Scento 원래 이름(필터·색 카드용).
-     * brandKo, nameKo는 한글 이름 (없으면 null).
+     * 목록용: 기본 정보와 노트. family는 한글, familyCode는 Scento 원래 이름(필터·색 점용).
+     * brandKo, nameKo는 한글 이름 (없으면 null). notes는 전체 노트.
      */
     public record PerfumeSummary(Long id, String brand, String name, String concentration, Integer releaseYear,
-            String family, String familyCode, String brandKo, String nameKo, Long brandId) {
-        public static PerfumeSummary from(Perfume p) {
+            String family, String familyCode, String brandKo, String nameKo, Long brandId, List<String> notes) {
+        /** notes는 noteNames()로 정렬한 노트 이름. */
+        public static PerfumeSummary from(Perfume p, List<String> notes) {
             return new PerfumeSummary(p.getId(), p.getBrand().getName(), p.getName(), p.getConcentration(),
                     p.getReleaseYear(), SimilarPerfumeService.familyKo(p.getFamily()), p.getFamily(),
-                    p.getBrand().getNameKo(), p.getNameKo(), p.getBrand().getId());
+                    p.getBrand().getNameKo(), p.getNameKo(), p.getBrand().getId(), notes);
         }
+    }
+
+    /**
+     * 노트 이름: 탑 → 미들 → 베이스 → 단계 없음 순 (같은 이름은 한 번만). 앞 3개가 대표 노트다.
+     * notes는 CSV 순서(id 순)여야 한다. 정렬이 안정적이라 같은 단계 안에서는 그 순서를 지킨다.
+     */
+    public static List<String> noteNames(List<PerfumeNote> notes) {
+        return notes.stream()
+                .sorted(Comparator.comparing(PerfumeNote::getPosition))
+                .map(pn -> pn.getNote().getName())
+                .distinct()
+                .toList();
     }
 
     /** 페이지 결과. page는 0부터. */
@@ -122,7 +137,12 @@ public class PerfumeService {
         }
         Sort sort = popular ? Sort.by(Sort.Order.asc("popularityRank").nullsLast(), Sort.Order.asc("id")) : Sort.by("id");
         Page<Perfume> result = perfumeRepository.findAll(spec, PageRequest.of(page, size, sort));
-        return new PageResponse<>(result.getContent().stream().map(PerfumeSummary::from).toList(),
+        // 한 페이지 향수들의 노트를 쿼리 한 번으로 가져온다
+        Map<Long, List<PerfumeNote>> notesById = perfumeNoteRepository
+                .findByPerfumeIdInOrderByIdAsc(result.getContent().stream().map(Perfume::getId).toList()).stream()
+                .collect(Collectors.groupingBy(pn -> pn.getPerfume().getId()));
+        return new PageResponse<>(result.getContent().stream()
+                .map(p -> PerfumeSummary.from(p, noteNames(notesById.getOrDefault(p.getId(), List.of())))).toList(),
                 result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
     }
 

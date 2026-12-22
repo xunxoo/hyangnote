@@ -100,6 +100,8 @@ class SimilarPerfumeServiceTest {
         assertThat(beta.overlapNotes()).containsExactly("로즈", "머스크", "바닐라");
         assertThat(beta.reason()).isEqualTo("로즈·머스크·바닐라가 겹치고 같은 우디 계열이에요");
         assertThat(result.get(1).overlapNotes()).isEmpty();
+        // 향수 사진용 전체 노트: 목록과 같은 순서 (탑 → 베이스, 각 단계는 CSV 순서)
+        assertThat(beta.notes()).containsExactly("로즈", "바닐라", "머스크");
     }
 
     @Test

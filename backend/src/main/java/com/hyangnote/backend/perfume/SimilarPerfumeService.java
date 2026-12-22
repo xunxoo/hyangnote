@@ -8,6 +8,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,7 +46,8 @@ public class SimilarPerfumeService {
             Map.entry("Smoke & Leather", "레더"), Map.entry("Oud Court", "오우드"));
 
     public record SimilarPerfumeResponse(Long id, String brand, String name, String family, double score,
-            List<String> overlapNotes, String reason, String familyCode, String brandKo, String nameKo, Long brandId) {
+            List<String> overlapNotes, String reason, String familyCode, String brandKo, String nameKo, Long brandId,
+            List<String> notes) { // notes: 전체 노트 (목록과 같은 순서, 향수 사진용)
     }
 
     private final PerfumeRepository perfumeRepository;
@@ -113,7 +115,12 @@ public class SimilarPerfumeService {
     public List<SimilarPerfumeResponse> findSimilar(Long perfumeId, int limit) {
         Perfume perfume = perfumeRepository.findById(perfumeId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "향수를 찾을 수 없습니다: " + perfumeId));
-        return similarPerfumeRepository.findByPerfumeIdOrderByRankAsc(perfumeId, Limit.of(limit)).stream()
+        List<SimilarPerfume> similar = similarPerfumeRepository.findByPerfumeIdOrderByRankAsc(perfumeId, Limit.of(limit));
+        // 비슷한 향수들의 노트를 쿼리 한 번으로
+        Map<Long, List<PerfumeNote>> notesById = perfumeNoteRepository
+                .findByPerfumeIdInOrderByIdAsc(similar.stream().map(sp -> sp.getSimilar().getId()).toList()).stream()
+                .collect(Collectors.groupingBy(pn -> pn.getPerfume().getId()));
+        return similar.stream()
                 .map(sp -> {
                     Perfume s = sp.getSimilar();
                     List<String> overlap = sp.getOverlapNotes().isEmpty() ? List.of()
@@ -121,7 +128,8 @@ public class SimilarPerfumeService {
                     return new SimilarPerfumeResponse(s.getId(), s.getBrand().getName(), s.getName(),
                             familyKo(s.getFamily()), sp.getScore(), overlap,
                             reason(overlap, perfume.getFamily(), s.getFamily()), s.getFamily(),
-                            s.getBrand().getNameKo(), s.getNameKo(), s.getBrand().getId());
+                            s.getBrand().getNameKo(), s.getNameKo(), s.getBrand().getId(),
+                            PerfumeService.noteNames(notesById.getOrDefault(s.getId(), List.of())));
                 }).toList();
     }
 

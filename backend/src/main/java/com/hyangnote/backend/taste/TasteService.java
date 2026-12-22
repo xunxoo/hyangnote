@@ -24,6 +24,7 @@ import com.hyangnote.backend.perfume.Perfume;
 import com.hyangnote.backend.perfume.PerfumeNote;
 import com.hyangnote.backend.perfume.PerfumeNoteRepository;
 import com.hyangnote.backend.perfume.PerfumeRepository;
+import com.hyangnote.backend.perfume.PerfumeService;
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
 import com.hyangnote.backend.taste.TasteCalculator.Pick;
 import com.hyangnote.backend.taste.TasteConfig.PerfumeRef;
@@ -179,7 +180,9 @@ public class TasteService {
     private Catalog loadCatalog() {
         List<Perfume> perfumes = perfumeRepository.findAllByOrderByIdAsc();
         Map<Long, Map<String, Integer>> familyCounts = new HashMap<>();
+        Map<Long, List<PerfumeNote>> notesById = new HashMap<>(); // 카드에 보여줄 대표 노트용
         for (PerfumeNote pn : perfumeNoteRepository.findAllByOrderByIdAsc()) {
+            notesById.computeIfAbsent(pn.getPerfume().getId(), id -> new ArrayList<>()).add(pn);
             String family = pn.getNote().getMaterialFamily();
             if (family != null) {
                 familyCounts.computeIfAbsent(pn.getPerfume().getId(), id -> new HashMap<>()).merge(family, 1, Integer::sum);
@@ -191,7 +194,7 @@ public class TasteService {
         Map<Long, Integer> indexById = new HashMap<>();
         for (int i = 0; i < perfumes.size(); i++) {
             Perfume p = perfumes.get(i);
-            summaries.add(PerfumeSummary.from(p));
+            summaries.add(PerfumeSummary.from(p, PerfumeService.noteNames(notesById.getOrDefault(p.getId(), List.of()))));
             indexById.put(p.getId(), i);
             features[i] = TasteCalculator.l2(calculator.perfumeFeatures(familyCounts.getOrDefault(p.getId(), Map.of()),
                     split(p.getCharacter()), split(p.getSeasons())));
