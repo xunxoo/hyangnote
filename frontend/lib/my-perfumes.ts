@@ -20,7 +20,7 @@ export type MyPerfumesState =
 
 const LOADING: MyPerfumesState = { status: "loading" };
 let state: MyPerfumesState = LOADING;
-let started = false;
+let loading: Promise<void> | null = null; // 처음 받는 중인 요청 (한 번만 보낸다)
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -42,14 +42,19 @@ async function load() {
 export function useMyPerfumes(): MyPerfumesState {
   const current = useSyncExternalStore(subscribe, () => state, () => LOADING);
   useEffect(() => {
-    if (started) return;
-    started = true;
-    load().catch(() => {
+    if (loading) return;
+    loading = load().catch(() => {
       state = { status: "error" };
       listeners.forEach((l) => l());
     });
   }, []);
   return current;
+}
+
+/** 처음 받는 중이면 끝날 때까지 기다린 뒤의 상태. */
+export async function loadedState(): Promise<MyPerfumesState> {
+  await loading;
+  return state;
 }
 
 export function reactionOf(data: MyPerfumes, id: number): Reaction | null {
