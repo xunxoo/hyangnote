@@ -78,7 +78,7 @@ FEMALE = re.compile(r"(?i)(?<![a-z])(femme|woman|women|her)(?![a-z])|(?<![가-�
 DESC = {'남성': re.compile(r'(?i)\bfor (men|him)\b|\bmen\'s\b'), '여성': re.compile(r'(?i)\bfor (women|her)\b|\bwomen\'s\b'),
         '공용': re.compile(r'(?i)\bunisex\b|\bgenderless\b|\bfor (everyone|all genders)\b')}
 
-dictionary = list(csv.DictReader(open(DATA + 'notes_dictionary.csv', encoding='utf-8')))
+dictionary = list(csv.DictReader(open('data/notes_dictionary_420.csv', encoding='utf-8')))
 rules = {}
 for r in dictionary:
     feels = NOTE.get(r['english'], FAMILY[r['material_family']])
@@ -110,7 +110,7 @@ def retag(r):
     ranked = sorted(score, key=lambda f: (-score[f], first[f]))
     return ranked[:4], ranked, score
 
-rows = list(csv.DictReader(open(DATA + 'perfumes.csv', encoding='utf-8')))
+rows = list(csv.DictReader(open('data/perfumes_1479.csv', encoding='utf-8')))
 MUST = [('Yves Saint Laurent', 'Libre'), ('Mugler', 'Angel'), ('Yves Saint Laurent', "La Nuit de L'Homme"), ('Creed', 'Green Irish Tweed')]
 pick = [next(r for r in rows if (r['brand'], r['name']) == m) for m in MUST]
 for r in sorted((r for r in rows if r['popularity_rank']), key=lambda r: int(r['popularity_rank'])):

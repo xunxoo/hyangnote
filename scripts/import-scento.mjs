@@ -1,7 +1,8 @@
-// Scento 향수 데이터(CC BY 4.0)를 받아서 backend/src/main/resources/data/perfumes.csv 형식으로 바꾼다.
+// Scento 향수 데이터(CC BY 4.0)를 받아서 원본 analysis/data/perfumes_1479.csv(서버 perfumes.csv와 같은 형식)로 바꾼다.
+// 서버가 쓰는 482개(backend/src/main/resources/data/)는 이 원본에서 analysis/retag/consult_pool.py가 만든다.
 // 실행: node scripts/import-scento.mjs   (저장소 루트에서, Node 18 이상)
 //
-// - 노트 이름은 data/notes_dictionary.csv(english,korean)로 한글로 바꾼다. 사전에 없는 노트가 있으면 멈춘다.
+// - 노트 이름은 analysis/data/notes_dictionary_420.csv(english,korean)로 한글로 바꾼다. 사전에 없는 노트가 있으면 멈춘다.
 // - 사전의 material_family(노트 묶음) 열은 Scento materials.csv에서 채워 다시 쓴다.
 // - 향 계열(주/보조), 향 느낌, 계절, 시간대, 설명, 인기 순위(popularity_rank, 1이 가장 유명, 없으면 빈칸)도 넣는다. 목록 값은 ';'로 구분한다.
 // - 탑/하트/베이스가 없는 향수는 notes(전체 노트)를 unstaged_notes(단계 없음)에 넣는다.
@@ -14,7 +15,9 @@ import { fileURLToPath } from 'node:url';
 // 같은 결과가 나오도록 특정 커밋에 고정한다. 새 데이터를 받으려면 이 값을 최신 커밋으로 바꾼다.
 const SCENTO_COMMIT = '086769ecf1add770ea6646bd4d88d39f0e7cddeb';
 const SCENTO_BASE = `https://raw.githubusercontent.com/Scento-com/perfume-dataset/${SCENTO_COMMIT}/`;
-const DATA_DIR = new URL('../backend/src/main/resources/data/', import.meta.url);
+const DATA_DIR = new URL('../analysis/data/', import.meta.url);
+const DICTIONARY = 'notes_dictionary_420.csv';
+const PERFUMES = 'perfumes_1479.csv';
 const HEADER = 'brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,'
   + 'family,secondary_family,character,seasons,times_of_day,description,popularity_rank,brand_ko,name_ko';
 const BRAND_KO = 16; // 한글 브랜드 이름 열 위치
@@ -122,7 +125,7 @@ export function carryKoreanNames(rows, existingRows) {
 }
 
 async function main() {
-  const dict = new Map(readFileSync(new URL('notes_dictionary.csv', DATA_DIR), 'utf8')
+  const dict = new Map(readFileSync(new URL(DICTIONARY, DATA_DIR), 'utf8')
     .trim().split(/\r?\n/).slice(1).map(splitCsvLine).map(([en, ko]) => [en, ko]));
   const dup = findDuplicateKorean(dict);
   if (dup.length) {
@@ -146,7 +149,7 @@ async function main() {
     console.error(`materials.csv에서 노트 묶음을 못 찾은 노트: ${noGroup.join(', ')}`);
     process.exit(1);
   }
-  writeFileSync(new URL('notes_dictionary.csv', DATA_DIR), ['english,korean,material_family',
+  writeFileSync(new URL(DICTIONARY, DATA_DIR), ['english,korean,material_family',
     ...[...dict].map(([en, ko]) => [en, ko, groupOf.get(en)].map(toCsvField).join(','))].join('\n') + '\n');
 
   const missing = new Set();
@@ -156,7 +159,7 @@ async function main() {
     process.exit(1);
   }
 
-  const csvPath = new URL('perfumes.csv', DATA_DIR);
+  const csvPath = new URL(PERFUMES, DATA_DIR);
   const existing = readFileSync(csvPath, 'utf8').trim().split(/\r?\n/).slice(1).filter((l) => l.trim()).map(splitCsvLine);
   const { rows, replaced, kept } = merge(scentoRows, existing);
 
