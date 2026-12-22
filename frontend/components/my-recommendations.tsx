@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { NotInterestedButton } from "@/components/my-perfume-buttons";
 import { PerfumeCard, perfumeGrid, perfumeRow, perfumeRowSizes } from "@/components/perfume-card";
+import { ScrollRow } from "@/components/scroll-row";
 import { getRecommendations, useMyPerfumes, type Recommendations } from "@/lib/my-perfumes";
 
 const BASIS_TEXT: Record<Recommendations["basis"], string> = {
@@ -73,7 +74,7 @@ export function MyRecommendations({
         {error || mine.status === "error" ? (
           <p role="alert" className="pr-[18px] text-center text-destructive sm:pr-11">추천을 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>
         ) : (
-          <div className={perfumeRow}>{cards}</div>
+          <ScrollRow className={perfumeRow}>{cards}</ScrollRow>
         )}
       </ShelfFrame>
     );
@@ -98,7 +99,7 @@ export function MyRecommendations({
 
 function ShelfFrame({ children }: { children: ReactNode }) {
   return (
-    <section aria-labelledby="recommend-title" className="overflow-hidden bg-muted pt-14 pl-[18px] sm:pt-[76px] sm:pl-11">
+    <section aria-labelledby="recommend-title" className="overflow-hidden bg-muted pt-[56px] pl-[18px] sm:pt-[84px] sm:pl-11">
       <div className="pr-[18px] text-center sm:pr-11">
         <h2 id="recommend-title" className="text-[28px] sm:text-[38px]">나를 위한 추천</h2>
         <p className="mx-auto mt-3 mb-7 max-w-[32em] font-light text-muted-foreground sm:mb-11">

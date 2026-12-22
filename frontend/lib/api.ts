@@ -15,6 +15,7 @@ export type PerfumeSummary = {
   nameKo: string | null; // 한글 향수 이름 (예: 상탈 33)
   brandId: number;
   notes: string[]; // 전체 노트: 탑 → 미들 → 베이스 순
+  feel: string | null; // 향 느낌 앞의 두 개로 만든 한 줄 (예: 포근하고 달콤해요.), 없으면 null
 };
 
 export type Brand = {
@@ -113,6 +114,14 @@ export async function getPerfumes(query: PerfumeQuery): Promise<Page<PerfumeSumm
 }
 
 export const getPerfume = (id: number) => get<PerfumeDetail>(`/api/perfumes/${id}`);
+
+// 화면에 정해 둔 향수: DB 번호는 데이터를 다시 넣으면 바뀌므로 브랜드·이름·농도로 찾는다. 없으면 null
+export async function findPerfume(brand: string, name: string, concentration: string | null) {
+  const hit = (await getPerfumes({ q: name, size: 50 })).content.find(
+    (p) => p.brand === brand && p.name === name && p.concentration === concentration,
+  );
+  return hit ? getPerfume(hit.id) : null;
+}
 
 export const getSimilar = (id: number, limit = 10) =>
   get<SimilarPerfume[]>(`/api/perfumes/${id}/similar?limit=${limit}`);

@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.hyangnote.backend.consult.ConsultRules;
 import com.hyangnote.backend.perfume.PerfumeNote.Position;
 
 @Service
@@ -30,15 +31,16 @@ public class PerfumeService {
 
     /**
      * 목록용: 기본 정보와 노트. family는 한글, familyCode는 Scento 원래 이름(필터·색 점용).
-     * brandKo, nameKo는 한글 이름 (없으면 null). notes는 전체 노트.
+     * brandKo, nameKo는 한글 이름 (없으면 null). notes는 전체 노트. feel은 향 느낌 앞의 두 개로 만든 한 줄 (없으면 null).
      */
     public record PerfumeSummary(Long id, String brand, String name, String concentration, Integer releaseYear,
-            String family, String familyCode, String brandKo, String nameKo, Long brandId, List<String> notes) {
+            String family, String familyCode, String brandKo, String nameKo, Long brandId, List<String> notes, String feel) {
         /** notes는 noteNames()로 정렬한 노트 이름. */
         public static PerfumeSummary from(Perfume p, List<String> notes) {
             return new PerfumeSummary(p.getId(), p.getBrand().getName(), p.getName(), p.getConcentration(),
                     p.getReleaseYear(), SimilarPerfumeService.familyKo(p.getFamily()), p.getFamily(),
-                    p.getBrand().getNameKo(), p.getNameKo(), p.getBrand().getId(), notes);
+                    p.getBrand().getNameKo(), p.getNameKo(), p.getBrand().getId(), notes,
+                    ConsultRules.feelLine(splitList(p.getCharacter())));
         }
     }
 
