@@ -26,7 +26,7 @@ class ConsultRulesTest {
     @Test
     void 목록_밖_값은_버리고_겹치면_avoid만_남긴다() {
         Extraction e = ConsultRules.parse("""
-                {"type": "RECOMMEND", "want": ["floral", "unicorn", "sweet", "floral"], "avoid": ["sweet", "smelly"],
+                {"type": "RECOMMEND", "clues": ["WANTED"], "want": ["floral", "unicorn", "sweet", "floral"], "avoid": ["sweet", "smelly"],
                  "seasons": ["spring", "monsoon"], "unsupported": ["PRICE", "COLOR"]}""");
         assertThat(e.type()).isEqualTo(Type.RECOMMEND);
         assertThat(e.conditions()).isEqualTo(new Conditions(List.of("floral"), List.of("sweet"), List.of("spring")));
@@ -36,9 +36,25 @@ class ConsultRulesTest {
     @Test
     void RECOMMEND인데_want가_비면_VAGUE() {
         Extraction e = ConsultRules.parse("""
-                {"type": "RECOMMEND", "want": ["sweet"], "avoid": ["sweet"], "seasons": [], "unsupported": []}""");
+                {"type": "RECOMMEND", "clues": ["WANTED"], "want": ["sweet"], "avoid": ["sweet"], "seasons": [], "unsupported": []}""");
         assertThat(e.type()).isEqualTo(Type.VAGUE);
         assertThat(e.conditions().want()).isEmpty();
+    }
+
+    @Test
+    void RECOMMEND인데_문장에_단서가_없으면_VAGUE() {
+        for (String clues : List.of("[]", "[\"GOOD\"]", "null")) {
+            Extraction e = ConsultRules.parse("""
+                    {"type": "RECOMMEND", "clues": %s, "want": ["fresh", "clean"], "avoid": [], "seasons": [], "unsupported": []}"""
+                    .formatted(clues));
+            assertThat(e.type()).as(clues).isEqualTo(Type.VAGUE);
+        }
+        assertThat(ConsultRules.parse("""
+                {"type": "RECOMMEND", "want": ["fresh", "clean"], "avoid": [], "seasons": [], "unsupported": []}""").type())
+                .isEqualTo(Type.VAGUE);   // clues가 없어도 VAGUE
+        assertThat(ConsultRules.parse("""
+                {"type": "RECOMMEND", "clues": ["AGE"], "want": ["fresh", "clean"], "avoid": [], "seasons": [], "unsupported": []}""")
+                .type()).isEqualTo(Type.RECOMMEND);
     }
 
     @Test
@@ -62,7 +78,7 @@ class ConsultRulesTest {
         Extraction e = new Extraction(Type.RECOMMEND, Conditions.EMPTY, List.of(Unsupported.PRICE, Unsupported.STORE),
                 Target.FEMALE);
         assertThat(ConsultRules.notices(e, true)).containsExactly("가격 정보는 아직 없어서 향만 보고 골랐어요.",
-                "파는 곳 정보는 아직 없어서 향만 보고 골랐어요.", "남녀 구분 정보가 없어서 향과 이름만 보고 골랐어요.",
+                "파는 곳 정보는 아직 없어서 향만 보고 골랐어요.",
                 "딱 맞는 향수가 적어서 계절은 빼고 골랐어요.");
         // 향 느낌은 frontend/lib/scent-summary.ts의 FEELS와 같은 말
         assertThat(ConsultRules.reason(List.of("clean", "fresh"), List.of("베르가못", "머스크", "레몬")))
@@ -150,24 +166,9 @@ class ConsultRulesTest {
         assertThat(ScentMapRules.target("여성스러운 향")).isEqualTo(Target.NONE);
         assertThat(ScentMapRules.target("남성스러운 우디 향")).isEqualTo(Target.NONE);
         assertThat(ScentMapRules.target("너무 여성스럽지 않은 달콤한 향")).isEqualTo(Target.NONE);
-    }
-
-    @Test
-    void 이름에_성별이_단어로_적힌_것만_본다() {
-        assertThat(ConsultRules.nameGender("Pour Homme", "뿌르 옴므")).isEqualTo(Target.MALE);
-        assertThat(ConsultRules.nameGender("Reflection Man", "리플렉션 맨")).isEqualTo(Target.MALE);
-        assertThat(ConsultRules.nameGender("Eternity for Men", "")).isEqualTo(Target.MALE);
-        assertThat(ConsultRules.nameGender("For Him Bleu Noir", "")).isEqualTo(Target.MALE);
-        assertThat(ConsultRules.nameGender("La Femme Prada", "라 팜므 프라다")).isEqualTo(Target.FEMALE);
-        assertThat(ConsultRules.nameGender("Burberry Her", "")).isEqualTo(Target.FEMALE);
-        assertThat(ConsultRules.nameGender("Cool Water Woman", "쿨워터 우먼")).isEqualTo(Target.FEMALE);
-        assertThat(ConsultRules.nameGender("X for Women", "")).isEqualTo(Target.FEMALE);
-        for (String[] n : List.of(new String[] { "Odyssey Mandarin Sky", "오디세이 만다린 스카이" },
-                new String[] { "Terre d'Hermès", "떼르 데르메스" }, new String[] { "Gentleman", "젠틀맨" },
-                new String[] { "Womanity", "우머니티" }, new String[] { "Himalaya", "히말라야" },
-                new String[] { "Herod", "헤로드" }, new String[] { "Manifesto", "매니페스토" },
-                new String[] { "Rose of No Man's Land", "로즈 오브 노 맨스 랜드" })) {
-            assertThat(ConsultRules.nameGender(n[0], n[1])).as(n[0]).isEqualTo(Target.NONE);
+        // 성별을 알 수 없는 말은 NONE
+        for (String s : List.of("향수 처음 써보는 동생", "친구 생일 선물", "부모님 선물", "선생님께 드릴 향수", "상사 선물", "애인 선물")) {
+            assertThat(ScentMapRules.target(s)).as(s).isEqualTo(Target.NONE);
         }
     }
 

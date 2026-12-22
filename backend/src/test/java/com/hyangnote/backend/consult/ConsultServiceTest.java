@@ -43,13 +43,14 @@ import com.hyangnote.backend.taste.TasteService;
  * 테스트용 PostgreSQL(Testcontainers)에서 향 상담 흐름을 확인한다. Gemini는 가짜(Mockito)라 진짜로 부르지 않는다.
  * 하루 한도는 작은 값으로 바꿔서 시험한다. 메모리의 횟수와 향수 목록이 남지 않게 테스트마다 새로 띄운다.
  */
-@DataJpaTest(properties = { "app.consult.visitor-daily-limit=2", "app.consult.gemini-daily-limit=3" })
+@DataJpaTest(properties = { "app.consult.visitor-daily-limit=2", "app.consult.gemini-daily-limit=3",
+        "app.consult.pool=consult/test_pool.csv" })
 @ImportTestcontainers(PostgresTestContainer.class)
 @Import({ ConsultService.class, TasteService.class, ConsultCleanup.class })
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class ConsultServiceTest {
 
-    // 꽃(봄, 인기 1~3위, sweet 포함), 꽃(봄, 달지 않음), 나무, 시트러스
+    // 꽃(봄, 인기 1~3위, sweet 포함), 꽃(봄, 달지 않음), 나무(남성용), 시트러스, 추천에 쓰지 않는 나무(consult/test_pool.csv에 없음)
     static final String CSV = """
             brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description,popularity_rank,brand_ko,name_ko
             Rose A,Sweet Rose,EDP,,,장미,바닐라,,,Petal Garden,,floral;sweet;powdery,spring,,,1,,
@@ -60,9 +61,10 @@ class ConsultServiceTest {
             Rose E,Clean Lily,EDT,,,백합,,,,White Bloom,,floral;fresh;clean,spring;summer,,,6,,
             Wood A,Cedar,EDP,,,,시더우드,,,Wood & Root,,woody;warm,autumn;winter,,,7,,
             Citrus A,Lemon,EDT,,레몬,,,,,Sunlit Citrus,,citrusy;fresh,summer,,,8,,
+            Wood B,Hidden Oak,EDP,,,,시더우드,,,Wood & Root,,woody;warm,autumn;winter,,,9,,
             """;
     static final String RECOMMEND = """
-            {"type": "RECOMMEND", "want": ["floral", "powdery"], "avoid": ["sweet"], "seasons": ["spring"], "unsupported": []}""";
+            {"type": "RECOMMEND", "clues": ["WANTED"], "want": ["floral", "powdery"], "avoid": ["sweet"], "seasons": ["spring"], "unsupported": []}""";
 
     @Autowired ConsultService service;
     @Autowired ConsultCacheRepository cacheRepository;
@@ -173,7 +175,7 @@ class ConsultServiceTest {
     @Test
     void 목록_밖_값과_겹친_값을_정리하고_안내를_붙인다() throws Exception {
         given(gemini.extract(anyString(), any())).willReturn("""
-                {"type": "RECOMMEND", "want": ["fresh", "citrusy", "ocean"], "avoid": ["citrusy"], "seasons": ["summer"],
+                {"type": "RECOMMEND", "clues": ["WANTED"], "want": ["fresh", "citrusy", "ocean"], "avoid": ["citrusy"], "seasons": ["summer"],
                  "unsupported": ["PRICE"]}""");
         ConsultResponse r = service.consult("5만원 이하로 시원한 남자 향수");
         assertThat(r.conditions().want()).containsExactly("fresh");
@@ -185,13 +187,31 @@ class ConsultServiceTest {
     }
 
     @Test
-    void 받는_사람_성별이_있으면_안내를_붙이고_기록한다() throws Exception {
+    void 받는_사람_성별을_기록한다() throws Exception {
         given(gemini.extract(anyString(), any())).willReturn("""
-                {"type": "RECOMMEND", "want": ["floral"], "avoid": [], "seasons": [], "unsupported": [], "target": "FEMALE"}""");
+                {"type": "RECOMMEND", "clues": ["WANTED"], "want": ["floral"], "avoid": [], "seasons": [], "unsupported": [], "target": "FEMALE"}""");
         ConsultResponse r = service.consult("여자친구 선물");
-        assertThat(r.notices()).containsExactly(ConsultRules.NOTICE_TARGET);
+        assertThat(r.notices()).isEmpty();
         assertThat(logRepository.findAll().get(0).getTarget()).isEqualTo("FEMALE");
         assertThat(cacheRepository.findAll().get(0).extraction().target()).isEqualTo(ConsultRules.Target.FEMALE);
+    }
+
+    @Test
+    void 받는_사람이_여성이면_남성용을_빼고_말하지_않으면_성별을_보지_않는다() throws Exception {
+        given(gemini.extract(anyString(), any())).willReturn("""
+                {"type": "RECOMMEND", "clues": ["WANTED"], "want": ["woody", "warm"], "avoid": [], "seasons": [], "unsupported": [], "target": "FEMALE"}""",
+                """
+                {"type": "RECOMMEND", "clues": ["WANTED"], "want": ["woody", "warm"], "avoid": [], "seasons": [], "unsupported": [], "target": "NONE"}""");
+        assertThat(names(service.consult("엄마 선물 따뜻한 나무 향"))).doesNotContain("Cedar");
+        assertThat(names(service.consult("따뜻한 나무 향"))).startsWith("Cedar");
+    }
+
+    @Test
+    void 추천에_쓰지_않는_향수는_고르지_않는다() throws Exception {
+        given(gemini.extract(anyString(), any())).willReturn("""
+                {"type": "RECOMMEND", "clues": ["WANTED"], "want": ["woody", "warm"], "avoid": [], "seasons": [], "unsupported": []}""");
+        assertThat(names(service.consult("나무 향"))).doesNotContain("Hidden Oak");
+        assertThat(perfumeRepository.findAll()).extracting(p -> p.getName()).contains("Hidden Oak");   // DB에는 그대로 있다
     }
 
     @Test

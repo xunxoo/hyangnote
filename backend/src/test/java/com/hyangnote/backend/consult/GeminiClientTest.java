@@ -122,6 +122,8 @@ class GeminiClientTest {
                     .containsExactlyElementsOf(Arrays.stream(ConsultRules.Unsupported.values()).map(Enum::name).toList());
             assertThat(strings(p.get("target").get("enum")))
                     .containsExactlyElementsOf(Arrays.stream(ConsultRules.Target.values()).map(Enum::name).toList());
+            assertThat(strings(p.get("clues").get("items").get("enum"))).containsExactlyInAnyOrderElementsOf(ConsultRules.CLUES);
+            assertThat(strings(branch.get("required"))).contains("clues");
             // RECOMMEND면 want 2~4개, 아니면 빈 목록
             boolean recommend = p.get("type").get("enum").get(0).asString().equals("RECOMMEND");
             assertThat(p.get("want").path("minItems").asInt(0)).isEqualTo(recommend ? 2 : 0);

@@ -6,7 +6,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -70,17 +69,12 @@ public final class ConsultRules {
             Map.entry("rich", new String[] { "진하고", "진한", "진해요" }));
 
     static final String TEXT_OFF_TOPIC = "저는 향수만 골라 드릴 수 있어요. 어떤 향을 찾으세요?";
+    static final Set<String> CLUES = Set.of("RECIPIENT", "AGE", "OCCASION", "WANTED", "DISLIKED");
     static final String TEXT_VAGUE = "조금만 더 알려 주세요. 어떤 느낌이 좋으세요?";
     static final String TEXT_PERFUME_NAME = "이름으로 찾으시려면 향수 찾기를 이용해 주세요.";
     static final String TEXT_HEALTH = "건강에 관한 건 제가 답할 수 없어요. 의사나 약사에게 확인해 주세요.";
     static final String NOTICE_SEASON_RELAXED = "딱 맞는 향수가 적어서 계절은 빼고 골랐어요.";
-    static final String NOTICE_TARGET = "남녀 구분 정보가 없어서 향과 이름만 보고 골랐어요.";
 
-    // 향수 이름에 성별이 단어로 적힌 것만 본다 (Mandarin, Hermès처럼 단어 일부는 아니다). 브랜드 이름은 보지 않는다
-    private static final Pattern MALE_NAME = Pattern.compile(
-            "(?i)(?<![a-z])(homme|man|men|him)(?![a-z]|['’]s)|(?<![가-힣])(옴므|맨)(?![가-힣])");   // No Man's Land는 성별이 아니다
-    private static final Pattern FEMALE_NAME = Pattern.compile(
-            "(?i)(?<![a-z])(femme|woman|women|her)(?![a-z])|(?<![가-힣])(팜므|우먼)(?![가-힣])");
     private static final Map<Unsupported, String> NOTICES = Map.of(
             Unsupported.PRICE, "가격 정보는 아직 없어서 향만 보고 골랐어요.",
             Unsupported.LONGEVITY, "지속력 정보는 아직 없어서 향만 보고 골랐어요.",
@@ -115,6 +109,10 @@ public final class ConsultRules {
             target = Target.valueOf(root.path("target").asString("NONE"));
         } catch (IllegalArgumentException e) {
             target = Target.NONE;   // 모르는 값은 버린다
+        }
+        // 문장에 실제 단서(받는 사람, 나이, 상황, 원하는 느낌, 싫은 향)가 하나도 없으면 추천하지 않고 되묻는다
+        if (type == Type.RECOMMEND && strings(root.path("clues")).stream().noneMatch(CLUES::contains)) {
+            type = Type.VAGUE;
         }
         return clean(type, strings(root.path("want")), strings(root.path("avoid")), strings(root.path("seasons")),
                 strings(root.path("unsupported")), target);
@@ -176,9 +174,6 @@ public final class ConsultRules {
     static List<String> notices(Extraction e, boolean seasonRelaxed) {
         List<String> notices = new ArrayList<>();
         e.unsupported().forEach(u -> notices.add(NOTICES.get(u)));
-        if (e.target() != Target.NONE) {
-            notices.add(NOTICE_TARGET);
-        }
         if (seasonRelaxed) {
             notices.add(NOTICE_SEASON_RELAXED);
         }
@@ -204,14 +199,6 @@ public final class ConsultRules {
             sentences.add(pair + (hasFinalConsonant(last) ? "이" : "가") + " 들어 있어요.");
         }
         return sentences.isEmpty() ? "조건에 가까운 향수예요." : String.join(" ", sentences);
-    }
-
-    /** 향수 이름(영어, 한글)에 적힌 성별. 둘 다 있거나 없으면 NONE. */
-    static Target nameGender(String name, String nameKo) {
-        String both = (name == null ? "" : name) + " / " + (nameKo == null ? "" : nameKo);
-        boolean male = MALE_NAME.matcher(both).find();
-        boolean female = FEMALE_NAME.matcher(both).find();
-        return male == female ? Target.NONE : male ? Target.MALE : Target.FEMALE;
     }
 
     /** 마지막 글자가 받침 있는 한글인지 (이/가 고르기) */

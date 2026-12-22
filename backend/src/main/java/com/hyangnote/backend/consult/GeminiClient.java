@@ -33,7 +33,7 @@ import tools.jackson.databind.ObjectMapper;
 public class GeminiClient {
 
     /** 프롬프트나 답 형식을 바꾸면 올린다. 올리면 저장해 둔 답을 쓰지 않고 새로 받는다. */
-    static final String PROMPT_VERSION = "consult-v3";
+    static final String PROMPT_VERSION = "consult-v5";
 
     /** rateLimited: 429. retryable: 503처럼 바로 실패해서 한 번 더 불러 볼 만한 것 (5xx, 연결 실패). 키는 메시지에 넣지 않는다. */
     public static class GeminiException extends Exception {
