@@ -44,7 +44,7 @@ import com.hyangnote.backend.user.LoginUserService;
 @RestController
 public class MyPerfumeController {
 
-    static final String ANONYMOUS_COOKIE = "hn_vid";
+    public static final String ANONYMOUS_COOKIE = "hn_vid";
     static final Duration ANONYMOUS_COOKIE_AGE = Duration.ofDays(365);
     static final int MAX_POSITION = 10_000;
 

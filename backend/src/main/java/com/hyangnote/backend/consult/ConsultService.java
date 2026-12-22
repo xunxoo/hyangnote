@@ -1,0 +1,267 @@
+package com.hyangnote.backend.consult;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+
+import com.hyangnote.backend.consult.ConsultLog.Method;
+import com.hyangnote.backend.consult.ConsultPicker.Candidate;
+import com.hyangnote.backend.consult.ConsultPicker.Picked;
+import com.hyangnote.backend.consult.ConsultRules.Conditions;
+import com.hyangnote.backend.consult.ConsultRules.Extraction;
+import com.hyangnote.backend.consult.ConsultRules.Type;
+import com.hyangnote.backend.consult.GeminiClient.GeminiException;
+import com.hyangnote.backend.perfume.Perfume;
+import com.hyangnote.backend.perfume.PerfumeRepository;
+import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
+import com.hyangnote.backend.taste.TasteService;
+
+/**
+ * 향 상담: Gemini는 문장에서 조건만 뽑고, 향수는 우리 코드가 고른다 (analysis/05_gift_search.ipynb의 방식 E).
+ * Gemini를 못 쓰면(키 없음, 실패, 시간 초과, 429, 하루 한도) 변환표(ScentMapRules)로 조건을 만든다.
+ * 트랜잭션을 걸지 않아서 Gemini를 부르는 동안 DB 연결을 잡고 있지 않는다 (DB 작업은 저장소 메서드마다 짧게 끝난다).
+ */
+@Service
+public class ConsultService {
+
+    private static final Logger log = LoggerFactory.getLogger(ConsultService.class);
+    static final int COUNT = 3;
+    static final int BRAND_CAP = 1;
+    static final Duration RETRY_WAIT = Duration.ofMillis(500);
+    /** 다시 부를 때 이만큼은 남아 있어야 한다 (너무 짧으면 어차피 시간 초과라 한도만 쓴다) */
+    static final Duration RETRY_MIN_TIME = Duration.ofSeconds(1);
+    private static final ZoneId ZONE = ZoneId.of("Asia/Seoul");
+
+    public record ConsultPerfume(PerfumeSummary perfume, String reason) {
+    }
+
+    /** type: ConsultRules.Type 이름. text, reason, notices는 모두 우리 코드가 만든 문장. RECOMMEND가 아니면 perfumes는 비어 있다. */
+    public record ConsultResponse(String type, String text, Conditions conditions, List<ConsultPerfume> perfumes,
+            List<String> notices) {
+    }
+
+    /** 향수 고르기용: ids, candidates는 id 순서, popular는 인기순 번호. */
+    private record Catalog(List<Long> ids, List<Candidate> candidates, List<Integer> popular) {
+    }
+
+    private final GeminiClient gemini;
+    private final ConsultCacheRepository cacheRepository;
+    private final ConsultLogRepository logRepository;
+    private final PerfumeRepository perfumeRepository;
+    private final TasteService tasteService;
+    private final ScentMapRules scentMap = new ScentMapRules();
+    private final int visitorDailyLimit;
+    private final int geminiDailyLimit;
+    private final Duration rateLimitPause;
+    private final Duration cacheTtl;
+
+    private volatile Catalog catalog;
+    // shortcut: 하루 횟수는 메모리에만 센다. 서버를 다시 켜면 0이 되고 서버가 여러 대면 따로 센다. 여러 대로 늘리면 DB나 Redis로 옮긴다
+    private LocalDate day;
+    private final Map<String, Integer> visits = new HashMap<>();
+    private int geminiCalls;
+    private Instant pausedUntil = Instant.MIN;
+
+    public ConsultService(GeminiClient gemini, ConsultCacheRepository cacheRepository, ConsultLogRepository logRepository,
+            PerfumeRepository perfumeRepository, TasteService tasteService,
+            @Value("${app.consult.visitor-daily-limit}") int visitorDailyLimit,
+            @Value("${app.consult.gemini-daily-limit}") int geminiDailyLimit,
+            @Value("${app.consult.rate-limit-pause}") Duration rateLimitPause,
+            @Value("${app.consult.cache-days}") int cacheDays) {
+        this.gemini = gemini;
+        this.cacheRepository = cacheRepository;
+        this.logRepository = logRepository;
+        this.perfumeRepository = perfumeRepository;
+        this.tasteService = tasteService;
+        this.visitorDailyLimit = visitorDailyLimit;
+        this.geminiDailyLimit = geminiDailyLimit;
+        this.rateLimitPause = rateLimitPause;
+        this.cacheTtl = Duration.ofDays(cacheDays);
+    }
+
+    /** 방문자 한 명의 오늘 횟수를 하나 올리고, 한도 안이면 true. visitorKey: 회원 번호, 익명 쿠키, IP 중 하나 (DB에는 남기지 않는다). */
+    public synchronized boolean allowVisit(String visitorKey) {
+        rollDay();
+        return visits.merge(visitorKey, 1, Integer::sum) <= visitorDailyLimit;
+    }
+
+    /** message: 앞뒤 공백을 뺀 1~200자 (컨트롤러가 검사). */
+    public ConsultResponse consult(String message) {
+        long start = System.nanoTime();
+        String key = normalize(message);
+        Extraction extraction = null;
+        Method method = Method.GEMINI;
+        ConsultCache cached = cacheRepository.findByMessageKeyAndModelAndPromptVersion(key, gemini.model(),
+                GeminiClient.PROMPT_VERSION).orElse(null);
+        if (cached != null && cached.getCreatedAt().isAfter(Instant.now().minus(cacheTtl))) {
+            extraction = cached.extraction();
+            method = Method.CACHE;
+        } else {
+            extraction = callGemini(message);
+            if (extraction != null) {
+                saveCache(cached, key, extraction);
+            }
+        }
+        if (extraction == null) {
+            extraction = scentMap.extract(message);   // 대체 방식 결과는 저장하지 않는다
+            method = Method.RULE;
+        }
+        ConsultResponse response = respond(extraction);
+        int elapsedMs = (int) ((System.nanoTime() - start) / 1_000_000);
+        logRepository.save(new ConsultLog(message, extraction, method,
+                response.perfumes().stream().map(p -> p.perfume().id()).toList(), elapsedMs));
+        return response;
+    }
+
+    /** 공백 정리, 소문자. 같은 문장인지 볼 때 쓴다. */
+    static String normalize(String message) {
+        return message.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Gemini 답. 부를 수 없거나 실패하면 null.
+     * 503처럼 바로 실패하면 RETRY_WAIT 쉬고 한 번만 다시 부른다. 두 번 합쳐 app.consult.timeout을 넘기지 않고,
+     * 다시 부른 것도 하루 한도에 센다. 429는 다시 부르지 않고 잠시 쉰다.
+     */
+    private Extraction callGemini(String message) {
+        if (!gemini.enabled() || !reserveGeminiCall()) {
+            return null;
+        }
+        long deadline = System.nanoTime() + gemini.timeout().toNanos();
+        for (boolean retried = false;; retried = true) {
+            try {
+                return ConsultRules.parse(gemini.extract(message, Duration.ofNanos(deadline - System.nanoTime())));
+            } catch (GeminiException e) {
+                if (e.rateLimited()) {
+                    pause();
+                }
+                Duration left = Duration.ofNanos(deadline - System.nanoTime()).minus(RETRY_WAIT);
+                if (!retried && e.retryable() && left.compareTo(RETRY_MIN_TIME) >= 0 && reserveGeminiCall()) {
+                    log.info("Gemini 호출 실패, 한 번 더 부릅니다: {}", e.getMessage());
+                    if (!sleep(RETRY_WAIT)) {
+                        return null;
+                    }
+                    continue;
+                }
+                log.warn("Gemini 호출 실패, 변환표로 고릅니다: {}", e.getMessage());
+            } catch (IllegalArgumentException e) {
+                log.warn("Gemini 답 형식이 맞지 않아 변환표로 고릅니다: {}", e.getMessage());
+            }
+            return null;
+        }
+    }
+
+    private static boolean sleep(Duration d) {
+        try {
+            Thread.sleep(d.toMillis());
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    /** 429 뒤 쉬는 중이 아니고 오늘 서버 전체 한도가 남았으면 한 번 쓴다. */
+    private synchronized boolean reserveGeminiCall() {
+        rollDay();
+        if (Instant.now().isBefore(pausedUntil) || geminiCalls >= geminiDailyLimit) {
+            return false;
+        }
+        geminiCalls++;
+        return true;
+    }
+
+    private synchronized void pause() {
+        pausedUntil = Instant.now().plus(rateLimitPause);
+    }
+
+    private void rollDay() {
+        LocalDate today = LocalDate.now(ZONE);
+        if (!today.equals(day)) {
+            day = today;
+            visits.clear();
+            geminiCalls = 0;
+        }
+    }
+
+    private void saveCache(ConsultCache old, String key, Extraction extraction) {
+        try {
+            if (old == null) {
+                cacheRepository.save(new ConsultCache(key, gemini.model(), GeminiClient.PROMPT_VERSION, extraction));
+            } else {
+                old.refresh(extraction);
+                cacheRepository.save(old);
+            }
+        } catch (DataIntegrityViolationException e) {
+            log.debug("같은 문장의 답이 동시에 저장돼서 건너뜁니다.");
+        }
+    }
+
+    private ConsultResponse respond(Extraction e) {
+        if (e.type() != Type.RECOMMEND) {
+            return new ConsultResponse(e.type().name(), ConsultRules.text(e, false), Conditions.EMPTY, List.of(), List.of());
+        }
+        Catalog c = catalog();
+        Picked picked = ConsultPicker.pick(c.candidates(), c.popular(), e.conditions(), e.target(), COUNT, BRAND_CAP);
+        if (picked.indices().isEmpty()) {
+            return new ConsultResponse(Type.VAGUE.name(), ConsultRules.TEXT_VAGUE, Conditions.EMPTY, List.of(), List.of());
+        }
+        TasteService.Catalog summaries = tasteService.catalog();
+        List<ConsultPerfume> perfumes = new ArrayList<>();
+        for (int i : picked.indices()) {
+            PerfumeSummary summary = summaries.perfumes().get(summaries.indexById().get(c.ids().get(i)));
+            perfumes.add(new ConsultPerfume(summary, ConsultRules.reason(
+                    ConsultPicker.overlapFeels(c.candidates().get(i), e.conditions().want()), summary.notes())));
+        }
+        return new ConsultResponse(e.type().name(), ConsultRules.text(e, !picked.seasonRelaxed()), e.conditions(),
+                perfumes, ConsultRules.notices(e, picked.seasonRelaxed()));
+    }
+
+    private Catalog catalog() {
+        Catalog c = catalog;
+        if (c == null) {
+            synchronized (this) {
+                if (catalog == null) {
+                    catalog = loadCatalog();
+                }
+                c = catalog;
+            }
+        }
+        return c;
+    }
+
+    private Catalog loadCatalog() {
+        List<Perfume> perfumes = perfumeRepository.findAllByOrderByIdAsc();
+        List<Long> ids = new ArrayList<>();
+        List<Candidate> candidates = new ArrayList<>();
+        List<Integer> ranks = new ArrayList<>();
+        List<String> brands = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        for (Perfume p : perfumes) {
+            ids.add(p.getId());
+            candidates.add(new Candidate(split(p.getCharacter()), split(p.getSeasons()), p.getBrand().getName(),
+                    ConsultRules.nameGender(p.getName(), p.getNameKo())));
+            ranks.add(p.getPopularityRank());
+            brands.add(p.getBrand().getName());
+            names.add(p.getName());
+        }
+        return new Catalog(List.copyOf(ids), List.copyOf(candidates), ConsultPicker.popularOrder(ranks, brands, names));
+    }
+
+    private static Set<String> split(String joined) {
+        return joined == null || joined.isEmpty() ? Set.of() : Set.of(joined.split(";"));
+    }
+}
