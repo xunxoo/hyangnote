@@ -1,0 +1,604 @@
+brand,name,concentration,gender,confidence,basis
+Yves Saint Laurent,Libre,EDP,female,high,Libre 여성 라인
+Guerlain,Shalimar,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Tom Ford,Oud Wood,EDP,unisex,high,Private Blend 공용 라인
+Creed,Aventus,EDP,male,high,여성용은 Aventus for Her로 따로 있음
+Maison Francis Kurkdjian,Baccarat Rouge 540,EDP,unisex,high,브랜드가 공용으로 판매
+Le Labo,Santal 33,EDP,unisex,high,브랜드 전체가 공용
+Byredo,Gypsy Water,EDP,unisex,high,브랜드 전체가 공용
+Parfums de Marly,Layton,EDP,male,high,브랜드 남성 컬렉션
+Dior,J'adore,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Initio Parfums Prives,Oud for Greatness,EDP,unisex,high,브랜드 전체가 공용
+Kilian Paris,Angels' Share,EDP,unisex,high,브랜드가 공용으로 판매
+Yves Saint Laurent,Black Opium,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Guerlain,Mitsouko,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Frédéric Malle,Portrait of a Lady,EDP,unisex,high,브랜드가 성별을 나누지 않음
+Tom Ford,Tobacco Vanille,EDP,unisex,high,Private Blend 공용 라인
+Creed,Silver Mountain Water,EDP,unisex,high,"웹 확인: Creed 공식 소개 ""성별을 넘어선"""
+Jo Malone London,English Pear & Freesia,,unisex,high,브랜드 전체가 공용
+Maison Francis Kurkdjian,Aqua Universalis,EDT,unisex,high,브랜드가 공용으로 판매
+Le Labo,Another 13,EDP,unisex,high,브랜드 전체가 공용
+Giorgio Armani,Acqua di Giò,EDP,male,high,여성용은 Acqua di Gioia로 따로 있음
+Byredo,Bal d'Afrique,EDP,unisex,high,브랜드 전체가 공용
+Parfums de Marly,Delina,EDP,female,high,브랜드 여성 컬렉션
+Prada,Paradoxe,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Initio Parfums Prives,Side Effect,EDP,unisex,high,브랜드 전체가 공용
+Kilian Paris,"Love, Don't Be Shy",,unisex,low,"웹 확인: Sephora는 공용, 일부 판매처는 여성용"
+Amouage,Reflection Man,,male,high,이름: Man
+Guerlain,L'Heure Bleue,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Mugler,Angel,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Frédéric Malle,Musc Ravageur,EDP,unisex,high,브랜드가 성별을 나누지 않음
+Tom Ford,Black Orchid,EDP,unisex,high,웹 확인: Sephora 공용 분류
+Viktor&Rolf,Flowerbomb,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Creed,Green Irish Tweed,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Jo Malone London,Wood Sage & Sea Salt,,unisex,high,브랜드 전체가 공용
+Maison Francis Kurkdjian,Grand Soir,EDP,unisex,high,브랜드가 공용으로 판매
+Hermès,Twilly d'Hermès,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Byredo,Mojave Ghost,EDP,unisex,high,브랜드 전체가 공용
+Kayali,Vanilla 28,EDP,unisex,high,웹 확인: Sephora·브랜드 판매처 공용 분류
+Maison Margiela Fragrances,Replica By the Fireplace,EDT,unisex,high,Replica 공용 라인
+Parfums de Marly,Pegasus,EDP,male,high,브랜드 남성 컬렉션
+Prada,L'Homme Prada,EDP,male,high,이름: Homme
+Montale,Arabians Tonka,EDP,unisex,high,웹 확인: 판매처(Notino·Sephora) 공용
+Versace,Dylan Blue,EDT,male,high,웹 확인: Dylan Blue pour Homme
+Initio Parfums Prives,Atomic Rose,EDP,unisex,high,브랜드 전체가 공용
+Mancera,Cedrat Boise,,unisex,high,웹 확인: 판매처 공용
+Valentino,Donna Born in Roma,EDP,female,high,이름: Donna
+Kilian Paris,Good Girl Gone Bad,,female,low,"웹 확인: 판매처 대부분 여성용, 일부 공용"
+Lancôme,Idôle,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Nishane,Hacivat,Extrait,unisex,high,브랜드 전체가 공용
+Yves Saint Laurent,La Nuit de L'Homme,EDP,male,high,이름: Homme
+Guerlain,Jicky,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Mugler,Alien,EDP,female,high,남성용은 Alien Man으로 따로 있음
+Tiziana Terenzi,Kirke,Extrait,unisex,high,브랜드 전체가 공용
+Frédéric Malle,Carnal Flower,EDP,unisex,high,브랜드가 성별을 나누지 않음
+Lattafa,Khamrah,,unisex,high,브랜드가 공용으로 판매 (기억)
+Tom Ford,Lost Cherry,EDP,unisex,high,Private Blend 공용 라인
+Armaf,Club de Nuit Intense Man,EDP,male,high,이름: Man
+Carolina Herrera,212 VIP,EDP,female,high,웹 확인: 판매처 여성용
+Creed,Viking,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Afnan,9 PM Night Out,,unisex,high,웹 확인: 판매처 공용
+Jo Malone London,Peony & Blush Suede,,unisex,high,브랜드 전체가 공용
+Maison Francis Kurkdjian,Oud Satin Mood,EDP,unisex,high,브랜드가 공용으로 판매
+Givenchy,Gentleman,EDP,male,high,이름: Gentleman
+Hermès,Un Jardin sur le Nil,EDP,unisex,high,Jardin 공용 라인
+Giorgio Armani,Armani Code,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Byredo,Blanche,EDP,unisex,high,브랜드 전체가 공용
+Chloé,Nomade,EDP,female,high,브랜드 향수 전체가 여성용
+Gucci,Bloom,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Parfums de Marly,Herod,EDP,male,high,브랜드 남성 컬렉션
+Prada,Luna Rossa Carbon,EDP,male,high,Luna Rossa 남성 라인
+Montale,Intense Cafe,EDP,unisex,high,웹 확인: 판매처 공용
+Initio Parfums Prives,Absolute Aphrodisiac,EDP,unisex,high,브랜드 전체가 공용
+Valentino,Uomo Born in Roma Intense,EDP,male,high,이름: Uomo
+Burberry,Her,EDP,female,high,이름: Her
+Nishane,Ani,Extrait,unisex,high,브랜드 전체가 공용
+Yves Saint Laurent,Mon Paris,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Frédéric Malle,Lipstick Rose,EDP,unisex,high,브랜드가 성별을 나누지 않음
+Lattafa,Yara,,female,high,브랜드가 여성용으로 판매 (기억)
+Tom Ford,Soleil Blanc,EDP,unisex,high,Private Blend 공용 라인
+Viktor&Rolf,Bonbon,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Diptyque,Tam Dao,EDT,unisex,high,브랜드 전체가 공용
+Maison Francis Kurkdjian,Gentle Fluidity Gold,EDP,unisex,high,브랜드가 공용으로 판매
+Givenchy,L'Interdit,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Hermès,Eau des Merveilles,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Jean Paul Gaultier,Scandal,EDP,female,high,남성용은 Scandal pour Homme로 따로 있음
+Le Labo,Thé Noir 29,EDP,unisex,high,브랜드 전체가 공용
+Byredo,Rose of No Man's Land,EDP,unisex,high,브랜드 전체가 공용
+Gucci,Guilty,EDP,female,high,웹 확인: Eau de Toilette pour Femme
+Maison Margiela Fragrances,Replica Lazy Sunday Morning,EDT,unisex,high,Replica 공용 라인
+Parfums de Marly,Galloway,EDP,male,low,"웹 확인: Harrods 남성, FragranceNet 공용"
+Prada,Luna Rossa Ocean,EDP,male,high,Luna Rossa 남성 라인
+Bvlgari,Aqva Pour Homme,EDT,male,high,이름: Homme
+Hugo Boss,Boss Bottled,EDP,male,high,Bottled 남성 라인
+Montale,Black Aoud,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Versace,Pour Homme,EDT,male,high,이름: Homme
+Dior,Poison,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Initio Parfums Prives,Rehab,Extrait,unisex,high,브랜드 전체가 공용
+Mancera,Red Tobacco,EDP,unisex,high,웹 확인: 판매처 공용
+Montblanc,Explorer,EDP,male,high,Explorer 남성 라인
+Valentino,Voce Viva,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Nishane,Fan Your Flames,Extrait,unisex,high,브랜드 전체가 공용
+Amouage,Gold Man,,male,high,이름: Man
+Ralph Lauren,Polo Blue,EDP,male,high,Polo 남성 라인
+Tiziana Terenzi,Orion,Extrait,unisex,high,브랜드 전체가 공용
+Frédéric Malle,Dans tes Bras,EDP,unisex,high,브랜드가 성별을 나누지 않음
+Lattafa,Asad,,male,high,브랜드가 남성용으로 판매 (기억)
+Tom Ford,Neroli Portofino,EDP,unisex,high,Private Blend 공용 라인
+Armaf,Club de Nuit Milestone,EDP,unisex,high,브랜드가 공용으로 판매 (기억)
+Carolina Herrera,CH,EDT,female,low,남성용은 CH Men으로 따로 있음
+Creed,Himalaya,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Issey Miyake,L'Eau d'Issey Pour Homme,EDT,male,high,이름: Homme
+Afnan,9 PM Elixir,EDP,unisex,low,웹 확인: 판매처마다 공용/남성
+Kenzo,Kenzo Homme,EDP,male,high,이름: Homme
+Maison Francis Kurkdjian,Gentle Fluidity Silver,EDP,unisex,high,브랜드가 공용으로 판매
+Moschino,Toy Boy,EDP,male,high,이름: Boy
+Rabanne,Olympéa,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Nina Ricci,L'Air du Temps,EDP,female,high,브랜드 향수 대부분이 여성용
+Byredo,Super Cedar,EDP,unisex,high,브랜드 전체가 공용
+Kayali,Utopia Vanilla Coco 21,EDP,unisex,low,"웹 확인: 브랜드 세트는 공용, 개별 표시는 없음"
+Roberto Cavalli,Paradiso,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Davidoff,Cool Water Woman,EDT,female,high,이름: Woman
+Gucci,Flora Gorgeous Gardenia,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Maison Margiela Fragrances,Replica Beach Walk,EDT,unisex,high,Replica 공용 라인
+Parfums de Marly,Percival,EDP,male,high,브랜드 남성 컬렉션
+Salvatore Ferragamo,Signorina,EDP,female,high,이름: Signorina
+Hugo Boss,HUGO Man,EDT,male,high,이름: Man
+Montale,Red Aoud,EDP,unisex,high,웹 확인: 판매처 공용
+Trussardi,Riflesso,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Versace,Crystal Noir,Parfum,female,high,브랜드가 여성용으로 판매 (기억)
+Dior,Hypnotic Poison,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Elie Saab,Le Parfum,EDP,female,high,브랜드 향수 전체가 여성용
+Initio Parfums Prives,Paragon,Extrait,unisex,high,브랜드 전체가 공용
+Burberry,Weekend,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Kilian Paris,Moonlight in Heaven,EDP,unisex,high,웹 확인: Sephora 공용 분류
+Lancôme,Ô de Lancôme,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Nishane,Wūlóng Chá,Extrait,unisex,high,브랜드 전체가 공용
+Amouage,Honour Man,,male,high,이름: Man
+Dolce&Gabbana,K by Dolce&Gabbana,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Guerlain,Habit Rouge,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Mugler,Angel Nova,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Narciso Rodriguez,For Her,EDT,female,high,이름: Her
+Ralph Lauren,Polo Red,EDT,male,high,Polo 남성 라인
+Calvin Klein,Obsession,EDP,female,low,남성용은 Obsession for Men으로 따로 있음
+Lattafa,Fakhar Black,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Marc Jacobs,Perfect,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Tom Ford,Fucking Fabulous,EDP,unisex,high,Private Blend 공용 라인
+Viktor&Rolf,Spicebomb Extreme,EDP,male,high,Spicebomb 남성 라인
+Armaf,Club de Nuit Iconic,Extrait,male,high,Club de Nuit Intense Man 계열
+Carolina Herrera,Very Good Girl,EDP,female,high,이름: Good Girl
+Diptyque,Orphéon,EDP,unisex,high,브랜드 전체가 공용
+Issey Miyake,Nuit d'Issey,Parfum,male,high,브랜드가 남성용으로 판매 (기억)
+Loewe,001 Woman,EDT,female,high,이름: Woman
+Michael Kors,Wonderlust,,female,high,브랜드가 여성용으로 판매 (기억)
+Afnan,Supremacy Not Only Intense,,male,high,브랜드가 남성용으로 판매 (기억)
+Moschino,Toy 2,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Rabanne,Phantom,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Jean Paul Gaultier,Le Male Le Parfum,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Byredo,Sunday Cologne,EDP,unisex,high,브랜드 전체가 공용
+Kayali,Love Fest Burning Cherry 48,EDP,unisex,low,"웹 확인: 브랜드 세트는 공용, 개별 표시는 없음"
+Roberto Cavalli,Just Cavalli,EDT,female,low,브랜드가 여성용으로 판매 (기억)
+Davidoff,Zino,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Maison Margiela Fragrances,Replica Sailing Day,EDT,unisex,high,Replica 공용 라인
+Parfums de Marly,Carlisle,EDP,male,high,웹 확인: Harrods 남성 향수
+Prada,La Femme Prada,EDP,female,high,이름: Femme
+Hugo Boss,BOSS The Scent,EDT,male,high,여성용은 The Scent for Her로 따로 있음
+Montale,Roses Musk,EDP,female,low,웹 확인: 판매처 한 곳이 여성용
+Versace,Yellow Diamond,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Cartier,Baiser Volé,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Dior,Dune,EDT,female,low,남성용은 Dune pour Homme로 따로 있음
+Elie Saab,Girl of Now,EDP,female,high,이름: Girl
+Floris London,No.89,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Initio Parfums Prives,Blessed Baraka,EDP,unisex,high,브랜드 전체가 공용
+Mancera,Instant Crush,EDP,unisex,high,웹 확인: 판매처 공용
+Montblanc,Legend Spirit,EDT,male,high,Legend 남성 라인
+Burberry,Brit Rhythm,EDT,male,high,웹 확인: Brit Rhythm for Men
+Lacoste,L.12.12 Rouge,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Lancôme,Miracle,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Nishane,Ege,Extrait,unisex,high,브랜드 전체가 공용
+Amouage,Dia Woman,EDP,female,high,이름: Woman
+Dolce&Gabbana,Devotion,EDP,female,high,남성용은 Devotion pour Homme로 따로 있음
+Guerlain,Vétiver,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Memo Paris,Irish Leather,EDP,unisex,high,브랜드 전체가 공용
+Tiziana Terenzi,Andromeda,Extrait,unisex,high,브랜드 전체가 공용
+Calvin Klein,Euphoria,EDP,female,high,남성용은 Euphoria Men으로 따로 있음
+Frédéric Malle,Rose & Cuir,EDP,unisex,high,브랜드가 성별을 나누지 않음
+Lattafa,Fakhar Rose,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Marc Jacobs,Daisy Eau So Fresh,EDT,female,high,Daisy 여성 라인
+Tom Ford,Tuscan Leather,EDP,unisex,high,Private Blend 공용 라인
+Viktor&Rolf,Flowerbomb Nectar,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Armaf,Club de Nuit Precieux,,unisex,low,브랜드가 공용으로 판매 (기억)
+Creed,Aventus for Her,EDP,female,high,이름: Her
+Diptyque,Fleur de Peau,EDP,unisex,high,브랜드 전체가 공용
+Etat Libre d'Orange,Jasmin et Cigarette,,unisex,high,브랜드 전체가 공용
+Loewe,001 Man,EDT,male,high,이름: Man
+Afnan,Supremacy Silver,,male,high,브랜드가 남성용으로 판매 (기억)
+Ex Nihilo,Fleur Narcotique,EDP,unisex,high,브랜드 전체가 공용
+Jo Malone London,Blackberry & Bay,,unisex,high,브랜드 전체가 공용
+Kenzo,Kenzo World,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Moschino,Toy 2 Bubble Gum,EDT,female,high,웹 확인: 판매처 여성용
+Rabanne,Fame,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Jean Paul Gaultier,La Belle,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Annick Goutal,Eau d'Hadrien,,unisex,high,브랜드가 공용으로 판매 (기억)
+Giorgio Armani,Emporio Armani She,EDP,female,high,이름: She
+Azzaro,Wanted by Night,EDP,male,high,Wanted 남성 라인
+Byredo,Mixed Emotions,EDP,unisex,high,브랜드 전체가 공용
+Roberto Cavalli,Cavalli Uomo,EDT,male,high,이름: Uomo
+Tommy Hilfiger,Tommy Girl,EDT,female,high,이름: Girl
+Davidoff,Cool Water Intense,EDP,male,low,브랜드가 남성용으로 판매 (기억)
+Gucci,Rush,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+James Heeley,Cardinal,EDP,unisex,high,브랜드 전체가 공용
+Maison Margiela Fragrances,Replica Springtime in a Park,EDT,unisex,high,Replica 공용 라인
+Parfums de Marly,Perseus,EDP,male,high,웹 확인: Harrods 남성 향수
+Prada,Luna Rossa Black,EDP,male,high,Luna Rossa 남성 라인
+Acqua di Parma,Colonia Intensa,Cologne,male,low,웹 확인: 판매처마다 남성/공용
+Hugo Boss,Boss Orange,EDT,female,low,브랜드가 여성용으로 판매 (기억)
+Jovoy Paris,Private Label,EDP,unisex,high,브랜드 전체가 공용
+Montale,Wild Aoud,EDP,unisex,high,웹 확인: 판매처 공용
+Trussardi,Donna,EDT,female,high,이름: Donna
+Dior,Eau Sauvage,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Elie Saab,Le Parfum Royal,EDP,female,high,브랜드 향수 전체가 여성용
+Floris London,Santal,EDT,male,low,브랜드가 남성용으로 판매 (기억)
+Initio Parfums Prives,High Frequency,EDP,unisex,high,브랜드 전체가 공용
+Mancera,Black Gold,EDP,male,high,웹 확인: 판매처 남성용
+Montblanc,Explorer Ultra Blue,EDP,male,high,Explorer 남성 라인
+Burberry,Mr. Burberry,EDP,male,high,이름: Mr.
+Kilian Paris,Sacred Wood,EDP,unisex,high,브랜드가 공용으로 판매
+Nishane,Nanshe,Extrait,unisex,high,브랜드 전체가 공용
+Roja Parfums,Danger Pour Femme,Parfum,female,high,이름: Femme
+Amouage,Lyric Woman,,female,high,이름: Woman
+Dolce&Gabbana,Dolce,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Guerlain,Aqua Allegoria Herba Fresca,EDT,unisex,low,브랜드가 공용으로 판매 (기억)
+Memo Paris,Marfa,EDP,unisex,high,브랜드 전체가 공용
+Santa Maria Novella,Acqua della Regina,Cologne,female,low,브랜드가 여성용으로 판매 (기억)
+Tiziana Terenzi,Draco,Extrait,unisex,high,브랜드 전체가 공용
+Calvin Klein,CK Be,EDT,unisex,high,브랜드가 공용으로 판매 (기억)
+Frédéric Malle,French Lover,EDP,male,high,웹 확인: 남성용으로 판매
+Lattafa,Khamrah Qahwa,,unisex,high,브랜드가 공용으로 판매 (기억)
+Marc Jacobs,Daisy Love,EDT,female,high,Daisy 여성 라인
+Tom Ford,Ombré Leather,Parfum,unisex,high,웹 확인: 판매처 공용
+Armaf,Odyssey Mega,EDP,male,low,브랜드가 남성용으로 판매 (기억)
+Carolina Herrera,Good Girl Blush,EDP,female,high,이름: Good Girl
+Creed,Erolfa,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Etat Libre d'Orange,Fat Electrician,,unisex,low,브랜드가 공용으로 판매 (기억)
+Issey Miyake,Pleats Please,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Michael Kors,Sexy Ruby,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Zoologist Perfumes,Bat,,unisex,high,브랜드 전체가 공용
+Afnan,Supremacy Incense,,unisex,low,브랜드가 공용으로 판매 (기억)
+Ex Nihilo,Lust in Paradise,EDP,unisex,high,브랜드 전체가 공용
+Jo Malone London,Nectarine Blossom & Honey,,unisex,high,브랜드 전체가 공용
+Kenzo,Kenzo Jungle,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Moschino,Toy 2 Pearl,EDP,unisex,high,웹 확인: 판매처 공용
+Boucheron,Quatre En Rouge,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Dsquared2,Potion,EDP,male,low,여성용은 Potion for Women으로 따로 있음
+Givenchy,Very Irresistible,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Nicolaï,Patchouli Intense,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Annick Goutal,Petite Chérie,,female,high,브랜드가 여성용으로 판매 (기억)
+Byredo,Black Saffron,EDP,unisex,high,브랜드 전체가 공용
+Roberto Cavalli,Paradiso Azzurro,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Gucci,Memoire d'une Odeur,EDP,unisex,high,브랜드가 공용으로 판매 (기억)
+James Heeley,Sel Marin,EDP,unisex,high,브랜드 전체가 공용
+Maison Margiela Fragrances,Replica When the Rain Stops,EDT,unisex,high,Replica 공용 라인
+Parfums de Marly,Sedley,EDP,male,high,웹 확인: Harrods 남성 향수
+Acqua di Parma,Colonia Essenza,Cologne,male,high,웹 확인: 남성용으로 판매
+Hugo Boss,Boss Bottled Infinite,EDP,male,high,Bottled 남성 라인
+Jovoy Paris,Rouge Assassin,EDP,unisex,high,브랜드 전체가 공용
+Matière Première,Encens Suave,EDP,unisex,high,브랜드 전체가 공용
+Montale,Aoud Queen Roses,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Cartier,Le Baiser du Dragon,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Dior,Diorissimo,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Elie Saab,Le Parfum Rose Couture,EDT,female,high,브랜드 향수 전체가 여성용
+Floris London,Cefiro,EDT,unisex,low,브랜드가 공용으로 판매 (기억)
+Initio Parfums Prives,Musk Therapy,Extrait,unisex,high,브랜드 전체가 공용
+Juliette Has a Gun,Not a Perfume,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Mancera,Wild Fruits,EDP,unisex,high,웹 확인: 판매처 공용
+Burberry,Her Elixir,EDP,female,high,이름: Her
+Kilian Paris,Intoxicated,EDP,unisex,high,브랜드가 공용으로 판매
+Lacoste,Touch of Pink,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Nishane,Hundred Silent Ways,Extrait,unisex,high,브랜드 전체가 공용
+Yves Saint Laurent,Manifesto,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Amouage,Memoir Man,,male,high,이름: Man
+Guerlain,Aqua Allegoria Mandarine Basilic,EDT,female,low,브랜드가 여성용으로 판매 (기억)
+Memo Paris,African Leather,EDP,unisex,high,브랜드 전체가 공용
+Mugler,Aura,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Narciso Rodriguez,For Her Pure Musc,EDP,female,high,이름: Her
+Santa Maria Novella,Melograno,Cologne,unisex,high,브랜드가 공용으로 판매 (기억)
+Atelier Cologne,Orange Sanguine,EDP,unisex,high,브랜드 전체가 공용
+Frédéric Malle,Vetiver Extraordinaire,EDP,unisex,high,브랜드가 성별을 나누지 않음
+Lattafa,Ana Abiyedh,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Marc Jacobs,Daisy Dream,EDT,female,high,Daisy 여성 라인
+Tauer Perfumes,Lonestar Memories,EDT,unisex,high,브랜드 전체가 공용
+Tom Ford,Bitter Peach,EDP,unisex,high,Private Blend 공용 라인
+Armaf,Odyssey Aoud,EDP,male,low,브랜드가 남성용으로 판매 (기억)
+Carolina Herrera,La Bomba,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Creed,Royal Oud,,unisex,high,브랜드가 공용으로 판매 (기억)
+Issey Miyake,L'Eau Majeure d'Issey,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Michael Kors,Pour Homme,EDP,male,high,이름: Homme
+Zoologist Perfumes,Hummingbird,,unisex,high,브랜드 전체가 공용
+Afnan,Turathi Blue,EDP,male,high,Turathi Homme 계열
+Ex Nihilo,Outcast Blue,EDP,unisex,high,브랜드 전체가 공용
+Jo Malone London,Wild Bluebell,,unisex,high,브랜드 전체가 공용
+Kenzo,L'Eau Kenzo,EDT,female,low,브랜드가 여성용으로 판매 (기억)
+Maison Francis Kurkdjian,À la rose,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Moschino,Fresh Couture,,female,high,브랜드가 여성용으로 판매 (기억)
+Orto Parisi,Terroni,,unisex,high,브랜드 전체가 공용
+Rabanne,Pure XS,EDT,male,high,여성용은 Pure XS for Her로 따로 있음
+Hermès,Barénia,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Jean Paul Gaultier,Scandal Pour Homme,EDT,male,high,이름: Homme
+Le Labo,Noir 29,EDP,unisex,high,브랜드 전체가 공용
+Nasomatto,Black Afgano,,unisex,high,브랜드 전체가 공용
+Nicolaï,Cologne Sologne,Parfum,unisex,low,브랜드가 공용으로 판매 (기억)
+Nina Ricci,Nina Fantasy,EDT,female,high,브랜드 향수 대부분이 여성용
+Giorgio Armani,Armani Code Parfum,Parfum,male,high,브랜드가 남성용으로 판매 (기억)
+Byredo,Slow Dance,EDP,unisex,high,브랜드 전체가 공용
+Chloé,Nomade Jasmin Naturel,EDP,female,high,브랜드 향수 전체가 여성용
+Profumum Roma,Acqua e Zucchero,EDP,unisex,high,브랜드 전체가 공용
+Davidoff,Run Wild,EDP,male,low,브랜드가 남성용으로 판매 (기억)
+Gucci,Flora,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+James Heeley,Menthe Fraîche,EDP,unisex,high,브랜드 전체가 공용
+Maison Margiela Fragrances,Replica Under the Lemon Trees,EDT,unisex,high,Replica 공용 라인
+Parfums de Marly,Godolphin,EDP,male,high,브랜드 남성 컬렉션
+Prada,Paradigme,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Salvatore Ferragamo,Signorina Misteriosa,EDP,female,high,이름: Signorina
+Hugo Boss,Boss Bottled Elixir,,male,high,Bottled 남성 라인
+Montale,Pure Gold,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Ormonde Jayne,Ormonde Woman,EDP,female,high,이름: Woman
+Dior,Addict,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Floris London,Cherry Blossom,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Initio Parfums Prives,Narcotic Delight,EDP,unisex,high,브랜드 전체가 공용
+Juliette Has a Gun,Romantina,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Mancera,Coco Vanille,EDP,unisex,high,웹 확인: 판매처 공용
+Montblanc,Explorer Platinum,EDP,male,high,Explorer 남성 라인
+Burberry,Her Intense,EDP,female,high,이름: Her
+Comme des Garçons,Wonderwood,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Kilian Paris,Back to Black,,unisex,high,브랜드가 공용으로 판매
+Lancôme,La Nuit Trésor,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Nishane,Afrika-Olifant,Extrait,unisex,high,브랜드 전체가 공용
+Roja Parfums,Enigma,EDP,male,low,브랜드가 남성용으로 판매 (기억)
+Yves Saint Laurent,Babycat,EDP,unisex,high,Le Vestiaire 공용 라인
+Guerlain,Mon Guerlain,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Memo Paris,Inlé,EDP,unisex,high,브랜드 전체가 공용
+Mugler,Womanity,EDP,female,high,이름: Womanity
+Narciso Rodriguez,Narciso,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Ralph Lauren,Polo Black,EDT,male,high,Polo 남성 라인
+Santa Maria Novella,Tabacco Toscano,Cologne,unisex,low,브랜드가 공용으로 판매 (기억)
+Tiziana Terenzi,Cassiopea,Extrait,unisex,high,브랜드 전체가 공용
+Lattafa,Bade'e Al Oud Amethyst,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Marc Jacobs,Decadence,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Serge Lutens,Fille en Aiguilles,EDP,unisex,high,브랜드가 공용으로 판매 (기억)
+Tom Ford,Noir de Noir,EDP,unisex,high,Private Blend 공용 라인
+Armaf,Tres Nuit,,male,high,Tres Nuit pour Homme
+Carolina Herrera,Good Girl Supreme,EDP,female,high,이름: Good Girl
+Creed,Virgin Island Water,,unisex,high,브랜드가 공용으로 판매 (기억)
+Etat Libre d'Orange,Rien,,unisex,high,브랜드 전체가 공용
+Issey Miyake,A Drop d'Issey,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Michael Kors,Wonderlust Sublime,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Zoologist Perfumes,Squid,,unisex,high,브랜드 전체가 공용
+Ex Nihilo,Musc Infini,EDP,unisex,high,브랜드 전체가 공용
+Jo Malone London,Red Roses,,unisex,high,브랜드 전체가 공용
+Moschino,Cheap & Chic,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Orto Parisi,Megamare,,unisex,high,브랜드 전체가 공용
+Caron,Tabac Blond,,female,high,브랜드가 여성용으로 판매 (기억)
+Dsquared2,Potion for Women,EDP,female,high,이름: Women
+Givenchy,Pi,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Jean Paul Gaultier,Le Male Elixir,Elixir,male,high,브랜드가 남성용으로 판매 (기억)
+Nina Ricci,Ricci Ricci,EDP,female,high,브랜드 향수 대부분이 여성용
+Annick Goutal,Un Matin d'Orage,,female,high,브랜드가 여성용으로 판매 (기억)
+Azzaro,Chrome Extreme,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Byredo,Bibliothèque,EDP,unisex,high,브랜드 전체가 공용
+Chloé,Roses de Chloé,EDT,female,high,브랜드 향수 전체가 여성용
+Profumum Roma,Arso,EDP,unisex,high,브랜드 전체가 공용
+Davidoff,Davidoff Adventure,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Gucci,Bamboo,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Parfums de Marly,Kalan,EDP,male,high,웹 확인: 판매처 남성용
+Prada,Candy Kiss,EDP,female,high,Candy 여성 라인
+Salvatore Ferragamo,Attimo,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Cacharel,Anaïs Anaïs,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Hugo Boss,Hugo Woman,EDP,female,high,이름: Woman
+Jovoy Paris,Psychédélique,EDP,unisex,high,브랜드 전체가 공용
+Montale,Sweet Oriental Dream,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Ormonde Jayne,Ta'if,EDP,unisex,high,브랜드가 공용으로 판매 (기억)
+Dior,Joy by Dior,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Juliette Has a Gun,Lady Vengeance,EDP,female,high,이름: Lady
+Mancera,Sicily,EDP,unisex,high,웹 확인: 판매처 공용
+Montblanc,Signature,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Valentino,Born in Roma Extradose,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Lancôme,Poême,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Nishane,Suède et Safran,Extrait,unisex,high,브랜드 전체가 공용
+Parfums Dusita,Erawan,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Roja Parfums,Scandal Pour Homme,EDP,male,high,이름: Homme
+Yves Saint Laurent,Tuxedo,EDP,unisex,high,Le Vestiaire 공용 라인
+Dolce&Gabbana,Velvet Desert Oud,EDP,unisex,high,Velvet 컬렉션 공용
+Guerlain,La Petite Robe Noire,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Mugler,Angel Elixir,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Narciso Rodriguez,Narciso Poudrée,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Rasasi,Hawas for Him,EDP,male,high,이름: Him
+Tiziana Terenzi,Gold Rose Oudh,Extrait,unisex,high,브랜드 전체가 공용
+Calvin Klein,Truth,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Frédéric Malle,Monsieur,EDP,male,low,이름: Monsieur
+Lattafa,Oud Mood,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Marc Jacobs,Honey,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Tauer Perfumes,Phi Une Rose de Kandahar,EDP,unisex,high,브랜드 전체가 공용
+Armaf,Craze Man,EDP,male,high,이름: Man
+Carolina Herrera,Bad Boy Cobalt,EDP,male,high,이름: Bad Boy
+Creed,Love in White,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Etat Libre d'Orange,Remarkable People,,unisex,high,브랜드 전체가 공용
+Swiss Arabian,Shaghaf Oud,,unisex,low,브랜드가 공용으로 판매 (기억)
+Zoologist Perfumes,Rhinoceros,,unisex,high,브랜드 전체가 공용
+Afnan,Turathi Electric,EDP,male,low,브랜드가 남성용으로 판매 (기억)
+Ex Nihilo,Vetiver Moloko,EDP,unisex,high,브랜드 전체가 공용
+Kenzo,Amour,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Moschino,Funny!,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Orto Parisi,Viride,Parfum,unisex,high,브랜드 전체가 공용
+Rabanne,Invictus Victory,EDP,male,high,Invictus 남성 라인
+Van Cleef & Arpels,Néroli Amara,EDP,unisex,high,Collection Extraordinaire 공용 라인
+Al Haramain,Amber Oud Gold Edition,EDP,unisex,high,브랜드가 공용으로 판매 (기억)
+Caron,Bellodgia,,female,high,브랜드가 여성용으로 판매 (기억)
+Givenchy,Gentleman Réserve Privée,EDP,male,high,이름: Gentleman
+Jean Paul Gaultier,Divine,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Le Labo,Néroli 36,EDP,unisex,high,브랜드 전체가 공용
+Nina Ricci,L'Extase,EDP,female,high,브랜드 향수 대부분이 여성용
+Giorgio Armani,Acqua di Gioia,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Azzaro,The Most Wanted Parfum,Parfum,male,high,Wanted 남성 라인
+Byredo,Sundazed,EDP,unisex,high,브랜드 전체가 공용
+Profumum Roma,Fumidus,EDP,unisex,high,브랜드 전체가 공용
+Carner Barcelona,El Born,Parfum,unisex,high,브랜드 전체가 공용
+Gucci,Bloom Nettare di Fiori,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Maison Margiela Fragrances,Replica Bubble Bath,EDT,unisex,high,Replica 공용 라인
+Parfums de Marly,Haltane,EDP,male,high,브랜드 남성 컬렉션
+Penhaligon's,Luna,EDT,unisex,low,브랜드가 공용으로 판매 (기억)
+Prada,Infusion de Vétiver,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Bvlgari,Pour Homme,EDT,male,high,이름: Homme
+Cacharel,Amor Amor,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Hugo Boss,Boss Alive,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Jovoy Paris,Ambre Premier,EDP,unisex,high,브랜드 전체가 공용
+Orientica,Amber Rouge,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Ormonde Jayne,Tolu,EDP,unisex,high,브랜드가 공용으로 판매 (기억)
+Versace,Dylan Turquoise,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Cartier,Pasha Edition Noire,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Dior,Higher,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Escentric Molecules,Escentric 02,,unisex,high,브랜드 전체가 공용
+Floris London,Jermyn Street,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Juliette Has a Gun,Miss Charming,EDP,female,high,이름: Miss
+Montblanc,Starwalker,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Sisley,Soir de Lune,,female,high,브랜드가 여성용으로 판매 (기억)
+Kilian Paris,Playing with the Devil,,unisex,low,브랜드가 공용으로 판매 (기억)
+Nishane,Tuberóza,Extrait,unisex,high,브랜드 전체가 공용
+Parfums Dusita,Le Pavillon d'Or,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Roja Parfums,Oligarch,Parfum,male,low,브랜드가 남성용으로 판매 (기억)
+Amouage,Guidance,EDP,unisex,high,브랜드가 공용으로 출시
+Guerlain,Idylle,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Memo Paris,Ocean Leather,EDP,unisex,high,브랜드 전체가 공용
+Mugler,Alien Man,EDT,male,high,이름: Man
+Narciso Rodriguez,Narciso Rouge,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Rasasi,Hawas Ice,EDP,male,high,Hawas 남성 라인
+Ajmal,Evoke,EDP,male,low,브랜드가 남성용으로 판매 (기억)
+Frédéric Malle,Synthetic Jungle,EDP,unisex,high,브랜드가 성별을 나누지 않음
+Houbigant,Quelques Fleurs L'Original,Parfum,female,high,브랜드가 여성용으로 판매 (기억)
+Lattafa,Ra'ed Silver,EDP,male,low,브랜드가 남성용으로 판매 (기억)
+Marc Jacobs,Divine Decadence,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Viktor&Rolf,Spicebomb Night Vision,EDT,male,high,Spicebomb 남성 라인
+Armaf,Eternia,EDP,male,low,브랜드가 남성용으로 판매 (기억)
+Carolina Herrera,212 Heroes,EDP,male,low,브랜드가 남성용으로 판매 (기억)
+Creed,Spice and Wood,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Diptyque,Eau des Sens,EDT,unisex,high,브랜드 전체가 공용
+Etat Libre d'Orange,Dangerous Complicity,,unisex,high,브랜드 전체가 공용
+Gisada,Ambassador for Men,,male,high,이름: Men
+Lalique,Amethyst,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Swiss Arabian,Layali,,female,low,브랜드가 여성용으로 판매 (기억)
+Zoologist Perfumes,Tyrannosaurus Rex,,unisex,high,브랜드 전체가 공용
+Afnan,Turathi Homme,EDP,male,high,이름: Homme
+Arabian Oud,Madawi,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Ex Nihilo,Blue Talisman,EDP,unisex,high,브랜드 전체가 공용
+Jo Malone London,Oud & Bergamot,,unisex,high,브랜드 전체가 공용
+Kenzo,Flower by Kenzo Poppy Bouquet,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Orto Parisi,Bergamask,Parfum,unisex,high,브랜드 전체가 공용
+Givenchy,L'Interdit Rouge,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Jean Paul Gaultier,Gaultier Divine,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Kenneth Cole,Black,EDT,male,low,브랜드가 남성용으로 판매 (기억)
+Annick Goutal,Rose Pompon,,female,high,브랜드가 여성용으로 판매 (기억)
+Azzaro,Chrome United,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Byredo,Flowerhead,EDP,unisex,high,브랜드 전체가 공용
+Kayali,Eden Sparkling Lychee 39,EDP,unisex,high,웹 확인: Sephora 공용 분류
+Rochas,Eau de Rochas,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Zadig & Voltaire,This is Her!,EDP,female,high,이름: Her
+Carner Barcelona,Tardes,Parfum,unisex,high,브랜드 전체가 공용
+James Heeley,Esprit du Tigre,EDP,unisex,high,브랜드 전체가 공용
+Maison Margiela Fragrances,Replica Coffee Break,EDT,unisex,high,Replica 공용 라인
+Penhaligon's,Juniper Sling,EDT,unisex,high,브랜드가 공용으로 판매 (기억)
+Prada,Infusion de Fleur d'Oranger,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Salvatore Ferragamo,Signorina Libera,EDP,female,high,이름: Signorina
+Acqua di Parma,Blu Mediterraneo Bergamotto di Calabria,EDT,unisex,high,Blu Mediterraneo 공용 라인
+Ariana Grande,Cloud,,female,high,가수 이름의 여성용 라인
+Bvlgari,Eau Parfumée au Thé Vert,EDT,unisex,high,Eau Parfumée 공용 라인
+Cacharel,Noa,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Hugo Boss,Boss Bottled Night,EDT,male,high,Bottled 남성 라인
+Montale,Chocolate Greedy,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Ormonde Jayne,Osmanthus,EDP,unisex,high,브랜드가 공용으로 판매 (기억)
+Versace,Versense,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Billie Eilish,Eilish,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Escentric Molecules,Escentric 03,EDT,unisex,high,브랜드 전체가 공용
+Juliette Has a Gun,Moscow Mule,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Dior,Dior Homme Intense,EDP,male,high,이름: Homme
+Acqua di Parma,Colonia,Cologne,unisex,high,클래식 공용 코롱
+Burberry,Brit,EDT,female,low,브랜드가 여성용으로 판매 (기억)
+Calvin Klein,CK One,EDT,unisex,high,브랜드가 공용으로 판매 (기억)
+Chloé,Chloé Eau de Parfum,EDP,female,high,브랜드 향수 전체가 여성용
+Davidoff,Cool Water,EDT,male,high,여성용은 Cool Water Woman으로 따로 있음
+Dior,Miss Dior Blooming Bouquet,EDT,female,high,이름: Miss
+Dior,Sauvage Eau de Parfum,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Dior,Sauvage,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Diptyque,Do Son,EDP,unisex,high,브랜드 전체가 공용
+Diptyque,Eau Rose,EDT,unisex,high,브랜드 전체가 공용
+Diptyque,Philosykos,EDP,unisex,high,브랜드 전체가 공용
+Dolce&Gabbana,Light Blue,EDT,female,low,남성용은 Light Blue pour Homme로 따로 있음
+Issey Miyake,L'Eau d'Issey,EDT,female,high,남성용은 L'Eau d'Issey pour Homme로 따로 있음
+Kenzo,Flower by Kenzo,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Lancôme,La Vie Est Belle,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Le Labo,Rose 31,EDP,unisex,high,브랜드 전체가 공용
+Le Labo,Thé Matcha 26,EDP,unisex,high,브랜드 전체가 공용
+Maison Margiela Fragrances,Replica Jazz Club,EDT,unisex,high,Replica 공용 라인
+Marc Jacobs,Daisy,EDT,female,high,Daisy 여성 라인
+Penhaligon's,Halfeti,EDP,unisex,high,브랜드가 공용으로 판매 (기억)
+Versace,Eros Eau de Toilette,EDT,male,high,Eros 남성 라인
+Narciso Rodriguez,For Her Eau de Parfum,EDP,female,high,이름: Her
+Sol de Janeiro,Cheirosa 62,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Dolce&Gabbana,The Only One,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Jo Malone London,Earl Grey & Cucumber,,unisex,high,브랜드 전체가 공용
+Bvlgari,Omnia Coral,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Dior,Sauvage Elixir,Elixir,male,high,브랜드가 남성용으로 판매 (기억)
+Tom Ford,Rose Prick,EDP,unisex,high,Private Blend 공용 라인
+Diptyque,Volutes,EDP,unisex,high,브랜드 전체가 공용
+Jo Malone London,Basil & Neroli,,unisex,high,브랜드 전체가 공용
+Acqua di Parma,Blu Mediterraneo Arancia di Capri,EDT,unisex,high,Blu Mediterraneo 공용 라인
+Acqua di Parma,Fico di Amalfi,EDT,unisex,high,Blu Mediterraneo 공용 라인
+Acqua di Parma,Mandarino Di Sicilia,EDT,unisex,high,Blu Mediterraneo 공용 라인
+Giorgio Armani,Acqua di Giò Eau de Toilette,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Giorgio Armani,Acqua di Gio Parfum,Parfum,male,high,브랜드가 남성용으로 판매 (기억)
+Giorgio Armani,Acqua Di Giò Profondo,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Giorgio Armani,Stronger With You,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Azzaro,Chrome,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Burberry,Goddess,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Burberry,Hero Eau de Toilette,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Burberry,London,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Burberry,My Burberry,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Burberry,My Burberry Blush,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Bvlgari,Allegra Baciami,EDP,unisex,low,브랜드가 공용으로 판매 (기억)
+Bvlgari,Man In Black,EDP,male,high,이름: Man
+Calvin Klein,Eternity for Men,EDT,male,high,이름: Men
+Calvin Klein,Eternity,EDP,female,low,남성용은 Eternity for Men으로 따로 있음
+Calvin Klein,Euphoria Men,EDT,male,high,이름: Men
+Carolina Herrera,Good Girl,EDP,female,high,이름: Good Girl
+Clinique,Happy,EDP,female,low,남성용은 Happy for Men으로 따로 있음
+Creed,Wind Flowers,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Dior,Fahrenheit,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Dior,Homme,EDT,male,high,이름: Homme
+Dior,J'adore Infinissime,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Dior,Miss Dior Absolutely Blooming,EDP,female,high,이름: Miss
+Dior,Miss Dior Parfum,Parfum,female,high,이름: Miss
+Dior,Miss Dior Rose N'Roses,EDT,female,high,이름: Miss
+Dior,Sauvage Parfum,Parfum,male,high,브랜드가 남성용으로 판매 (기억)
+Dolce&Gabbana,The One for Men Eau de Parfum,EDP,male,high,이름: Men
+Frédéric Malle,Eau de Magnolia,EDT,unisex,high,브랜드가 성별을 나누지 않음
+Givenchy,Irresistible,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Glossier,You Doux,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Gucci,Flora Gorgeous Jasmine,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Gucci,Gucci Flora Gorgeous Magnolia,EDP,female,high,Flora 여성 라인
+Gucci,Gucci Flora Gorgeous Orchid,EDP,female,high,Flora 여성 라인
+Guerlain,Aqua Allegoria Nerolia Vetiver,EDT,unisex,low,브랜드가 공용으로 판매 (기억)
+Hermès,Jour d'Hermès,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Hermès,Terre d'Hermès Eau Intense Vétiver,EDP,male,high,Terre d'Hermès 남성 라인
+Jean Paul Gaultier,Classique,EDT,female,high,브랜드가 여성용으로 판매 (기억)
+Jean Paul Gaultier,Le Beau,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Jean Paul Gaultier,Le Male,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Jimmy Choo,Blossom,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Jimmy Choo,I Want Choo Forever,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Jimmy Choo,Jimmy Choo Eau de Parfum,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Jimmy Choo,Jimmy Choo Man,EDT,male,high,이름: Man
+Juliette Has a Gun,Musc Invisible,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Lacoste,L.12.12 Blanc,EDT,male,high,브랜드가 남성용으로 판매 (기억)
+Lancôme,Hypnôse,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Lancôme,Trésor,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Montblanc,Legend Eau de Parfum,EDP,male,high,Legend 남성 라인
+Narciso Rodriguez,all of me,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Narciso Rodriguez,Musc Noir,EDP,female,low,브랜드가 여성용으로 판매 (기억)
+Nina Ricci,Nina,EDT,female,high,브랜드 향수 대부분이 여성용
+Parfums de Marly,Delina Exclusif,EDP,female,high,브랜드 여성 컬렉션
+Penhaligon's,The Tragedy of Lord George,EDP,male,high,이름: Lord George
+Prada,Candy,EDP,female,high,Candy 여성 라인
+Prada,Les Infusions Iris,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Rabanne,1 Million,EDT,male,high,1 Million 남성 라인
+Rabanne,Invictus,EDT,male,high,Invictus 남성 라인
+Ralph Lauren,Romance,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Tom Ford,Grey Vetiver,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Tom Ford,Noir Extreme,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Tom Ford,Santal Blush,EDP,unisex,high,Private Blend 공용 라인
+Valentino,Born In Roma Uomo,EDT,male,high,이름: Uomo
+Versace,Bright Crystal Absolu,EDP,female,high,브랜드가 여성용으로 판매 (기억)
+Versace,Eros Eau de Parfum,EDP,male,high,Eros 남성 라인
+Yves Saint Laurent,Libre Eau de Toilette,EDT,female,high,Libre 여성 라인
+Yves Saint Laurent,Libre Intense,EDP,female,high,Libre 여성 라인
+Yves Saint Laurent,MYSLF Eau de Parfum,EDP,male,high,브랜드가 남성용으로 판매 (기억)
+Yves Saint Laurent,Y Eau de Parfum,EDP,male,high,Y 남성 라인
+Yves Saint Laurent,Y Eau de Toilette,EDT,male,high,Y 남성 라인
+Yves Saint Laurent,Y Le Parfum,Parfum,male,high,Y 남성 라인
