@@ -61,6 +61,27 @@ class PerfumeSearchTest {
     }
 
     @Test
+    void 목록의_노트는_탑_미들_베이스_순서이고_같은_노트는_한_번만_넣는다() throws Exception {
+        new PerfumeCsvLoader(brandRepository, noteRepository, perfumeRepository, perfumeNoteRepository).load(new StringReader("""
+                brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description,popularity_rank,brand_ko,name_ko
+                Note House,Many Notes,EDP,,베르가못;레몬,장미;재스민,머스크,,,,,,,,,,,
+                Note House,Same Note,EDP,,바닐라,,바닐라;앰버,,,,,,,,,,,
+                Note House,Unstaged,EDP,,,,,우드;가죽,,,,,,,,,,
+                """));
+
+        List<PerfumeSummary> found = service.search("Note House", null, null, null, false, 0, 20).content();
+
+        // 탑 → 미들 → 베이스, 각 단계 안에서는 CSV에 적힌 순서. 탑과 베이스에 같은 노트가 있으면 한 번만. 단계 없는 노트도 그대로
+        assertThat(found).extracting(PerfumeSummary::notes).containsExactly(
+                List.of("베르가못", "레몬", "장미", "재스민", "머스크"),
+                List.of("바닐라", "앰버"),
+                List.of("우드", "가죽"));
+        // 원래 데이터(노트 하나)도 그대로
+        assertThat(service.search("Santal Alpha", null, null, null, false, 0, 20).content().get(0).notes())
+                .containsExactly("로즈");
+    }
+
+    @Test
     void 검색어는_이름과_브랜드에서_대소문자_없이_찾는다() {
         // "santal": 이름(Santal Alpha)과 브랜드(Santal Works) 둘 다
         assertThat(names(service.search("SANTAL", null, null, null, false, 0, 20))).containsExactly("Santal Alpha", "Gamma");

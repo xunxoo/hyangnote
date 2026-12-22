@@ -2,11 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getMe, logout, type Me } from "@/lib/auth";
+import { getMe, type Me } from "@/lib/auth";
 import { savePendingResult } from "@/lib/taste";
+import { cn } from "@/lib/utils";
 
-// 위쪽 메뉴의 로그인 영역. 로그인 안 했으면 "로그인", 했으면 닉네임(내 정보로 이동)과 로그아웃.
-export function UserMenu() {
+const icon = "size-[23px] fill-none stroke-current stroke-[1.3]";
+const iconLink = "flex size-11 items-center justify-center";
+
+// 위쪽 오른쪽의 찜(하트)과 로그인(사람). 로그인했으면 둘 다 내 향노트로, 안 했으면 로그인 화면으로 간다.
+// 로그아웃은 내 향노트 화면에 있다.
+export function HeaderIcons({ className }: { className?: string }) {
   const [me, setMe] = useState<Me | null | undefined>(undefined); // undefined: 아직 확인 중
 
   useEffect(() => {
@@ -20,33 +25,20 @@ export function UserMenu() {
     );
   }, []);
 
-  if (me === undefined) return <span className="w-16" aria-hidden />;
-
-  if (me === null) {
-    return (
-      <Link href="/login" className="text-sm text-muted-foreground hover:text-foreground">
-        로그인
-      </Link>
-    );
-  }
-
+  const loggedIn = !!me;
   return (
-    <div className="flex items-center gap-3 text-sm">
-      <Link href="/me" className="font-medium hover:underline">
-        {me.nickname}
+    <div className={cn("flex", className)}>
+      <Link href={loggedIn ? "/me#liked" : "/login"} aria-label="찜한 향수" className={iconLink}>
+        <svg viewBox="0 0 24 24" aria-hidden className={icon}>
+          <path d="M12 20.3S4 15.4 4 9.5A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 20 9.5c0 5.9-8 10.8-8 10.8z" />
+        </svg>
       </Link>
-      <button
-        type="button"
-        className="text-muted-foreground hover:text-foreground"
-        onClick={async () => {
-          await logout();
-          // 라우터 이동은 위쪽 메뉴의 로그인 상태를 그대로 두므로, 페이지를 새로 불러서 모두 지운다
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-          window.location.href = "/";
-        }}
-      >
-        로그아웃
-      </button>
+      <Link href={loggedIn ? "/me" : "/login"} aria-label={loggedIn ? "내 향노트" : "로그인"} className={iconLink}>
+        <svg viewBox="0 0 24 24" aria-hidden className={icon}>
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20.5c.6-4 3.6-6 7.5-6s6.9 2 7.5 6" />
+        </svg>
+      </Link>
     </div>
   );
 }

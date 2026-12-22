@@ -1,37 +1,32 @@
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import Link from "next/link";
 
-// 페이지 번호 줄. current는 1부터, href(n)은 n페이지 주소.
+// 페이지 번호 줄. current는 1부터, href(n)은 n페이지 주소. 지금 페이지는 밑줄.
 export function PageNav({ current, totalPages, href }: { current: number; totalPages: number; href: (n: number) => string }) {
   if (totalPages <= 1) return null;
+  const item = "flex min-h-11 min-w-11 items-center justify-center px-2";
   return (
-    <Pagination>
-      <PaginationContent>
-        {current > 1 && (
-          <PaginationItem>
-            <PaginationPrevious href={href(current - 1)} text="이전" />
-          </PaginationItem>
-        )}
-        {pageNumbers(current, totalPages).map((n) => (
-          <PaginationItem key={n}>
-            <PaginationLink href={href(n)} isActive={n === current}>
-              {n}
-            </PaginationLink>
-          </PaginationItem>
-        ))}
-        {current < totalPages && (
-          <PaginationItem>
-            <PaginationNext href={href(current + 1)} text="다음" />
-          </PaginationItem>
-        )}
-      </PaginationContent>
-    </Pagination>
+    <nav aria-label="페이지" className="flex justify-center gap-1 pt-6 tabular-nums">
+      {current > 1 && (
+        <Link href={href(current - 1)} className={`${item} underline-offset-[6px] hover:underline`}>
+          이전
+        </Link>
+      )}
+      {pageNumbers(current, totalPages).map((n) => (
+        <Link
+          key={n}
+          href={href(n)}
+          aria-current={n === current ? "page" : undefined}
+          className={`${item} text-muted-foreground hover:text-foreground aria-[current]:text-foreground aria-[current]:underline aria-[current]:underline-offset-[6px]`}
+        >
+          {n}
+        </Link>
+      ))}
+      {current < totalPages && (
+        <Link href={href(current + 1)} className={`${item} underline-offset-[6px] hover:underline`}>
+          다음
+        </Link>
+      )}
+    </nav>
   );
 }
 

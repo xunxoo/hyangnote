@@ -1,99 +1,106 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FamilySwatch } from "@/components/family-swatch";
 import { LikeButton } from "@/components/my-perfume-buttons";
-import { PerfumeCard } from "@/components/perfume-card";
-import { Badge } from "@/components/ui/badge";
+import { NoteColumns, type NoteItem } from "@/components/note-columns";
+import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
+import { PerfumeImage } from "@/components/perfume-image";
 import { ViewRecorder } from "@/components/view-recorder";
 import { getPerfume, getSimilar } from "@/lib/api";
-import { characterLabel, seasonLabel, sortSeasons, timeLabel } from "@/lib/labels";
+import { characterLabel, concentrationLabel, seasonLabel, sortSeasons, timeLabel } from "@/lib/labels";
+import { noteImage } from "@/lib/note-images";
+import { NOTE_STORIES } from "@/lib/note-stories";
+import { scentSummary } from "@/lib/scent-summary";
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Row({ label, values }: { label: string; values: string[] }) {
   return (
-    <div className="flex gap-4 py-2">
-      <dt className="w-20 shrink-0 text-sm text-muted-foreground">{label}</dt>
-      <dd className="flex flex-wrap gap-1.5 text-sm">{children}</dd>
+    <div className="flex gap-4 py-3.5">
+      <dt className="w-20 shrink-0 text-muted-foreground">{label}</dt>
+      <dd>{values.join(", ")}</dd>
     </div>
   );
 }
 
-function Tags({ values }: { values: string[] }) {
-  if (values.length === 0) return <span className="text-muted-foreground">정보 없음</span>;
-  return values.map((v) => (
-    <Badge key={v} variant="secondary" className="bg-white">
-      {v}
-    </Badge>
-  ));
-}
+// 재료 사진은 lib/note-images.ts에서만 정한다 (화면 컴포넌트는 받은 src만 쓴다).
+const noteItem = (name: string): NoteItem => ({ name, src: noteImage(name), story: NOTE_STORIES[name] });
 
 export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes/[id]">) {
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id < 1) notFound();
-  const [perfume, similar] = await Promise.all([getPerfume(id), getSimilar(id, 10)]);
+  const [perfume, similar] = await Promise.all([getPerfume(id), getSimilar(id, 8)]);
   if (!perfume) notFound();
 
   const { notes } = perfume;
-  const tiers = [
-    { label: "탑", values: notes.top },
-    { label: "미들", values: notes.middle },
-    { label: "베이스", values: notes.base },
-    { label: "", values: notes.unstaged }, // 공식 정보가 탑/미들/베이스를 나누지 않은 노트는 그냥 "노트"
-  ].filter((t) => t.values.length > 0);
-  const family = [perfume.family, perfume.secondaryFamily].filter(Boolean).join(" · ");
+  const name = perfume.nameKo ?? perfume.name;
+  // 시간 흐름: 뿌리자마자 → 중심 → 오래 남는 향. 단계 구분이 없는 노트는 따로 재료 줄로.
+  const stages = [
+    { label: "뿌린 직후", hint: "탑 노트", values: notes.top },
+    { label: "30분 뒤", hint: "미들 노트", values: notes.middle },
+    { label: "몇 시간 뒤", hint: "베이스 노트", values: notes.base },
+  ].filter((s) => s.values.length > 0);
+  // 재료, 느낌, 계절, 시간대로만 만든 소개 문장 (영어 원문 설명은 화면에 쓰지 않는다)
+  const summary = scentSummary({ notes, character: perfume.character, seasons: perfume.seasons, timesOfDay: perfume.timesOfDay });
+  // 정보 표: 계열, 종류, 계절, 시간대, 향 느낌. 값이 없는 줄은 뺀다.
+  const facts = [
+    { label: "계열", values: [perfume.family, perfume.secondaryFamily].filter((v): v is string => !!v) },
+    { label: "종류", values: perfume.concentration ? [concentrationLabel(perfume.concentration)] : [] },
+    { label: "계절", values: sortSeasons(perfume.seasons).map(seasonLabel) },
+    { label: "시간대", values: perfume.timesOfDay.map(timeLabel) },
+    { label: "향 느낌", values: perfume.character.map(characterLabel) },
+  ].filter((f) => f.values.length > 0);
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-[60px] sm:space-y-[104px]">
       <ViewRecorder perfumeId={perfume.id} />
-      <section className="grid gap-8 sm:grid-cols-[2fr_3fr]">
-        <FamilySwatch familyCode={perfume.familyCode} family={perfume.family} className="aspect-square" />
-        <div className="space-y-4">
-          <div>
-            <Link href={`/brands/${perfume.brandId}`} className="text-muted-foreground hover:text-foreground hover:underline">
-              {perfume.brandKo ?? perfume.brand}
-              {perfume.brandKo && <span className="ml-2 text-sm">{perfume.brand}</span>}
-            </Link>
-            <h1 className="text-3xl font-bold">{perfume.nameKo ?? perfume.name}</h1>
-            {perfume.nameKo && <p className="text-lg text-muted-foreground">{perfume.name}</p>}
-            <p className="mt-1 text-sm text-muted-foreground">
-              {[perfume.concentration, perfume.releaseYear && `${perfume.releaseYear}년`].filter(Boolean).join(" · ")}
-            </p>
-          </div>
-          <LikeButton perfumeId={perfume.id} />
-          <dl className="divide-y">
-            <Row label="계열">{family || <span className="text-muted-foreground">정보 없음</span>}</Row>
-            <Row label="계절">
-              <Tags values={sortSeasons(perfume.seasons).map(seasonLabel)} />
-            </Row>
-            <Row label="시간대">
-              <Tags values={perfume.timesOfDay.map(timeLabel)} />
-            </Row>
-            <Row label="향 느낌">
-              <Tags values={perfume.character.map(characterLabel)} />
-            </Row>
-            {tiers.map((t) => (
-              <Row key={t.label} label={t.label ? `${t.label} 노트` : "노트"}>
-                <Tags values={t.values} />
-              </Row>
-            ))}
-          </dl>
-          {perfume.description && (
-            // 설명은 Scento 원문(영어)
-            <p lang="en" className="text-sm leading-relaxed text-muted-foreground">
-              {perfume.description}
-            </p>
+
+      {/* 왼쪽 향수 사진, 오른쪽 이름과 정보 */}
+      <section className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
+        <div className="relative -mx-[18px] sm:mx-0">
+          <PerfumeImage
+            name={name}
+            familyCode={perfume.familyCode}
+            notes={[...notes.top, ...notes.middle, ...notes.base, ...notes.unstaged]}
+            sizes="(min-width: 1152px) 540px, (min-width: 768px) 50vw, 100vw"
+            priority
+          />
+          <LikeButton perfumeId={perfume.id} name={name} className="absolute top-1 right-1" />
+        </div>
+        <div className="text-center">
+          <Link href={`/brands/${perfume.brandId}`} className="text-[17px] hover:underline hover:underline-offset-4">
+            {perfume.brandKo ?? perfume.brand}
+          </Link>
+          <h1 className="mt-2 text-[28px] sm:text-[38px]">{name}</h1>
+          {perfume.nameKo && <p className="mt-1 text-muted-foreground">{perfume.name}</p>}
+          {summary.length > 0 && <p className="mx-auto mt-5 max-w-[26em] text-[17px] leading-[1.8] text-balance">{summary.join(" ")}</p>}
+          {/* 출시 연도는 표 순서에 없어 이름 아래 작은 글로 남긴다 (있는 향수만) */}
+          {perfume.releaseYear && <p className="mt-5 text-muted-foreground">{perfume.releaseYear}년 출시</p>}
+          {facts.length > 0 && (
+            <dl className="mx-auto mt-8 max-w-sm divide-y divide-border border-y border-border text-left">
+              {facts.map((f) => (
+                <Row key={f.label} label={f.label} values={f.values} />
+              ))}
+            </dl>
           )}
         </div>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold">비슷한 향수</h2>
+      {(stages.length > 0 || notes.unstaged.length > 0) && (
+        <section aria-labelledby="notes-title" className="text-center">
+          <h2 id="notes-title" className="text-[28px] sm:text-[38px]">
+            {stages.length > 0 ? "향은 이렇게 변해요" : "이런 재료가 들어 있어요"}
+          </h2>
+          <NoteColumns stages={stages.map((s) => ({ label: s.label, hint: s.hint, notes: s.values.map(noteItem) }))} unstaged={notes.unstaged.map(noteItem)} />
+        </section>
+      )}
+
+      <section aria-labelledby="similar-title">
+        <h2 id="similar-title" className="text-center text-[28px] sm:text-[38px]">비슷한 향수</h2>
         {!similar || similar.length === 0 ? (
-          <p className="text-muted-foreground">아직 추천을 계산하지 않았어요.</p>
+          <p className="mt-6 text-center text-muted-foreground">아직 비슷한 향수를 고르지 않았어요.</p>
         ) : (
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-5">
+          <div className={`mt-10 ${perfumeGrid}`}>
             {similar.map((s, i) => (
               <PerfumeCard key={s.id} perfume={s} from="similar" position={i + 1}>
-                <p className="mt-1 text-xs leading-snug text-muted-foreground">{s.reason}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{s.reason}</p>
               </PerfumeCard>
             ))}
           </div>

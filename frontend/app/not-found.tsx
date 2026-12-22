@@ -1,12 +1,18 @@
 import Link from "next/link";
+import { EmptyState } from "@/components/empty-state";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <div className="space-y-4 py-16 text-center">
-      <h1 className="text-2xl font-bold">찾는 향수가 없어요</h1>
-      <Link href="/perfumes" className="text-primary underline">
-        향수 목록으로
-      </Link>
-    </div>
+    <EmptyState
+      heading="h1"
+      title="찾는 페이지가 없어요"
+      description="주소가 바뀌었거나 없어진 페이지예요. 향수 찾기에서 이름이나 브랜드로 다시 찾아보세요."
+      action={
+        <Link href="/perfumes" className={buttonVariants({ size: "lg" })}>
+          향수 찾기로 가기
+        </Link>
+      }
+    />
   );
 }

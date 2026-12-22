@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageNav } from "@/components/page-nav";
-import { PerfumeCard } from "@/components/perfume-card";
+import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
 import { getBrand, getPerfumes } from "@/lib/api";
 
 const PAGE_SIZE = 20;
@@ -18,19 +18,17 @@ export default async function BrandPage({ params, searchParams }: PageProps<"/br
   if (!brand) notFound();
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">{brand.nameKo ?? brand.name}</h1>
+    <div className="space-y-10">
+      <div className="text-center">
+        <h1 className="text-[28px] sm:text-[38px]">{brand.nameKo ?? brand.name}</h1>
         {brand.nameKo && <p className="text-muted-foreground">{brand.name}</p>}
-        <p className="mt-1 text-sm text-muted-foreground">
-          향수 {brand.perfumeCount.toLocaleString()}개 ·{" "}
-          <Link href={`/perfumes?brand=${id}`} className="underline hover:text-foreground">
-            계열·계절로 더 찾기
-          </Link>
-        </p>
+        <p className="mt-3 text-muted-foreground">향수 {brand.perfumeCount.toLocaleString()}개</p>
+        <Link href={`/perfumes?brand=${id}`} className="mt-1 inline-flex min-h-11 items-center underline underline-offset-[6px]">
+          계열과 계절로 더 찾기
+        </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+      <div className={perfumeGrid}>
         {result.content.map((p) => (
           <PerfumeCard key={p.id} perfume={p} />
         ))}

@@ -1,3 +1,5 @@
+import type { Recommendations } from "@/lib/my-perfumes";
+
 // 백엔드 API 타입과 호출 함수.
 // 서버 컴포넌트는 백엔드에 직접, 브라우저는 같은 주소의 /api(next.config.ts의 rewrites)로 요청한다.
 
@@ -8,10 +10,11 @@ export type PerfumeSummary = {
   concentration: string | null;
   releaseYear: number | null;
   family: string | null; // 한글 계열
-  familyCode: string | null; // Scento 계열 이름 (필터·색 카드용)
+  familyCode: string | null; // Scento 계열 이름 (필터와 향수 사진의 병 모양용)
   brandKo: string | null; // 한글 브랜드 이름 (예: 르라보)
   nameKo: string | null; // 한글 향수 이름 (예: 상탈 33)
   brandId: number;
+  notes: string[]; // 전체 노트: 탑 → 미들 → 베이스 순
 };
 
 export type Brand = {
@@ -61,6 +64,7 @@ export type SimilarPerfume = {
   brandKo: string | null;
   nameKo: string | null;
   brandId: number;
+  notes: string[]; // 전체 노트 (향수 사진용)
 };
 
 const BASE = typeof window === "undefined" ? (process.env.BACKEND_URL ?? "http://localhost:8080") : "";
@@ -70,6 +74,24 @@ async function get<T>(path: string): Promise<T | null> {
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`API 오류 ${res.status}: ${path}`);
   return res.json() as Promise<T>;
+}
+
+/**
+ * 서버 컴포넌트용: 로그인했는지, 저장한 취향 테스트 결과가 있는지. session은 브라우저가 보낸 세션 쿠키(JSESSIONID) 값.
+ * 메인이 "나를 위한 추천" 자리를 처음부터 알맞게 그리려고 쓴다. 다른 쿠키는 백엔드로 넘기지 않는다.
+ */
+export async function getViewer(session: string | undefined): Promise<{ loggedIn: boolean; tested: boolean }> {
+  if (!session) return { loggedIn: false, tested: false };
+  const res = await fetch(`${BASE}/api/me/taste-result`, { cache: "no-store", headers: { Cookie: `JSESSIONID=${session}` } });
+  if (res.ok) return { loggedIn: true, tested: true };
+  if (res.status === 404) return { loggedIn: true, tested: false };
+  return { loggedIn: false, tested: false }; // 401(세션 만료)이나 그 밖의 오류는 로그인 안 한 것으로 본다
+}
+
+/** 서버 컴포넌트용 나를 위한 추천 (세션 쿠키만 넘긴다). 로그인 안 했거나 실패하면 null: 그때는 화면이 다시 받는다. */
+export async function getMyRecommendations(session: string, limit: number): Promise<Recommendations | null> {
+  const res = await fetch(`${BASE}/api/me/recommendations?limit=${limit}`, { cache: "no-store", headers: { Cookie: `JSESSIONID=${session}` } });
+  return res.ok ? (res.json() as Promise<Recommendations>) : null;
 }
 
 export type PerfumeQuery = {

@@ -8,15 +8,17 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
 
   return (
-    <div className="mx-auto max-w-sm space-y-8 py-12">
-      <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-bold">로그인</h1>
-        <p className="text-sm text-muted-foreground">간편 로그인으로 향노트를 시작하세요</p>
+    <div className="mx-auto max-w-sm space-y-10">
+      <div className="space-y-3 text-center">
+        <h1 className="text-[28px] sm:text-[38px]">로그인</h1>
+        <p className="font-light text-muted-foreground sm:text-[17px]">
+          로그인하면 찜한 향수와 취향 테스트 결과를 저장하고, 나에게 맞춘 추천을 받을 수 있어요.
+        </p>
       </div>
 
       {error !== undefined && (
-        <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          로그인하지 못했습니다. 다시 시도해 주세요.
+        <p role="alert" className="border border-destructive px-4 py-3 text-destructive">
+          로그인하지 못했어요. 다시 시도해 주세요.
         </p>
       )}
 
@@ -37,9 +39,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </a>
       </div>
 
-      <p className="text-center text-xs leading-relaxed text-muted-foreground">
-        시작하면 <Link href="/terms" className="underline">이용약관</Link>과{" "}
-        <Link href="/privacy" className="underline">개인정보처리방침</Link>에 동의하는 것으로 봅니다.
+      <p className="text-center text-sm text-muted-foreground">
+        시작하면 <Link href="/terms" className="underline underline-offset-4">이용약관</Link>과{" "}
+        <Link href="/privacy" className="underline underline-offset-4">개인정보처리방침</Link>에 동의하는 것으로 봐요.
       </p>
     </div>
   );
