@@ -1,0 +1,206 @@
+{
+ "relevance": "gift_queries.json 과 같은 규칙",
+ "queries": [
+  {
+   "id": 101,
+   "kind": "self",
+   "text": "겨울에 니트 입고 뿌릴 포근한 향 찾아줘",
+   "want": [
+    "warm",
+    "creamy",
+    "musky",
+    "sweet"
+   ],
+   "avoid": [],
+   "seasons": [
+    "winter"
+   ]
+  },
+  {
+   "id": 102,
+   "kind": "self",
+   "text": "회사에서 옆자리에 민폐 안 되는 은은한 거",
+   "want": [
+    "fresh",
+    "clean",
+    "musky"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 103,
+   "kind": "self",
+   "text": "비 오는 날 숲길 걷는 느낌",
+   "want": [
+    "woody",
+    "earthy",
+    "green",
+    "herbal"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 104,
+   "kind": "self",
+   "text": "막 샤워하고 나온 것 같은 향",
+   "want": [
+    "fresh",
+    "clean",
+    "musky"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 105,
+   "kind": "self",
+   "text": "주말에 카페에서 디저트 먹는 기분 나는 향",
+   "want": [
+    "sweet",
+    "creamy",
+    "warm"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 106,
+   "kind": "self",
+   "text": "여름에 땀 나도 답답하지 않은 향수",
+   "want": [
+    "fresh",
+    "citrusy",
+    "clean"
+   ],
+   "avoid": [],
+   "seasons": [
+    "summer"
+   ]
+  },
+  {
+   "id": 107,
+   "kind": "self",
+   "text": "저녁 데이트 때 분위기 있어 보이고 싶어",
+   "want": [
+    "warm",
+    "spicy",
+    "sweet",
+    "woody"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 108,
+   "kind": "self",
+   "text": "봄에 꽃밭 걷는 것 같은 향",
+   "want": [
+    "floral",
+    "fresh",
+    "green"
+   ],
+   "avoid": [],
+   "seasons": [
+    "spring"
+   ]
+  },
+  {
+   "id": 109,
+   "kind": "self",
+   "text": "도서관 오래된 책이랑 나무 책상 같은 향",
+   "want": [
+    "woody",
+    "earthy",
+    "powdery"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 110,
+   "kind": "self",
+   "text": "바닷가 놀러 간 것처럼 시원한 거",
+   "want": [
+    "fresh",
+    "salty",
+    "citrusy"
+   ],
+   "avoid": [],
+   "seasons": []
+  },
+  {
+   "id": 111,
+   "kind": "avoid2",
+   "text": "단 거 질색이라 상쾌한 걸로 부탁해",
+   "want": [
+    "fresh",
+    "citrusy",
+    "herbal"
+   ],
+   "avoid": [
+    "sweet"
+   ],
+   "seasons": []
+  },
+  {
+   "id": 112,
+   "kind": "avoid2",
+   "text": "꽃은 별로고 과일 느낌이 좋아",
+   "want": [
+    "fruity",
+    "fresh",
+    "citrusy"
+   ],
+   "avoid": [
+    "floral"
+   ],
+   "seasons": []
+  },
+  {
+   "id": 113,
+   "kind": "avoid2",
+   "text": "매운 향신료 느낌만 없으면 돼. 따뜻했으면 좋겠어",
+   "want": [
+    "warm",
+    "creamy",
+    "woody",
+    "sweet"
+   ],
+   "avoid": [
+    "spicy"
+   ],
+   "seasons": []
+  },
+  {
+   "id": 114,
+   "kind": "avoid2",
+   "text": "파우더리한 거 뿌리면 재채기 나. 여자친구 줄 꽃 향",
+   "want": [
+    "floral",
+    "fresh",
+    "fruity",
+    "creamy"
+   ],
+   "avoid": [
+    "powdery"
+   ],
+   "seasons": []
+  },
+  {
+   "id": 115,
+   "kind": "avoid2",
+   "text": "레몬 세제 같은 냄새 제외하고 깨끗한 향",
+   "want": [
+    "clean",
+    "fresh",
+    "musky"
+   ],
+   "avoid": [
+    "citrusy"
+   ],
+   "seasons": []
+  }
+ ]
+}

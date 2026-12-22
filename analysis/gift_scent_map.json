@@ -1,0 +1,225 @@
+{
+ "situations": [
+  {
+   "keywords": [
+    "엄마",
+    "어머니",
+    "장모님",
+    "이모"
+   ],
+   "feels": [
+    "floral",
+    "powdery",
+    "creamy"
+   ]
+  },
+  {
+   "keywords": [
+    "아버지",
+    "아빠",
+    "장인어른"
+   ],
+   "feels": [
+    "woody",
+    "warm",
+    "spicy"
+   ]
+  },
+  {
+   "keywords": [
+    "스무 살",
+    "대학생",
+    "처음"
+   ],
+   "feels": [
+    "fresh",
+    "fruity",
+    "citrusy"
+   ]
+  },
+  {
+   "keywords": [
+    "회사",
+    "직장",
+    "취업",
+    "출근",
+    "면접",
+    "상사"
+   ],
+   "feels": [
+    "fresh",
+    "clean"
+   ]
+  },
+  {
+   "keywords": [
+    "소개팅",
+    "데이트"
+   ],
+   "feels": [
+    "fresh",
+    "woody"
+   ]
+  },
+  {
+   "keywords": [
+    "결혼",
+    "신부"
+   ],
+   "feels": [
+    "floral",
+    "creamy"
+   ]
+  },
+  {
+   "keywords": [
+    "운동",
+    "활동적",
+    "헬스"
+   ],
+   "feels": [
+    "fresh",
+    "citrusy"
+   ]
+  },
+  {
+   "keywords": [
+    "조용",
+    "차분",
+    "책"
+   ],
+   "feels": [
+    "woody",
+    "powdery"
+   ]
+  },
+  {
+   "keywords": [
+    "우아",
+    "고급",
+    "성숙",
+    "점잖"
+   ],
+   "feels": [
+    "floral",
+    "woody"
+   ]
+  },
+  {
+   "keywords": [
+    "가벼운",
+    "산뜻",
+    "깔끔",
+    "깨끗",
+    "시원"
+   ],
+   "feels": [
+    "fresh",
+    "clean"
+   ]
+  },
+  {
+   "keywords": [
+    "포근",
+    "따뜻",
+    "아늑"
+   ],
+   "feels": [
+    "warm",
+    "creamy"
+   ]
+  },
+  {
+   "keywords": [
+    "달콤",
+    "달달"
+   ],
+   "feels": [
+    "sweet"
+   ]
+  },
+  {
+   "keywords": [
+    "꽃"
+   ],
+   "feels": [
+    "floral"
+   ]
+  },
+  {
+   "keywords": [
+    "나무",
+    "우디"
+   ],
+   "feels": [
+    "woody"
+   ]
+  },
+  {
+   "keywords": [
+    "과일"
+   ],
+   "feels": [
+    "fruity"
+   ]
+  },
+  {
+   "keywords": [
+    "휴가",
+    "바다",
+    "여행"
+   ],
+   "feels": [
+    "fresh",
+    "salty"
+   ]
+  },
+  {
+   "keywords": [
+    "크리스마스",
+    "연말"
+   ],
+   "feels": [
+    "warm",
+    "spicy"
+   ]
+  }
+ ],
+ "seasons": [
+  {
+   "keywords": [
+    "봄"
+   ],
+   "seasons": [
+    "spring"
+   ]
+  },
+  {
+   "keywords": [
+    "여름",
+    "휴가"
+   ],
+   "seasons": [
+    "summer"
+   ]
+  },
+  {
+   "keywords": [
+    "가을"
+   ],
+   "seasons": [
+    "autumn"
+   ]
+  },
+  {
+   "keywords": [
+    "겨울",
+    "크리스마스",
+    "연말"
+   ],
+   "seasons": [
+    "winter"
+   ]
+  }
+ ]
+}
