@@ -1,10 +1,11 @@
 "use client";
 
-import { Heart, X } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import {
+  loadedState,
   reactionOf,
   setReaction,
   useMyPerfumes,
@@ -17,15 +18,14 @@ function useAction() {
   const [busy, setBusy] = useState(false);
 
   async function run(action: () => Promise<void>) {
-    if (state.status === "anonymous") {
-      setMessage("login");
-      return;
-    }
-    if (state.status !== "ready" || busy) return;
+    if (busy) return;
     setBusy(true);
     setMessage(null);
     try {
-      await action();
+      // 페이지가 막 열려 내 향수를 아직 받는 중이면, 누른 것을 버리지 않고 받은 뒤에 처리한다
+      const current = state.status === "loading" ? await loadedState() : state;
+      if (current.status === "anonymous") setMessage("login");
+      else if (current.status === "ready") await action();
     } catch {
       setMessage("error");
     } finally {
@@ -35,15 +35,15 @@ function useAction() {
 
   const notice =
     message === "login" ? (
-      <p role="status" className="text-xs text-muted-foreground">
+      <p role="status" className="text-sm text-muted-foreground">
         저장하려면{" "}
-        <Link href="/login" className="underline hover:text-foreground">
+        <Link href="/login" className="text-foreground underline underline-offset-4">
           로그인
         </Link>
         해 주세요
       </p>
     ) : message === "error" ? (
-      <p role="alert" className="text-xs text-destructive">
+      <p role="alert" className="text-sm text-destructive">
         저장하지 못했어요. 다시 눌러 주세요.
       </p>
     ) : null;
@@ -51,24 +51,28 @@ function useAction() {
   return { state, busy, run, notice };
 }
 
-// 하트(좋아요). 다시 누르면 취소. 카드 위에 올라가도록 relative z-10.
-export function LikeButton({ perfumeId, className }: { perfumeId: number; className?: string }) {
+// 하트(찜). 다시 누르면 취소. 사진 위 오른쪽에 올라가도록 relative z-10. 알림 글은 하트 아래 오른쪽에 띄운다.
+export function LikeButton({ perfumeId, name, className }: { perfumeId: number; name?: string; className?: string }) {
   const { state, busy, run, notice } = useAction();
   const liked = state.status === "ready" && reactionOf(state.data, perfumeId) === "LIKE";
 
   return (
-    <div className={cn("relative z-10 space-y-1", className)}>
+    <div className={cn("z-10", className)}>
       <button
         type="button"
-        aria-label="좋아요"
+        aria-label={name ? `${name} 찜하기` : "찜하기"}
         aria-pressed={liked}
         disabled={busy}
         onClick={() => run(() => setReaction(perfumeId, liked ? null : "LIKE"))}
-        className="rounded-full p-1 text-muted-foreground hover:text-primary aria-pressed:text-primary disabled:opacity-50"
+        className="flex size-11 items-center justify-center text-foreground disabled:opacity-50"
       >
-        <Heart className={cn("size-5", liked && "fill-current")} />
+        <svg viewBox="0 0 24 24" aria-hidden className={cn("size-[23px] stroke-current stroke-[1.3]", liked ? "fill-current" : "fill-none")}>
+          <path d="M12 20.3S4 15.4 4 9.5A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 20 9.5c0 5.9-8 10.8-8 10.8z" />
+        </svg>
       </button>
-      {notice}
+      {notice && (
+        <div className="absolute top-full right-0 w-max max-w-52 border border-border bg-white px-3 py-2 text-right">{notice}</div>
+      )}
     </div>
   );
 }
@@ -102,9 +106,9 @@ export function NotInterestedButton({
           }
         })
       }
-      className="absolute top-1.5 right-1.5 z-10 rounded-full bg-background/80 p-1 text-muted-foreground shadow-sm hover:text-foreground disabled:opacity-50"
+      className="absolute top-1 left-1 z-10 flex size-11 items-center justify-center text-foreground disabled:opacity-50"
     >
-      <X className="size-4" />
+      <X className="size-5 stroke-[1.3]" />
     </button>
   );
 }

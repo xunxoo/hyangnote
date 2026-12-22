@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 const backendUrl = process.env.BACKEND_URL ?? "http://localhost:8080";
 
 const nextConfig: NextConfig = {
+  // 허용하는 사진 품질: 85(기본)와 90(시간별 향 사진). quality를 안 적은 사진은 가장 가까운 85로 맞춰진다.
+  images: { qualities: [85, 90] },
   turbopack: {
     rules: {
       "*.css": {
