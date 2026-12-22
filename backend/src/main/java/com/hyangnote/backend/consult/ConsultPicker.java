@@ -14,16 +14,24 @@ import com.hyangnote.backend.consult.ConsultRules.Target;
 
 /**
  * 향 상담의 향수 고르기. analysis/05_gift_search.ipynb의 방식 E와 같은 규칙:
- * 피할 향 느낌이 하나라도 있으면 제외 → 계절이 있으면 맞는 것 먼저 → want가 많이 겹치는 순 → 같으면 인기순.
+ * 피할 향 느낌이 "들어 있는 향"(기존 태그 + 노트로 찾은 약한 향, data/perfume_contains.csv)에 하나라도 있으면 제외 → 계절이 있으면 맞는 것 먼저 → want가 많이 겹치는 순 → 같으면 인기순.
  * 같은 브랜드는 brandCap개까지. 계절이 맞는 향수로 count개가 안 될 때만 계절 조건이 풀린다. 피할 향은 끝까지 넣지 않는다.
  * 받는 사람 성별(target)이 있으면 이름에 반대 성별이 적힌 향수(예: 여자에게 Pour Homme)도 끝까지 넣지 않는다.
  */
 public final class ConsultPicker {
 
-    /** 향수 하나: 향 느낌, 계절, 브랜드, 이름에 적힌 성별 (ConsultRules.nameGender) */
-    public record Candidate(Set<String> character, Set<String> seasons, String brand, Target nameGender) {
+    /**
+     * 향수 하나: 향 느낌(주된 향, 겹치는 수를 셀 때), 계절, 브랜드, 브랜드가 정한 성별(공용은 NONE, data/consult_pool.csv),
+     * 들어 있는 향(싫은 향을 뺄 때. 주된 향을 모두 포함한다), 먼저 추천(국내 인기 목록)
+     */
+    public record Candidate(Set<String> character, Set<String> seasons, String brand, Target gender, Set<String> contains,
+            boolean priority) {
         public Candidate(Set<String> character, Set<String> seasons, String brand) {
-            this(character, seasons, brand, Target.NONE);
+            this(character, seasons, brand, Target.NONE, character, false);
+        }
+
+        public Candidate(Set<String> character, Set<String> seasons, String brand, Target gender) {
+            this(character, seasons, brand, gender, character, false);
         }
     }
 
@@ -57,12 +65,13 @@ public final class ConsultPicker {
         }
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < candidates.size(); i++) {
-            if (!overlaps(candidates.get(i).character(), avoid) && candidates.get(i).nameGender() != opposite) {
+            if (!overlaps(candidates.get(i).contains(), avoid) && candidates.get(i).gender() != opposite) {
                 order.add(i);
             }
         }
         order.sort(Comparator.comparing((Integer i) -> !seasonOk(candidates.get(i), seasons))
                 .thenComparing(i -> -overlap(candidates.get(i).character(), want))
+                .thenComparing(i -> !candidates.get(i).priority())
                 .thenComparingInt(i -> rankPos[i]));
         List<Integer> picked = new ArrayList<>();
         Map<String, Integer> perBrand = new HashMap<>();

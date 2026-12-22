@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import com.hyangnote.backend.consult.ConsultLog.Method;
 import com.hyangnote.backend.consult.ConsultPicker.Candidate;
+import com.hyangnote.backend.consult.ConsultRules.Target;
 import com.hyangnote.backend.consult.ConsultPicker.Picked;
 import com.hyangnote.backend.consult.ConsultRules.Conditions;
 import com.hyangnote.backend.consult.ConsultRules.Extraction;
@@ -74,13 +76,15 @@ public class ConsultService {
     private final Map<String, Integer> visits = new HashMap<>();
     private int geminiCalls;
     private Instant pausedUntil = Instant.MIN;
+    private final String poolPath;
 
     public ConsultService(GeminiClient gemini, ConsultCacheRepository cacheRepository, ConsultLogRepository logRepository,
             PerfumeRepository perfumeRepository, TasteService tasteService,
             @Value("${app.consult.visitor-daily-limit}") int visitorDailyLimit,
             @Value("${app.consult.gemini-daily-limit}") int geminiDailyLimit,
             @Value("${app.consult.rate-limit-pause}") Duration rateLimitPause,
-            @Value("${app.consult.cache-days}") int cacheDays) {
+            @Value("${app.consult.cache-days}") int cacheDays,
+            @Value("${app.consult.pool}") String poolPath) {
         this.gemini = gemini;
         this.cacheRepository = cacheRepository;
         this.logRepository = logRepository;
@@ -90,6 +94,7 @@ public class ConsultService {
         this.geminiDailyLimit = geminiDailyLimit;
         this.rateLimitPause = rateLimitPause;
         this.cacheTtl = Duration.ofDays(cacheDays);
+        this.poolPath = poolPath;
     }
 
     /** 방문자 한 명의 오늘 횟수를 하나 올리고, 한도 안이면 true. visitorKey: 회원 번호, 익명 쿠키, IP 중 하나 (DB에는 남기지 않는다). */
@@ -250,10 +255,22 @@ public class ConsultService {
         List<Integer> ranks = new ArrayList<>();
         List<String> brands = new ArrayList<>();
         List<String> names = new ArrayList<>();
+        Map<String, Set<String>> contains = ConsultData.contains();
+        Map<String, ConsultData.PoolEntry> pool = ConsultData.pool(poolPath);
         for (Perfume p : perfumes) {
+            String key = ConsultData.key(p.getBrand().getName(), p.getName(), p.getConcentration());
+            ConsultData.PoolEntry entry = pool.get(key);
+            if (entry == null) {
+                continue;   // 추천에 쓰지 않는 향수 (DB와 다른 화면에는 그대로 있다)
+            }
             ids.add(p.getId());
-            candidates.add(new Candidate(split(p.getCharacter()), split(p.getSeasons()), p.getBrand().getName(),
-                    ConsultRules.nameGender(p.getName(), p.getNameKo())));
+            // 직접 고친 주된 향이 있으면 그것을 쓴다 (원본 데이터는 그대로)
+            Set<String> character = entry.mainFeels().isEmpty() ? split(p.getCharacter()) : entry.mainFeels();
+            // 들어 있는 향이 없는 향수(나중에 더한 것)는 주된 향만으로 뺀다
+            Set<String> all = new HashSet<>(contains.getOrDefault(key, character));
+            all.addAll(character);
+            candidates.add(new Candidate(character, split(p.getSeasons()), p.getBrand().getName(), entry.gender(), Set.copyOf(all),
+                    entry.priority()));
             ranks.add(p.getPopularityRank());
             brands.add(p.getBrand().getName());
             names.add(p.getName());
