@@ -55,15 +55,13 @@ class ConsultPickerTest {
             String key = ConsultData.key(c.get(0), c.get(1), c.get(2));
             Set<String> all = contains.get(key);
             assertThat(all).as("들어 있는 향: " + c.get(1)).isNotNull().containsAll(split(c.get(11)));   // 기존 태그를 모두 포함
-            if (!pool.containsKey(key)) {
-                continue;
-            }
             ConsultData.PoolEntry e = pool.get(key);
+            assertThat(e).as("성별 파일: " + c.get(1)).isNotNull();   // 서비스 향수는 모두 성별이 있다
             Set<String> character = e.mainFeels().isEmpty() ? split(c.get(11)) : e.mainFeels();
             Set<String> withMain = new java.util.HashSet<>(all);
             withMain.addAll(character);
             rows.add(c);
-            candidates.add(new Candidate(character, split(c.get(12)), c.get(0), e.gender(), Set.copyOf(withMain), e.priority()));
+            candidates.add(new Candidate(character, split(c.get(12)), c.get(0), e.gender(), Set.copyOf(withMain), e.priority(), c.get(9)));
             ranks.add(c.get(15).isEmpty() ? null : Integer.valueOf(c.get(15)));
             brands.add(c.get(0));
             names.add(c.get(1));
@@ -72,10 +70,11 @@ class ConsultPickerTest {
     }
 
     @Test
-    void 추천에_쓰는_향수는_모두_성별이_있고_정해_둔_향수의_성별이_맞다() throws IOException {
+    void 서비스_향수는_모두_성별이_있고_정해_둔_향수의_성별이_맞다() throws IOException {
         Catalog c = catalog();
-        assertThat(c.rows()).hasSize(547);   // 인기 상위 500 + 한국에서 유명한 것 + 국내 인기 목록 - 뺀 브랜드
-        assertThat(c.rows()).extracting(r -> r.get(0)).doesNotContain("Armaf", "Lattafa", "Montale", "Mancera", "Trussardi");
+        assertThat(c.rows()).hasSize(482);   // 인기 상위 500 + 한국에서 유명한 것 + 국내 인기 목록 - 뺀 브랜드
+        assertThat(c.rows()).extracting(r -> r.get(0)).doesNotContain("Armaf", "Lattafa", "Montale", "Mancera", "Trussardi",
+                "Roja Parfums", "Kayali", "Rochas", "Billie Eilish");
         assertThat(c.candidates().stream().filter(Candidate::priority)).hasSize(239);
         for (String[] f : List.of(new String[] { "Dolce&Gabbana", "Light Blue" }, new String[] { "Dior", "Dune" },
                 new String[] { "Calvin Klein", "Obsession" }, new String[] { "Moschino", "Toy 2" })) {
@@ -115,6 +114,18 @@ class ConsultPickerTest {
         Conditions c = new Conditions(List.of("woody", "warm"), List.of(), List.of());
         // 인기순은 A, B, C지만 겹침 2개인 C가 먼저, 같은 겹침에서는 먼저 추천인 B가 A보다 앞
         assertThat(ConsultPicker.pick(candidates, List.of(0, 1, 2), c, Target.NONE, 3, 1).indices()).containsExactly(2, 1, 0);
+    }
+
+    @Test
+    void 겹치는_수가_같으면_계열이_맞는_향수를_먼저_추천과_인기순보다_앞에_둔다() {
+        Set<String> feels = Set.of("woody", "green", "sweet");
+        List<Candidate> candidates = List.of(
+                new Candidate(feels, Set.of(), "A", Target.NONE, feels, true, "Velvet Sweet"),
+                new Candidate(feels, Set.of(), "B", Target.NONE, feels, false, "Wood & Root"),
+                new Candidate(feels, Set.of(), "C", Target.NONE, feels, false, "Green Leaf"));
+        // 숲 같은 향: 겹침은 셋 다 2개. 계열이 우디·그린인 B, C가 먼저 추천이고 더 유명한 A보다 앞
+        Conditions forest = new Conditions(List.of("woody", "green"), List.of(), List.of());
+        assertThat(ConsultPicker.pick(candidates, List.of(0, 1, 2), forest, Target.NONE, 3, 1).indices()).containsExactly(1, 2, 0);
     }
 
     @Test

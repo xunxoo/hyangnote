@@ -32,7 +32,7 @@ public final class ConsultRules {
     public record Extraction(Type type, Conditions conditions, List<Unsupported> unsupported, Target target) {
     }
 
-    /** 향 느낌 코드 → 한글 이름 (frontend/lib/labels.ts와 같다). Scento character에 있는 값 전부. */
+    /** 향 느낌 코드 → 한글 이름. Scento character에 있는 값 전부. */
     static final Map<String, String> FEEL_LABELS = linked(
             "floral", "플로럴", "creamy", "크리미", "fresh", "프레시", "citrusy", "시트러스", "sweet", "달콤한",
             "warm", "따뜻한", "powdery", "파우더리", "spicy", "스파이시", "earthy", "흙내음", "fruity", "프루티",
@@ -67,6 +67,16 @@ public final class ConsultRules {
             Map.entry("salty", new String[] { "짭짤하고", "짭짤한", "짭짤해요" }),
             Map.entry("leathery", new String[] { "가죽 향이 나고", "가죽 향이 나는", "가죽 향이 나요" }),
             Map.entry("rich", new String[] { "진하고", "진한", "진해요" }));
+
+    /** 향 느낌 → 짧은 이름. 조건이 세 개 이상일 때 결과 제목을 짧게 쓴다 (예: 흙내음, 나무 향, 풀 향으로 골랐어요). */
+    static final Map<String, String> NOUNS = Map.ofEntries(
+            Map.entry("floral", "꽃향기"), Map.entry("warm", "따뜻한 향"), Map.entry("citrusy", "상큼한 향"),
+            Map.entry("fresh", "산뜻한 향"), Map.entry("sweet", "달콤한 향"), Map.entry("spicy", "알싸한 향"),
+            Map.entry("woody", "나무 향"), Map.entry("fruity", "과일 향"), Map.entry("earthy", "흙내음"),
+            Map.entry("creamy", "부드러운 향"), Map.entry("herbal", "허브 향"), Map.entry("powdery", "보송한 향"),
+            Map.entry("resinous", "그윽한 향"), Map.entry("musky", "포근한 향"), Map.entry("green", "풀 향"),
+            Map.entry("amber", "은은하게 단 향"), Map.entry("smoky", "스모키한 향"), Map.entry("clean", "깨끗한 향"),
+            Map.entry("salty", "짭짤한 향"), Map.entry("leathery", "가죽 향"), Map.entry("rich", "진한 향"));
 
     static final String TEXT_OFF_TOPIC = "저는 향수만 골라 드릴 수 있어요. 어떤 향을 찾으세요?";
     static final Set<String> CLUES = Set.of("RECIPIENT", "AGE", "OCCASION", "WANTED", "DISLIKED");
@@ -148,6 +158,27 @@ public final class ConsultRules {
                 target == null ? Target.NONE : target);
     }
 
+    static final int MAX_WANT = 4;
+    static final String NOTICE_NO_MORE = "더 보여 드릴 향수가 없어요.";
+
+    /** 화면이 보낸 조건을 검사한다. 목록에 없는 값, want 5개 이상, want와 avoid가 겹치면 그 이유, 괜찮으면 null. */
+    static String invalid(Conditions c) {
+        if (c.want() == null || c.avoid() == null || c.seasons() == null) {
+            return "want, avoid, seasons가 모두 있어야 합니다.";
+        }
+        if (!FEEL_LABELS.keySet().containsAll(c.want()) || !FEEL_LABELS.keySet().containsAll(c.avoid())
+                || !SEASON_LABELS.keySet().containsAll(c.seasons())) {
+            return "목록에 없는 향 느낌이나 계절이 있습니다.";
+        }
+        if (c.want().size() > MAX_WANT) {
+            return "want는 " + MAX_WANT + "개까지입니다.";
+        }
+        if (c.want().stream().anyMatch(c.avoid()::contains)) {
+            return "want와 avoid에 같은 값이 있습니다.";
+        }
+        return null;
+    }
+
     /** 화면에 보여줄 문장. seasonUsed: 계절 조건으로 고른 결과인지 (조건을 풀었으면 false) */
     static String text(Extraction e, boolean seasonUsed) {
         return switch (e.type()) {
@@ -159,21 +190,39 @@ public final class ConsultRules {
         };
     }
 
-    /** 예) 봄에 어울리고 꽃향기가 나고 부드러운 향으로 골랐어요. 달콤한 향은 뺐어요. (scent-summary.ts와 같은 말) */
+    /**
+     * 예) 봄에 어울리고 꽃향기가 나고 부드러운 향으로 골랐어요. 달콤한 향은 뺐어요. (scent-summary.ts와 같은 말)
+     * 조건(계절 + 원하는 향)이 세 개 이상이면 짧게: 봄에 어울리는 흙내음, 나무 향으로 골랐어요.
+     */
     static String recommendText(Conditions c, boolean seasonUsed) {
-        List<String> parts = new ArrayList<>();
-        if (seasonUsed && !c.seasons().isEmpty()) {
-            parts.add(String.join("·", c.seasons().stream().map(SEASON_LABELS::get).toList()) + "에 어울리고");
+        boolean season = seasonUsed && !c.seasons().isEmpty();
+        String seasons = String.join("·", c.seasons().stream().map(SEASON_LABELS::get).toList());
+        StringBuilder sb;
+        if (c.want().size() + (season ? 1 : 0) >= 3) {
+            String nouns = String.join(", ", c.want().stream().map(NOUNS::get).toList());
+            sb = new StringBuilder(season ? seasons + "에 어울리는 " : "").append(withRo(nouns)).append(" 골랐어요.");
+        } else {
+            List<String> parts = new ArrayList<>();
+            if (season) {
+                parts.add(seasons + "에 어울리고");
+            }
+            for (int i = 0; i < c.want().size(); i++) {
+                parts.add(PHRASES.get(c.want().get(i))[i == c.want().size() - 1 ? 1 : 0]);
+            }
+            sb = new StringBuilder(String.join(" ", parts)).append(" 향으로 골랐어요.");
         }
-        for (int i = 0; i < c.want().size(); i++) {
-            parts.add(PHRASES.get(c.want().get(i))[i == c.want().size() - 1 ? 1 : 0]);
-        }
-        StringBuilder sb = new StringBuilder(String.join(" ", parts)).append(" 향으로 골랐어요.");
         if (!c.avoid().isEmpty()) {
             sb.append(' ').append(String.join(", ", c.avoid().stream().map(v -> PHRASES.get(v)[1] + " 향").toList()))
                     .append("은 뺐어요.");
         }
         return sb.toString();
+    }
+
+    /** 끝 글자 받침에 맞춰 "로"/"으로"를 붙인다 (받침 없거나 ㄹ이면 "로"). */
+    private static String withRo(String word) {
+        int code = word.charAt(word.length() - 1) - 0xAC00;
+        int last = code >= 0 && code < 11172 ? code % 28 : 0;
+        return word + (last == 0 || last == 8 ? "로" : "으로");
     }
 
     static List<String> notices(Extraction e, boolean seasonRelaxed) {
@@ -186,30 +235,21 @@ public final class ConsultRules {
     }
 
     /**
-     * 예) 깨끗하고 산뜻해요. 베르가못과 머스크가 들어 있어요.
-     * 향 느낌은 겹친 것 앞 2개(want 순서), 재료는 대표 노트 앞 2개.
+     * 예) 깨끗하고 산뜻해요. 향 느낌은 겹친 것 앞 2개(want 순서).
+     * 들어 있는 재료 문장은 화면이 카드 재료 사진과 같은 재료로 붙인다 (frontend/lib/scent-summary.ts의 ingredientSentence).
      */
-    static String reason(List<String> overlapFeels, List<String> notes) {
-        List<String> feels = overlapFeels.stream().limit(2).toList();
-        List<String> top = notes.stream().limit(2).toList();
-        List<String> sentences = new ArrayList<>();
-        if (feels.size() == 2) {
-            sentences.add(PHRASES.get(feels.get(0))[0] + " " + PHRASES.get(feels.get(1))[2] + ".");
-        } else if (feels.size() == 1) {
-            sentences.add(PHRASES.get(feels.get(0))[2] + ".");
-        }
-        if (!top.isEmpty()) {
-            String last = top.get(top.size() - 1);
-            String pair = top.size() == 2 ? top.get(0) + (hasFinalConsonant(top.get(0)) ? "과 " : "와 ") + last : last;
-            sentences.add(pair + (hasFinalConsonant(last) ? "이" : "가") + " 들어 있어요.");
-        }
-        return sentences.isEmpty() ? "조건에 가까운 향수예요." : String.join(" ", sentences);
+    static String reason(List<String> overlapFeels) {
+        String line = feelLine(overlapFeels);
+        return line == null ? "조건에 가까운 향수예요." : line;
     }
 
-    /** 마지막 글자가 받침 있는 한글인지 (이/가 고르기) */
-    static boolean hasFinalConsonant(String word) {
-        char last = word.charAt(word.length() - 1);
-        return last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 != 0;
+    /** 향 느낌 앞의 두 개로 만든 한 줄 (예: 포근하고 달콤해요). 상담 카드 이유와 향수 카드가 함께 쓴다. 아는 느낌이 없으면 null. */
+    public static String feelLine(List<String> feels) {
+        List<String> known = feels.stream().filter(PHRASES::containsKey).limit(2).toList();
+        if (known.size() == 2) {
+            return PHRASES.get(known.get(0))[0] + " " + PHRASES.get(known.get(1))[2] + ".";
+        }
+        return known.size() == 1 ? PHRASES.get(known.get(0))[2] + "." : null;
     }
 
     private static Set<String> known(List<String> values, Set<String> allowed) {

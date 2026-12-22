@@ -20,8 +20,8 @@ import com.hyangnote.backend.perfume.PerfumeCsvLoader;
  * 향 상담만 쓰는 향수 데이터 (다른 화면은 쓰지 않는다).
  * <ul>
  * <li>data/perfume_contains.csv: "들어 있는 향". 기존 태그에 노트로 찾은 약한 향까지 더한 것. 싫은 향을 뺄 때 쓴다 (analysis/retag/contains.py)</li>
- * <li>data/consult_pool.csv: 추천에 쓰는 향수(인기 상위 500 + 한국에서 유명한 것 + 국내 인기 목록, 일부 브랜드 제외), 먼저 추천 표시,
- * 브랜드가 정한 성별, 직접 고친 주된 향 (analysis/retag/consult_pool.py)</li>
+ * <li>data/consult_pool.csv: 향수마다 먼저 추천 표시(국내 인기 목록), 브랜드가 정한 성별, 직접 고친 주된 향
+ * (analysis/retag/consult_pool.py)</li>
  * </ul>
  */
 final class ConsultData {
@@ -43,11 +43,13 @@ final class ConsultData {
         return out;
     }
 
-    /** 추천에 쓰는 향수 하나: 성별(공용이거나 확신이 낮으면 NONE), 먼저 추천, 직접 고친 주된 향(없으면 빈 집합) */
+    /** 향수 하나: 성별(공용이거나 확신이 낮으면 NONE), 먼저 추천, 직접 고친 주된 향(없으면 빈 집합) */
     record PoolEntry(Target gender, boolean priority, Set<String> mainFeels) {
+        /** 파일에 없는 향수 (나중에 더한 것): 공용, 먼저 추천 아님 */
+        static final PoolEntry NONE = new PoolEntry(Target.NONE, false, Set.of());
     }
 
-    /** 추천에 쓰는 향수: 브랜드 + 이름 + 농도 → PoolEntry. 여기 없는 향수는 상담에서 고르지 않는다 */
+    /** 브랜드 + 이름 + 농도 → PoolEntry */
     static Map<String, PoolEntry> pool(String path) {
         Map<String, PoolEntry> out = new HashMap<>();
         // 열: brand, name, concentration, reason, priority, gender, confidence, basis, main_feels

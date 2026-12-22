@@ -50,9 +50,12 @@ public class ConsultService {
     public record ConsultPerfume(PerfumeSummary perfume, String reason) {
     }
 
-    /** type: ConsultRules.Type 이름. text, reason, notices는 모두 우리 코드가 만든 문장. RECOMMEND가 아니면 perfumes는 비어 있다. */
+    /**
+     * type: ConsultRules.Type 이름. text, reason, notices는 모두 우리 코드가 만든 문장. RECOMMEND가 아니면 perfumes는 비어 있다.
+     * conditions, target: 이 결과를 고른 조건 (화면이 다음 요청에 그대로 보낸다)
+     */
     public record ConsultResponse(String type, String text, Conditions conditions, List<ConsultPerfume> perfumes,
-            List<String> notices) {
+            List<String> notices, Target target) {
     }
 
     /** 향수 고르기용: ids, candidates는 id 순서, popular는 인기순 번호. */
@@ -66,6 +69,7 @@ public class ConsultService {
     private final TasteService tasteService;
     private final ScentMapRules scentMap = new ScentMapRules();
     private final int visitorDailyLimit;
+    private final int repickDailyLimit;
     private final int geminiDailyLimit;
     private final Duration rateLimitPause;
     private final Duration cacheTtl;
@@ -74,6 +78,7 @@ public class ConsultService {
     // shortcut: 하루 횟수는 메모리에만 센다. 서버를 다시 켜면 0이 되고 서버가 여러 대면 따로 센다. 여러 대로 늘리면 DB나 Redis로 옮긴다
     private LocalDate day;
     private final Map<String, Integer> visits = new HashMap<>();
+    private final Map<String, Integer> repicks = new HashMap<>();
     private int geminiCalls;
     private Instant pausedUntil = Instant.MIN;
     private final String poolPath;
@@ -81,6 +86,7 @@ public class ConsultService {
     public ConsultService(GeminiClient gemini, ConsultCacheRepository cacheRepository, ConsultLogRepository logRepository,
             PerfumeRepository perfumeRepository, TasteService tasteService,
             @Value("${app.consult.visitor-daily-limit}") int visitorDailyLimit,
+            @Value("${app.consult.repick-daily-limit}") int repickDailyLimit,
             @Value("${app.consult.gemini-daily-limit}") int geminiDailyLimit,
             @Value("${app.consult.rate-limit-pause}") Duration rateLimitPause,
             @Value("${app.consult.cache-days}") int cacheDays,
@@ -91,6 +97,7 @@ public class ConsultService {
         this.perfumeRepository = perfumeRepository;
         this.tasteService = tasteService;
         this.visitorDailyLimit = visitorDailyLimit;
+        this.repickDailyLimit = repickDailyLimit;
         this.geminiDailyLimit = geminiDailyLimit;
         this.rateLimitPause = rateLimitPause;
         this.cacheTtl = Duration.ofDays(cacheDays);
@@ -103,9 +110,37 @@ public class ConsultService {
         return visits.merge(visitorKey, 1, Integer::sum) <= visitorDailyLimit;
     }
 
+    /** 문장 없이 조건만으로 다시 고르기 (Gemini를 부르지 않는다). 상담 한도와 따로 센다. */
+    public synchronized boolean allowRepick(String visitorKey) {
+        rollDay();
+        return repicks.merge(visitorKey, 1, Integer::sum) <= repickDailyLimit;
+    }
+
     /** message: 앞뒤 공백을 뺀 1~200자 (컨트롤러가 검사). */
     public ConsultResponse consult(String message) {
         long start = System.nanoTime();
+        Interpreted it = interpret(message);
+        ConsultResponse response = respond(it.extraction(), Set.of());
+        int elapsedMs = (int) ((System.nanoTime() - start) / 1_000_000);
+        logRepository.save(new ConsultLog(message, it.extraction(), it.method(),
+                response.perfumes().stream().map(p -> p.perfume().id()).toList(), elapsedMs));
+        return response;
+    }
+
+    /**
+     * 문장 없이 화면이 보낸 조건으로 다시 고른다 (✕로 조건 빼기, 느낌 버튼, 다른 향수 보기). Gemini를 부르지 않고 기록하지 않는다.
+     * excludeIds: 고르지 않을 향수 id (이미 본 향수)
+     */
+    public ConsultResponse repick(Conditions conditions, Target target, Set<Long> excludeIds) {
+        return respond(ConsultRules.clean(Type.RECOMMEND, conditions.want(), conditions.avoid(), conditions.seasons(), List.of(),
+                target), excludeIds);
+    }
+
+    private record Interpreted(Extraction extraction, Method method) {
+    }
+
+    /** 문장 → 조건: 저장한 답, Gemini, 변환표 순서 */
+    private Interpreted interpret(String message) {
         String key = normalize(message);
         Extraction extraction = null;
         Method method = Method.GEMINI;
@@ -131,11 +166,7 @@ public class ConsultService {
             extraction = scentMap.extract(message);   // 대체 방식 결과는 저장하지 않는다
             method = Method.RULE;
         }
-        ConsultResponse response = respond(extraction);
-        int elapsedMs = (int) ((System.nanoTime() - start) / 1_000_000);
-        logRepository.save(new ConsultLog(message, extraction, method,
-                response.perfumes().stream().map(p -> p.perfume().id()).toList(), elapsedMs));
-        return response;
+        return new Interpreted(extraction, method);
     }
 
     /** 공백 정리, 소문자. 같은 문장인지 볼 때 쓴다. */
@@ -209,6 +240,7 @@ public class ConsultService {
         if (!today.equals(day)) {
             day = today;
             visits.clear();
+            repicks.clear();
             geminiCalls = 0;
         }
     }
@@ -226,24 +258,36 @@ public class ConsultService {
         }
     }
 
-    private ConsultResponse respond(Extraction e) {
+    private ConsultResponse respond(Extraction e, Set<Long> excludeIds) {
         if (e.type() != Type.RECOMMEND) {
-            return new ConsultResponse(e.type().name(), ConsultRules.text(e, false), Conditions.EMPTY, List.of(), List.of());
+            return new ConsultResponse(e.type().name(), ConsultRules.text(e, false), Conditions.EMPTY, List.of(), List.of(),
+                    e.target());
         }
         Catalog c = catalog();
-        Picked picked = ConsultPicker.pick(c.candidates(), c.popular(), e.conditions(), e.target(), COUNT, BRAND_CAP);
-        if (picked.indices().isEmpty()) {
-            return new ConsultResponse(Type.VAGUE.name(), ConsultRules.TEXT_VAGUE, Conditions.EMPTY, List.of(), List.of());
+        Set<Integer> excluded = new HashSet<>();
+        for (int i = 0; i < c.ids().size(); i++) {
+            if (excludeIds.contains(c.ids().get(i))) {
+                excluded.add(i);
+            }
+        }
+        Picked picked = ConsultPicker.pick(c.candidates(), c.popular(), e.conditions(), e.target(), COUNT, BRAND_CAP, excluded);
+        if (picked.indices().isEmpty() && excludeIds.isEmpty()) {
+            return new ConsultResponse(Type.VAGUE.name(), ConsultRules.TEXT_VAGUE, Conditions.EMPTY, List.of(), List.of(),
+                    e.target());
         }
         TasteService.Catalog summaries = tasteService.catalog();
         List<ConsultPerfume> perfumes = new ArrayList<>();
         for (int i : picked.indices()) {
             PerfumeSummary summary = summaries.perfumes().get(summaries.indexById().get(c.ids().get(i)));
             perfumes.add(new ConsultPerfume(summary, ConsultRules.reason(
-                    ConsultPicker.overlapFeels(c.candidates().get(i), e.conditions().want()), summary.notes())));
+                    ConsultPicker.overlapFeels(c.candidates().get(i), e.conditions().want()))));
+        }
+        List<String> notices = new ArrayList<>(ConsultRules.notices(e, picked.seasonRelaxed()));
+        if (!excludeIds.isEmpty() && perfumes.size() < COUNT) {
+            notices.add(ConsultRules.NOTICE_NO_MORE);
         }
         return new ConsultResponse(e.type().name(), ConsultRules.text(e, !picked.seasonRelaxed()), e.conditions(),
-                perfumes, ConsultRules.notices(e, picked.seasonRelaxed()));
+                perfumes, List.copyOf(notices), e.target());
     }
 
     private Catalog catalog() {
@@ -270,10 +314,7 @@ public class ConsultService {
         Map<String, ConsultData.PoolEntry> pool = ConsultData.pool(poolPath);
         for (Perfume p : perfumes) {
             String key = ConsultData.key(p.getBrand().getName(), p.getName(), p.getConcentration());
-            ConsultData.PoolEntry entry = pool.get(key);
-            if (entry == null) {
-                continue;   // 추천에 쓰지 않는 향수 (DB와 다른 화면에는 그대로 있다)
-            }
+            ConsultData.PoolEntry entry = pool.getOrDefault(key, ConsultData.PoolEntry.NONE);
             ids.add(p.getId());
             // 직접 고친 주된 향이 있으면 그것을 쓴다 (원본 데이터는 그대로)
             Set<String> character = entry.mainFeels().isEmpty() ? split(p.getCharacter()) : entry.mainFeels();
@@ -281,7 +322,7 @@ public class ConsultService {
             Set<String> all = new HashSet<>(contains.getOrDefault(key, character));
             all.addAll(character);
             candidates.add(new Candidate(character, split(p.getSeasons()), p.getBrand().getName(), entry.gender(), Set.copyOf(all),
-                    entry.priority()));
+                    entry.priority(), p.getFamily() == null ? "" : p.getFamily()));
             ranks.add(p.getPopularityRank());
             brands.add(p.getBrand().getName());
             names.add(p.getName());

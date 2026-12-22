@@ -17,6 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import com.hyangnote.backend.PostgresTestContainer;
 import com.hyangnote.backend.consult.ConsultLog.Method;
+import com.hyangnote.backend.consult.ConsultRules.Conditions;
+import com.hyangnote.backend.consult.ConsultRules.Target;
 import com.hyangnote.backend.consult.ConsultService.ConsultResponse;
 import com.hyangnote.backend.consult.GeminiClient.GeminiException;
 import com.hyangnote.backend.perfume.BrandRepository;
@@ -50,7 +53,7 @@ import com.hyangnote.backend.taste.TasteService;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class ConsultServiceTest {
 
-    // 꽃(봄, 인기 1~3위, sweet 포함), 꽃(봄, 달지 않음), 나무(남성용), 시트러스, 추천에 쓰지 않는 나무(consult/test_pool.csv에 없음)
+    // 꽃(봄, 인기 1~3위, sweet 포함), 꽃(봄, 달지 않음), 나무(남성용), 시트러스, 성별 파일(consult/test_pool.csv)에 없는 나무
     static final String CSV = """
             brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description,popularity_rank,brand_ko,name_ko
             Rose A,Sweet Rose,EDP,,,장미,바닐라,,,Petal Garden,,floral;sweet;powdery,spring,,,1,,
@@ -103,10 +106,10 @@ class ConsultServiceTest {
         given(gemini.extract(anyString(), any())).willReturn(RECOMMEND);
         ConsultResponse r = service.consult("엄마 줄 봄 향수, 너무 달지 않게");
         assertThat(r.type()).isEqualTo("RECOMMEND");
-        assertThat(r.text()).isEqualTo("봄에 어울리고 꽃향기가 나고 보송한 향으로 골랐어요. 달콤한 향은 뺐어요.");
+        assertThat(r.text()).isEqualTo("봄에 어울리는 꽃향기, 보송한 향으로 골랐어요. 달콤한 향은 뺐어요.");
         // sweet가 있는 인기 1~3위는 빠지고, 같은 브랜드(Rose A)는 하나만
         assertThat(names(r)).containsExactly("Fresh Rose", "Soft Iris", "Clean Lily");
-        assertThat(r.perfumes().get(0).reason()).isEqualTo("꽃향기가 나고 보송해요. 베르가못과 장미가 들어 있어요.");
+        assertThat(r.perfumes().get(0).reason()).isEqualTo("꽃향기가 나고 보송해요.");
         assertThat(r.notices()).isEmpty();
         ConsultLog log = logRepository.findAll().get(0);
         assertThat(log.getMethod()).isEqualTo(Method.GEMINI);
@@ -132,14 +135,54 @@ class ConsultServiceTest {
         ConsultResponse r = service.consult("시트러스 말고 따뜻한 가을 향수");
         assertThat(r.type()).isEqualTo("RECOMMEND");
         assertThat(r.conditions().avoid()).containsExactly("citrusy");
-        // 가을 + 크리미·따뜻함이 하나씩 겹치는 두 향수(인기순), 그다음은 계절을 풀어 인기 1위
-        assertThat(names(r)).containsExactly("Soft Iris", "Cedar", "Sweet Rose");
+        // 가을 + 크리미·따뜻함이 하나씩 겹치는 세 향수(인기순)
+        assertThat(names(r)).containsExactly("Soft Iris", "Cedar", "Hidden Oak");
         assertThat(lastMethod()).isEqualTo(Method.RULE);
 
         willReturn("{\"type\": \"RECOMMEND\", \"want\": [").given(gemini).extract(anyString(), any());
         assertThat(service.consult("꽃 향수").type()).isEqualTo("RECOMMEND");
         assertThat(lastMethod()).isEqualTo(Method.RULE);
         assertThat(cacheRepository.count()).isZero();
+    }
+
+    private Set<Long> ids(ConsultResponse r) {
+        return Set.copyOf(r.perfumes().stream().map(p -> p.perfume().id()).toList());
+    }
+
+    @Test
+    void 조건만_보내면_Gemini_없이_다시_고르고_기록하지_않는다() throws Exception {
+        Conditions c = new Conditions(List.of("floral", "powdery"), List.of("sweet"), List.of("spring"));
+        ConsultResponse r = service.repick(c, Target.NONE, Set.of());
+        assertThat(r.type()).isEqualTo("RECOMMEND");
+        assertThat(names(r)).containsExactly("Fresh Rose", "Soft Iris", "Clean Lily");
+        assertThat(r.conditions()).isEqualTo(c);
+        assertThat(r.target()).isEqualTo(Target.NONE);
+        verify(gemini, never()).extract(anyString(), any());
+        assertThat(logRepository.count()).isZero();
+        // 받는 사람이 여자면 남성용(Cedar)을 뺀다
+        assertThat(names(service.repick(new Conditions(List.of("woody", "warm"), List.of(), List.of()), Target.FEMALE,
+                Set.of()))).doesNotContain("Cedar");
+    }
+
+    @Test
+    void 본_향수를_빼고_남은_게_3개보다_적으면_있는_만큼과_안내() throws Exception {
+        Conditions c = new Conditions(List.of("citrusy", "fresh"), List.of("floral"), List.of());
+        ConsultResponse first = service.repick(c, Target.NONE, Set.of());
+        assertThat(names(first)).hasSize(3).doesNotContain("Sweet Rose");
+        assertThat(first.notices()).doesNotContain(ConsultRules.NOTICE_NO_MORE);
+        ConsultResponse next = service.repick(c, Target.NONE, ids(first));
+        assertThat(ids(next)).doesNotContainAnyElementsOf(ids(first));
+        assertThat(next.perfumes()).hasSizeLessThan(3);   // 꽃이 없는 향수는 Cedar, Lemon, Hidden Oak 셋뿐
+        assertThat(next.notices()).contains(ConsultRules.NOTICE_NO_MORE);
+        assertThat(next.type()).isEqualTo("RECOMMEND");
+    }
+
+    @Test
+    void 다시_고르기는_상담_한도와_따로_센다() {
+        assertThat(service.allowVisit("v")).isTrue();
+        assertThat(service.allowVisit("v")).isTrue();
+        assertThat(service.allowVisit("v")).isFalse();   // 테스트 한도 2
+        assertThat(service.allowRepick("v")).isTrue();
     }
 
     @Test
@@ -230,11 +273,11 @@ class ConsultServiceTest {
     }
 
     @Test
-    void 추천에_쓰지_않는_향수는_고르지_않는다() throws Exception {
+    void 성별_파일에_없는_향수도_공용으로_고른다() throws Exception {
         given(gemini.extract(anyString(), any())).willReturn("""
-                {"type": "RECOMMEND", "clues": ["WANTED"], "want": ["woody", "warm"], "avoid": [], "seasons": [], "unsupported": []}""");
-        assertThat(names(service.consult("나무 향"))).doesNotContain("Hidden Oak");
-        assertThat(perfumeRepository.findAll()).extracting(p -> p.getName()).contains("Hidden Oak");   // DB에는 그대로 있다
+                {"type": "RECOMMEND", "clues": ["RECIPIENT"], "want": ["woody", "warm"], "avoid": [], "seasons": [], "unsupported": [],
+                 "target": "FEMALE"}""");
+        assertThat(names(service.consult("엄마 선물 나무 향"))).contains("Hidden Oak").doesNotContain("Cedar");
     }
 
     @Test

@@ -69,11 +69,6 @@
     "target": "NONE",
     "perfumes": [
       {
-        "brand": "Yves Saint Laurent",
-        "name": "Libre",
-        "concentration": "EDP"
-      },
-      {
         "brand": "Byredo",
         "name": "Gypsy Water",
         "concentration": "EDP"
@@ -82,6 +77,11 @@
         "brand": "Creed",
         "name": "Silver Mountain Water",
         "concentration": "EDP"
+      },
+      {
+        "brand": "Maison Francis Kurkdjian",
+        "name": "Aqua Universalis",
+        "concentration": "EDT"
       }
     ]
   },
@@ -203,9 +203,9 @@
         "concentration": "EDP"
       },
       {
-        "brand": "Kilian Paris",
-        "name": "Angels' Share",
-        "concentration": "EDP"
+        "brand": "Maison Margiela Fragrances",
+        "name": "Replica By the Fireplace",
+        "concentration": "EDT"
       }
     ]
   },
@@ -289,13 +289,13 @@
         "concentration": "Extrait"
       },
       {
-        "brand": "Yves Saint Laurent",
-        "name": "Libre",
+        "brand": "Byredo",
+        "name": "Gypsy Water",
         "concentration": "EDP"
       },
       {
-        "brand": "Byredo",
-        "name": "Gypsy Water",
+        "brand": "Creed",
+        "name": "Silver Mountain Water",
         "concentration": "EDP"
       }
     ]
@@ -324,9 +324,9 @@
         "concentration": "Extrait"
       },
       {
-        "brand": "Michael Kors",
-        "name": "Wonderlust",
-        "concentration": ""
+        "brand": "Cartier",
+        "name": "Le Baiser du Dragon",
+        "concentration": "EDP"
       }
     ]
   }
