@@ -12,3 +12,7 @@ Thumbs.db
 analysis/.venv/
 .ipynb_checkpoints/
 __pycache__/
+
+# 로컬에만 두는 문서
+DESIGN.md
+CLAUDE.local.md

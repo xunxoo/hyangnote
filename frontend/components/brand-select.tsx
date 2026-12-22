@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 
 export type BrandOption = { id: number; name: string; nameKo: string | null; perfumeCount: number; href: string };
 
@@ -36,28 +35,29 @@ export function BrandSelect({ options, selectedId, allHref }: { options: BrandOp
   const selected = options.find((b) => b.id === selectedId);
   const q = squash(query);
   const shown = q ? options.filter((b) => squash(b.name).includes(q) || squash(b.nameKo ?? "").includes(q)) : options;
-  const item = "flex items-baseline gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted";
+  const item = "flex min-h-11 items-center gap-2 px-3 hover:bg-muted aria-[current]:underline aria-[current]:underline-offset-4";
 
   return (
     <details ref={ref} className="relative w-full max-w-sm">
-      <summary className="flex h-10 cursor-pointer list-none items-center justify-between rounded-md border bg-white px-3 text-sm">
+      <summary className="flex h-11 cursor-pointer list-none items-center justify-between border border-input bg-white px-4">
         <span>{selected ? (selected.nameKo ?? selected.name) : "전체 브랜드"}</span>
         <span aria-hidden className="text-muted-foreground">▾</span>
       </summary>
-      <div className="absolute z-20 mt-1 w-full rounded-md border bg-white p-2 shadow-md">
+      <div className="absolute z-20 mt-1 w-full border border-foreground bg-white p-2">
         <Input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="브랜드 검색 (예: 르라보, Le Labo)"
+          placeholder="예: 르라보, Le Labo…"
+          autoComplete="off"
           aria-label="브랜드 검색"
           autoFocus
-          className="mb-2 h-9"
+          className="mb-2"
         />
         <ul className="max-h-72 overflow-y-auto">
           {!q && (
             <li>
-              <Link href={allHref} className={cn(item, !selected && "font-semibold")}>
+              <Link href={allHref} aria-current={!selected ? "true" : undefined} className={item}>
                 전체 브랜드
               </Link>
             </li>
@@ -67,15 +67,15 @@ export function BrandSelect({ options, selectedId, allHref }: { options: BrandOp
               <Link
                 href={b.href}
                 aria-current={b.id === selectedId ? "true" : undefined}
-                className={cn(item, b.id === selectedId && "font-semibold")}
+                className={item}
               >
                 <span>{b.nameKo ?? b.name}</span>
-                {b.nameKo && <span className="text-xs text-muted-foreground">{b.name}</span>}
-                <span className="ml-auto text-xs text-muted-foreground">{b.perfumeCount}</span>
+                {b.nameKo && <span className="text-sm text-muted-foreground">{b.name}</span>}
+                <span className="ml-auto text-sm text-muted-foreground">{b.perfumeCount}</span>
               </Link>
             </li>
           ))}
-          {shown.length === 0 && <li className="px-2 py-1.5 text-sm text-muted-foreground">찾는 브랜드가 없어요.</li>}
+          {shown.length === 0 && <li className="px-3 py-2.5 text-muted-foreground">찾는 브랜드가 없어요.</li>}
         </ul>
       </div>
     </details>

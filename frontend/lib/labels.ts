@@ -18,12 +18,6 @@ export const FAMILIES: { code: string; label: string; color: string }[] = [
   { code: "Oud Court", label: "오우드", color: "#7E6450" },
 ];
 
-const DEFAULT_COLOR = "#E4DFD7";
-
-export function familyColor(code: string | null | undefined): string {
-  return FAMILIES.find((f) => f.code === code)?.color ?? DEFAULT_COLOR;
-}
-
 export const SEASONS: { code: string; label: string }[] = [
   { code: "spring", label: "봄" },
   { code: "summer", label: "여름" },
@@ -51,3 +45,14 @@ const rank = (code: string) => {
 };
 export const timeLabel = (code: string) => TIMES[code] ?? code;
 export const characterLabel = (code: string) => CHARACTERS[code] ?? code;
+
+// 향수 종류(농도). DB에 있는 값만 옮기고, 모르는 값은 그대로 보여준다.
+const CONCENTRATIONS: Record<string, string> = {
+  EDP: "오 드 퍼퓸",
+  EDT: "오 드 뚜왈렛",
+  Parfum: "퍼퓸",
+  Extrait: "엑스트레 드 퍼퓸",
+  Cologne: "오 드 코롱",
+  Elixir: "엘릭서",
+};
+export const concentrationLabel = (code: string) => CONCENTRATIONS[code] ?? code;

@@ -1,13 +1,21 @@
 import Link from "next/link";
 import { BrandSelect } from "@/components/brand-select";
+import { EmptyState } from "@/components/empty-state";
+import { MoreChips } from "@/components/more-chips";
 import { PageNav } from "@/components/page-nav";
-import { PerfumeCard } from "@/components/perfume-card";
+import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
 import { SearchForm } from "@/components/search-form";
+import { buttonVariants } from "@/components/ui/button";
 import { getBrands, getPerfumes } from "@/lib/api";
 import { FAMILIES, SEASONS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
+
+// 계열은 자주 찾는 것만 펼쳐 두고 나머지는 "더 보기"
+const MAIN_FAMILIES = ["Wood & Root", "Petal Garden", "Sunlit Citrus", "Green Leaf", "Spice Route", "Velvet Sweet"];
+const mainFamilies = MAIN_FAMILIES.map((code) => FAMILIES.find((f) => f.code === code)!);
+const moreFamilies = FAMILIES.filter((f) => !MAIN_FAMILIES.includes(f.code));
 
 type Filters = { q?: string; family?: string; season?: string; brand?: number; page?: number };
 
@@ -34,8 +42,8 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
       href={href}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "rounded-full border px-3 py-1 text-sm",
-        active ? "border-primary bg-primary text-primary-foreground" : "bg-white hover:border-primary",
+        "flex min-h-11 items-center border-b border-transparent",
+        active ? "border-foreground text-foreground" : "text-muted-foreground hover:text-foreground",
       )}
     >
       {children}
@@ -58,13 +66,13 @@ export default async function PerfumesPage({ searchParams }: PageProps<"/perfume
   ]);
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">향수 찾기</h1>
+    <div className="space-y-8">
+      <h1 className="text-center text-[28px] sm:text-[38px]">향수 찾기</h1>
       <SearchForm q={filters.q} keep={{ family: filters.family, season: filters.season, brand: filters.brand?.toString() }} />
 
-      <div className="space-y-3">
+      <div className="space-y-2 border-y border-border py-4">
         <div className="flex items-center gap-2">
-          <span className="w-12 shrink-0 text-sm text-muted-foreground">브랜드</span>
+          <span className="w-12 shrink-0 text-muted-foreground">브랜드</span>
           {/* key: 브랜드를 바꾸면 새로 그려서 펼친 상자를 닫는다 */}
           <BrandSelect
             key={filters.brand ?? "all"}
@@ -73,36 +81,55 @@ export default async function PerfumesPage({ searchParams }: PageProps<"/perfume
             allHref={hrefWith(filters, { brand: undefined })}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="w-12 text-sm text-muted-foreground">계열</span>
-          <Chip href={hrefWith(filters, { family: undefined })} active={!filters.family}>
-            전체
-          </Chip>
-          {FAMILIES.map((f) => (
-            <Chip key={f.code} href={hrefWith(filters, { family: f.code })} active={filters.family === f.code}>
-              {f.label}
+        <div className="flex items-start gap-2">
+          <span className="w-12 shrink-0 pt-2.5 text-muted-foreground">계열</span>
+          <div className="flex flex-wrap gap-x-6">
+            <Chip href={hrefWith(filters, { family: undefined })} active={!filters.family}>
+              전체
             </Chip>
-          ))}
+            {mainFamilies.map((f) => (
+              <Chip key={f.code} href={hrefWith(filters, { family: f.code })} active={filters.family === f.code}>
+                {f.label}
+              </Chip>
+            ))}
+            <MoreChips defaultOpen={moreFamilies.some((f) => f.code === filters.family)}>
+              {moreFamilies.map((f) => (
+                <Chip key={f.code} href={hrefWith(filters, { family: f.code })} active={filters.family === f.code}>
+                  {f.label}
+                </Chip>
+              ))}
+            </MoreChips>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="w-12 text-sm text-muted-foreground">계절</span>
-          <Chip href={hrefWith(filters, { season: undefined })} active={!filters.season}>
-            전체
-          </Chip>
-          {SEASONS.map((s) => (
-            <Chip key={s.code} href={hrefWith(filters, { season: s.code })} active={filters.season === s.code}>
-              {s.label}
+        <div className="flex items-start gap-2">
+          <span className="w-12 shrink-0 pt-2.5 text-muted-foreground">계절</span>
+          <div className="flex flex-wrap gap-x-6">
+            <Chip href={hrefWith(filters, { season: undefined })} active={!filters.season}>
+              전체
             </Chip>
-          ))}
+            {SEASONS.map((s) => (
+              <Chip key={s.code} href={hrefWith(filters, { season: s.code })} active={filters.season === s.code}>
+                {s.label}
+              </Chip>
+            ))}
+          </div>
         </div>
       </div>
 
-      <p className="text-sm text-muted-foreground">{result.totalElements.toLocaleString()}개</p>
+      <p className="text-sm text-muted-foreground tabular-nums">{result.totalElements.toLocaleString()}개</p>
 
       {result.content.length === 0 ? (
-        <p className="py-16 text-center text-muted-foreground">조건에 맞는 향수가 없어요.</p>
+        <EmptyState
+          title="조건에 맞는 향수가 없어요"
+          description="검색어를 줄이거나 계열·계절·브랜드 조건을 풀면 더 많이 볼 수 있어요."
+          action={
+            <Link href="/perfumes" className={buttonVariants()}>
+              조건 모두 지우기
+            </Link>
+          }
+        />
       ) : (
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+        <div className={perfumeGrid}>
           {result.content.map((p, i) => (
             <PerfumeCard key={p.id} perfume={p} from="search" position={result.page * PAGE_SIZE + i + 1} />
           ))}

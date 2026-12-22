@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "이용약관 (초안) | 향노트" }
 // 초안: 서비스 운영자가 검토하고 고칠 것. [ ]로 표시한 곳은 채워야 하는 값.
 export default function TermsPage() {
   return (
-    <article className="mx-auto max-w-2xl space-y-6 text-sm leading-relaxed [&_h2]:mt-8 [&_h2]:text-base [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc">
-      <h1 className="text-2xl font-bold">이용약관</h1>
+    <article className="mx-auto max-w-[36em] space-y-5 text-base font-light sm:text-[17px] [&_h2]:mt-12 [&_h2]:text-[22px] [&_li]:ml-5 [&_li]:list-disc [&_li+li]:mt-1.5 [&_ul]:space-y-0">
+      <h1 className="pb-2 text-center text-[28px] sm:text-[38px]">이용약관</h1>
       <DraftNotice />
 
       <h2>1. 목적</h2>
@@ -17,7 +17,7 @@ export default function TermsPage() {
       <h2>2. 회원 가입과 로그인</h2>
       <ul>
         <li>회원 가입은 카카오 또는 구글 간편 로그인으로만 할 수 있습니다.</li>
-        <li>처음 로그인하면 이 약관과 <Link href="/privacy" className="underline">개인정보처리방침</Link>에 동의한 것으로 봅니다.</li>
+        <li>처음 로그인하면 이 약관과 <Link href="/privacy" className="underline underline-offset-4">개인정보처리방침</Link>에 동의한 것으로 봅니다.</li>
       </ul>
 
       <h2>3. 서비스 내용</h2>

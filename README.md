@@ -81,8 +81,8 @@ npm run dev                      # http://localhost:3000
 
 - 브라우저에서 `/api/...`로 보낸 요청은 Next.js가 `BACKEND_URL`(기본 `http://localhost:8080`)로 넘깁니다(`next.config.ts`의 rewrites). 같은 주소라서 CORS 설정이 필요 없습니다.
 - 화면은 서버 컴포넌트에서 백엔드를 직접 불러 그립니다. 검색·필터·페이지는 주소(쿼리)로 바뀌어서 새로고침하거나 링크를 공유해도 같은 화면이 나옵니다.
-- 디자인 기본값: 글꼴 Noto Sans KR, 배경 `#F7F5F2`, 메인 색 올리브 `#3F5A3A` (`frontend/app/globals.css`의 shadcn 색 변수).
-  향수 사진 자리는 향 계열별 색 카드로 채웠고(`frontend/lib/labels.ts`), 계절·시간대·향 느낌은 화면에서 한글로 바꿔 보여줍니다. 설명은 Scento 원문(영어)입니다.
+- 디자인: 흰 바탕에 검정 글씨, 직각 모서리, 본문 Pretendard와 제목 Gowun Batang (`frontend/app/globals.css`).
+  향수 사진은 계열(병 모양)과 첫 재료(액체 색)로 고른 병 사진이고(`frontend/lib/perfume-image.ts`), 계절·시간대·향 느낌은 한글로 보여줍니다.
 - 확인: `npm run lint`, `npm run build`
 
 ## 향수 데이터
