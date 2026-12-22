@@ -20,6 +20,7 @@ export function SiteFooter() {
             <h2 id="footer-browse" className="text-[17px]">둘러보기</h2>
             <ul className="mt-2 font-light text-muted-foreground">
               <li><Link href="/taste" className={link}>취향 테스트</Link></li>
+              <li><Link href="/consult" className={link}>향 상담</Link></li>
               <li><Link href="/perfumes" className={link}>향수 찾기</Link></li>
             </ul>
           </nav>
