@@ -154,7 +154,9 @@ public final class ConsultRules {
         if (type == Type.RECOMMEND && w.isEmpty()) {
             type = Type.VAGUE;
         }
-        return new Extraction(type, new Conditions(List.copyOf(w), List.copyOf(a), List.copyOf(s)), List.copyOf(u),
+        // 다시 고르기(invalid)가 받는 만큼만: 변환표는 5개 이상 낼 수 있어서 앞에서부터 MAX_WANT개
+        List<String> want4 = w.stream().limit(MAX_WANT).toList();
+        return new Extraction(type, new Conditions(want4, List.copyOf(a), List.copyOf(s)), List.copyOf(u),
                 target == null ? Target.NONE : target);
     }
 
@@ -199,7 +201,8 @@ public final class ConsultRules {
         String seasons = String.join("·", c.seasons().stream().map(SEASON_LABELS::get).toList());
         StringBuilder sb;
         if (c.want().size() + (season ? 1 : 0) >= 3) {
-            String nouns = String.join(", ", c.want().stream().map(NOUNS::get).toList());
+            // "나무 향"처럼 띄어 쓴 이름 안에서는 줄이 바뀌지 않게 (쉼표 뒤에서만 바뀌게) 줄바꿈 없는 공백으로
+            String nouns = String.join(", ", c.want().stream().map(v -> NOUNS.get(v).replace(' ', '\u00A0')).toList());
             sb = new StringBuilder(season ? seasons + "에 어울리는 " : "").append(withRo(nouns)).append(" 골랐어요.");
         } else {
             List<String> parts = new ArrayList<>();

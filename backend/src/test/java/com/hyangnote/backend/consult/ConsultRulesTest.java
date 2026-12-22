@@ -81,13 +81,13 @@ class ConsultRulesTest {
         Conditions c = new Conditions(List.of("floral", "creamy"), List.of("sweet"), List.of("spring"));
         assertThat(ConsultRules.recommendText(c, false)).isEqualTo("꽃향기가 나고 부드러운 향으로 골랐어요. 달콤한 향은 뺐어요.");
         assertThat(ConsultRules.recommendText(c, true))
-                .isEqualTo("봄에 어울리는 꽃향기, 부드러운 향으로 골랐어요. 달콤한 향은 뺐어요.");
+                .isEqualTo("봄에 어울리는 꽃향기, 부드러운\u00A0향으로 골랐어요. 달콤한 향은 뺐어요.");
         assertThat(ConsultRules.text(new Extraction(Type.HEALTH, c, List.of(), Target.NONE), true)).isEqualTo(ConsultRules.TEXT_HEALTH);
         // 조건이 세 개 이상이면 짧은 이름으로
         assertThat(ConsultRules.recommendText(new Conditions(List.of("earthy", "woody", "green"), List.of(), List.of()), false))
-                .isEqualTo("흙내음, 나무 향, 풀 향으로 골랐어요.");
+                .isEqualTo("흙내음, 나무\u00A0향, 풀\u00A0향으로 골랐어요.");
         assertThat(ConsultRules.recommendText(new Conditions(List.of("musky", "floral"), List.of("sweet"), List.of("winter")), true))
-                .isEqualTo("겨울에 어울리는 포근한 향, 꽃향기로 골랐어요. 달콤한 향은 뺐어요.");
+                .isEqualTo("겨울에 어울리는 포근한\u00A0향, 꽃향기로 골랐어요. 달콤한 향은 뺐어요.");
     }
 
     @Test
@@ -120,6 +120,15 @@ class ConsultRulesTest {
         assertThat(rules.extract("달달한 건 싫어하고 깔끔한 향 좋아하는 직장 상사").conditions())
                 .isEqualTo(new Conditions(List.of("clean", "fresh"), List.of("sweet"), List.of()));
         assertThat(rules.extract("오늘 날씨 어때?").type()).isEqualTo(Type.VAGUE);
+    }
+
+    @Test
+    void 변환표가_고른_조건은_그대로_다시_고를_수_있다() {
+        // 변환표는 원하는 향을 5개 이상 낼 수 있다. 다시 고르기가 받는 4개까지만 남긴다
+        Extraction e = new ScentMapRules().extract("아빠 출근할 때 가을");
+        assertThat(e.type()).isEqualTo(Type.RECOMMEND);
+        assertThat(e.conditions().want()).hasSize(ConsultRules.MAX_WANT);
+        assertThat(ConsultRules.invalid(e.conditions())).isNull();
     }
 
     @Test

@@ -106,7 +106,7 @@ class ConsultServiceTest {
         given(gemini.extract(anyString(), any())).willReturn(RECOMMEND);
         ConsultResponse r = service.consult("엄마 줄 봄 향수, 너무 달지 않게");
         assertThat(r.type()).isEqualTo("RECOMMEND");
-        assertThat(r.text()).isEqualTo("봄에 어울리는 꽃향기, 보송한 향으로 골랐어요. 달콤한 향은 뺐어요.");
+        assertThat(r.text()).isEqualTo("봄에 어울리는 꽃향기, 보송한\u00A0향으로 골랐어요. 달콤한 향은 뺐어요.");
         // sweet가 있는 인기 1~3위는 빠지고, 같은 브랜드(Rose A)는 하나만
         assertThat(names(r)).containsExactly("Fresh Rose", "Soft Iris", "Clean Lily");
         assertThat(r.perfumes().get(0).reason()).isEqualTo("꽃향기가 나고 보송해요.");
