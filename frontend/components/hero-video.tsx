@@ -2,6 +2,7 @@
 
 import { getImageProps } from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { PauseButton } from "@/components/pause-button";
 import { cn } from "@/lib/utils";
 
 type NavigatorWithData = Navigator & { connection?: { saveData?: boolean } };
@@ -81,19 +82,7 @@ function Player({ src, position }: { src: string; position?: string }) {
           ready ? "opacity-100" : "opacity-0",
         )}
       />
-      {ready && (
-        <button
-          type="button"
-          onClick={() => setPaused(!paused)}
-          aria-label={paused ? "배경 영상 재생하기" : "배경 영상 멈추기"}
-          // 흰 아이콘만 (밝은 벽 위에서도 보이게 옅은 그림자). 누르는 영역은 44px, 키보드로 오면 흰 테두리.
-          className="absolute top-2 right-2 flex size-11 items-center justify-center text-white drop-shadow-[0_1px_3px_rgb(0_0_0/0.35)] focus-visible:outline-white md:top-4 md:right-4"
-        >
-          <svg viewBox="0 0 16 16" aria-hidden className="size-[18px] fill-current">
-            {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" />}
-          </svg>
-        </button>
-      )}
+      {ready && <PauseButton paused={paused} onClick={() => setPaused(!paused)} label={paused ? "배경 영상 재생하기" : "배경 영상 멈추기"} />}
     </>
   );
 }

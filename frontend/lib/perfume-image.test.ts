@@ -1,7 +1,9 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FAMILIES } from "./labels";
+import NOTE_PHOTOS from "./note-photos.json";
+import { INGREDIENT_FEELS, noteIngredient } from "./note-images";
 import { FAMILY_SHAPES, perfumeImage } from "./perfume-image";
 
 const file = (src: string) => join(__dirname, "..", "public", src);
@@ -9,7 +11,7 @@ const photo = (name: string, ingredient: string) => ({ name, src: `/images/ingre
 
 describe("향수 사진 규칙", () => {
   it("병 모양은 계열로, 액체 색은 첫 번째 사진 재료로", () => {
-    expect(perfumeImage("Petal Garden", ["커피", "만다린", "라벤더"]).bottle).toBe("/images/perfumes/bottles/round-orange.jpg");
+    expect(perfumeImage("Petal Garden", ["감", "만다린", "라벤더"]).bottle).toBe("/images/perfumes/bottles/round-orange.jpg");
     expect(perfumeImage("Wood & Root", ["로즈", "시더우드"]).bottle).toBe("/images/perfumes/bottles/square-rose.jpg");
     expect(perfumeImage("Sunlit Citrus", ["레몬"]).bottle).toBe("/images/perfumes/bottles/slim-yellow.jpg");
   });
@@ -21,26 +23,34 @@ describe("향수 사진 규칙", () => {
     expect(perfumeImage("Sunlit Citrus", ["사과", "베르가못"]).bottle).toBe("/images/perfumes/bottles/slim-green.jpg");
   });
 
-  it("재료 사진이 없으면 액체는 gold, 모르는 계열과 계열 없음은 square", () => {
-    expect(perfumeImage("Velvet Sweet", ["커피"]).bottle).toBe("/images/perfumes/bottles/wide-gold.jpg");
+  it("색이 정해진 재료가 없으면 액체는 gold (새 재료는 색을 정하지 않는다), 모르는 계열과 계열 없음은 square", () => {
+    expect(perfumeImage("Velvet Sweet", ["커피", "감"]).bottle).toBe("/images/perfumes/bottles/wide-gold.jpg");
     expect(perfumeImage(null, []).bottle).toBe("/images/perfumes/bottles/square-gold.jpg");
     expect(perfumeImage("Unknown", []).bottle).toBe("/images/perfumes/bottles/square-gold.jpg");
   });
 
   it("카드 재료는 사진 있는 재료를 앞에서부터 세 개까지, 같은 재료의 다른 이름은 한 번만", () => {
-    expect(perfumeImage("Spice Route", ["생강", "핑크 페퍼", "레더", "카다멈", "터키쉬 로즈", "로즈", "바닐라"]).notes).toEqual([
+    expect(perfumeImage("Spice Route", ["감", "핑크 페퍼", "카다멈", "터키쉬 로즈", "로즈", "바닐라"]).notes).toEqual([
       photo("핑크 페퍼", "pink-pepper"),
       photo("카다멈", "cardamom"),
       photo("터키쉬 로즈", "rose"),
     ]);
   });
 
+  it("익숙한 재료를 먼저 고르고, 세 개가 안 될 때만 낯선 재료로 채운다", () => {
+    expect(perfumeImage(null, ["부쿠", "생강", "레더", "오크모스"]).notes).toEqual([
+      photo("생강", "ginger"),
+      photo("레더", "leather"),
+      photo("오크모스", "oakmoss"),
+    ]);
+    expect(perfumeImage(null, ["부쿠", "생강"]).notes).toEqual([photo("생강", "ginger"), photo("부쿠", "buchu")]);
+  });
+
   it("사진 있는 재료가 세 개보다 적으면 있는 만큼만, 하나도 없으면 앞의 노트 세 개를 이름만", () => {
-    expect(perfumeImage(null, ["생강", "바닐라", "레더", "오크모스"]).notes).toEqual([photo("바닐라", "vanilla")]);
-    expect(perfumeImage(null, ["생강", "레더", "오크모스", "넛멕"]).notes).toEqual([
-      { name: "생강", src: null },
-      { name: "레더", src: null },
-      { name: "오크모스", src: null },
+    expect(perfumeImage(null, ["감", "바닐라", "히아신스"]).notes).toEqual([photo("바닐라", "vanilla")]);
+    expect(perfumeImage(null, ["감", "히아신스"]).notes).toEqual([
+      { name: "감", src: null },
+      { name: "히아신스", src: null },
     ]);
     expect(perfumeImage(null, []).notes).toEqual([]);
   });
@@ -59,5 +69,79 @@ describe("향수 사진 규칙", () => {
         for (const src of [look.bottle, ...look.notes.map((n) => n.src)]) if (src) expect(existsSync(file(src)), src).toBe(true);
       }
     }
+  });
+});
+
+describe("새 재료 사진", () => {
+  it("note-photos.json의 노트 299개가 모두 사진 파일과 향 느낌에 이어져 있다", () => {
+    const names = Object.keys(NOTE_PHOTOS);
+    expect(names).toHaveLength(299);
+    for (const n of names) {
+      const ingredient = noteIngredient(n)!;
+      expect(existsSync(file(`/images/ingredients/${ingredient}.jpg`)), n).toBe(true);
+      expect(INGREDIENT_FEELS[ingredient]?.length, n).toBeGreaterThan(0);
+    }
+    expect(readdirSync(file("/images/ingredients"))).toHaveLength(217);
+  });
+
+  it("482개 모두 병 모양과 색이 새 재료를 더하기 전과 같다", () => {
+    const expected: Record<string, string> = JSON.parse(readFileSync(join(__dirname, "fixtures/bottles.json"), "utf-8"));
+    const [head, ...rows] = parseCsv(readFileSync(join(__dirname, "../../backend/src/main/resources/data/perfumes.csv"), "utf-8"));
+    const col = (n: string) => head.indexOf(n);
+    const actual: Record<string, string> = {};
+    for (const r of rows) {
+      const notes = ["top_notes", "middle_notes", "base_notes", "unstaged_notes"].flatMap((c) => r[col(c)].split(";").filter(Boolean));
+      actual[`${r[col("brand")]} / ${r[col("name")]}`] = perfumeImage(r[col("family")], notes).bottle;
+    }
+    expect(Object.keys(actual)).toHaveLength(482);
+    expect(actual).toEqual(expected);
+  });
+});
+
+// 따옴표 안의 쉼표·줄바꿈까지 읽는 작은 CSV 읽기 (테스트에서만)
+function parseCsv(text: string) {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted && c === '"' && text[i + 1] === '"') {
+      field += '"';
+      i++;
+    } else if (c === '"') {
+      quoted = !quoted;
+    } else if (quoted || (c !== "," && c !== "\n")) {
+      field += c;
+    } else {
+      row.push(field.replace(/\r$/, ""));
+      field = "";
+      if (c === "\n") {
+        rows.push(row);
+        row = [];
+      }
+    }
+  }
+  if (field || row.length) rows.push([...row, field]);
+  return rows.filter((r) => r.length > 1);
+}
+
+describe("비슷한 향수: 겹치는 재료 먼저", () => {
+  it("겹치는 노트를 주어진 순서와 이름 그대로 먼저, 모자라면 지금 규칙으로 채운다", () => {
+    const notes = ["베르가못", "로즈", "부쿠", "터키쉬 로즈", "머스크", "바닐라"];
+    expect(perfumeImage(null, notes, [], ["부쿠", "터키쉬 로즈"]).notes.map((n) => n.name)).toEqual(["부쿠", "터키쉬 로즈", "베르가못"]);
+    expect(perfumeImage(null, notes, [], ["감", "머스크"]).notes.map((n) => n.name)).toEqual(["머스크", "베르가못", "로즈"]);
+    expect(perfumeImage(null, notes, [], ["부쿠"]).bottle).toBe(perfumeImage(null, notes).bottle);
+  });
+});
+
+describe("찾는 향과 맞는 재료 먼저", () => {
+  const notes = ["로즈", "샌달우드", "베르가못", "시더우드"]; // 탐다오처럼 로즈가 앞
+  it("겹치는 재료가 앞에 오고, 병 사진은 바뀌지 않는다", () => {
+    const plain = perfumeImage("Wood & Root", notes);
+    const forest = perfumeImage("Wood & Root", notes, ["earthy", "woody", "green"]);
+    expect(plain.notes.map((n) => n.name)).toEqual(["로즈", "샌달우드", "베르가못"]);
+    expect(forest.notes.map((n) => n.name)).toEqual(["샌달우드", "시더우드", "로즈"]);
+    expect(forest.bottle).toBe(plain.bottle);
   });
 });

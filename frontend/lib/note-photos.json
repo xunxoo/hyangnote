@@ -1,0 +1,1198 @@
+{
+ "오크모스": {
+  "file": "oakmoss",
+  "common": true
+ },
+ "크리스탈 모스": {
+  "file": "oakmoss",
+  "common": true
+ },
+ "트리모스": {
+  "file": "oakmoss",
+  "common": true
+ },
+ "바이올렛": {
+  "file": "violet",
+  "common": true
+ },
+ "제라늄": {
+  "file": "geranium",
+  "common": true
+ },
+ "레더": {
+  "file": "leather",
+  "common": true
+ },
+ "마린 레더": {
+  "file": "leather",
+  "common": true
+ },
+ "카스토리움": {
+  "file": "leather",
+  "common": true
+ },
+ "작약": {
+  "file": "peony",
+  "common": true
+ },
+ "페탈리아": {
+  "file": "peony",
+  "common": true
+ },
+ "일랑일랑": {
+  "file": "ylang",
+  "common": true
+ },
+ "생강": {
+  "file": "ginger",
+  "common": true
+ },
+ "블루 진저": {
+  "file": "ginger",
+  "common": true
+ },
+ "배": {
+  "file": "pear",
+  "common": true
+ },
+ "그린 페어": {
+  "file": "pear",
+  "common": true
+ },
+ "벤조인": {
+  "file": "benzoin",
+  "common": true
+ },
+ "스티락스": {
+  "file": "benzoin",
+  "common": true
+ },
+ "레진": {
+  "file": "benzoin",
+  "common": true
+ },
+ "앰버그리스": {
+  "file": "ambergris",
+  "common": true
+ },
+ "암브록산": {
+  "file": "ambergris",
+  "common": true
+ },
+ "암브로픽스": {
+  "file": "ambergris",
+  "common": true
+ },
+ "세타록스": {
+  "file": "ambergris",
+  "common": true
+ },
+ "앰버케탈": {
+  "file": "ambergris",
+  "common": true
+ },
+ "앰버맥스": {
+  "file": "ambergris",
+  "common": true
+ },
+ "넛멕": {
+  "file": "nutmeg",
+  "common": true
+ },
+ "은방울꽃": {
+  "file": "muguet",
+  "common": true
+ },
+ "복숭아": {
+  "file": "peach",
+  "common": true
+ },
+ "천도복숭아": {
+  "file": "peach",
+  "common": true
+ },
+ "튜베로즈": {
+  "file": "tuberose",
+  "common": true
+ },
+ "화이트 플라워": {
+  "file": "tuberose",
+  "common": true
+ },
+ "인센스": {
+  "file": "frankincense",
+  "common": true
+ },
+ "프랑킨센스": {
+  "file": "frankincense",
+  "common": true
+ },
+ "민트": {
+  "file": "mint",
+  "common": true
+ },
+ "목련": {
+  "file": "magnolia",
+  "common": true
+ },
+ "가드니아": {
+  "file": "gardenia",
+  "common": true
+ },
+ "차": {
+  "file": "tea",
+  "common": true
+ },
+ "세이지": {
+  "file": "sage",
+  "common": true
+ },
+ "클라리 세이지": {
+  "file": "sage",
+  "common": true
+ },
+ "우드": {
+  "file": "wood",
+  "common": true
+ },
+ "우디": {
+  "file": "wood",
+  "common": true
+ },
+ "화이트 우드": {
+  "file": "wood",
+  "common": true
+ },
+ "블론드 우드": {
+  "file": "wood",
+  "common": true
+ },
+ "트랜스페어런트 우드": {
+  "file": "wood",
+  "common": true
+ },
+ "드라이 팀버우드": {
+  "file": "wood",
+  "common": true
+ },
+ "캐시미어 우드": {
+  "file": "wood",
+  "common": true
+ },
+ "캐시메란": {
+  "file": "wood",
+  "common": true
+ },
+ "알래스칸 우드": {
+  "file": "wood",
+  "common": true
+ },
+ "조지우드": {
+  "file": "wood",
+  "common": true
+ },
+ "로레녹스": {
+  "file": "wood",
+  "common": true
+ },
+ "아미리스": {
+  "file": "wood",
+  "common": true
+ },
+ "타나카 우드": {
+  "file": "wood",
+  "common": true
+ },
+ "아이언우드": {
+  "file": "wood",
+  "common": true
+ },
+ "인피니움": {
+  "file": "wood",
+  "common": true
+ },
+ "라즈베리": {
+  "file": "raspberry",
+  "common": true
+ },
+ "푸른 잎": {
+  "file": "greenleaf",
+  "common": true
+ },
+ "그린 워터리": {
+  "file": "greenleaf",
+  "common": true
+ },
+ "베지털": {
+  "file": "greenleaf",
+  "common": true
+ },
+ "만다린 잎": {
+  "file": "greenleaf",
+  "common": true
+ },
+ "블랙커런트 잎": {
+  "file": "greenleaf",
+  "common": true
+ },
+ "카나비스": {
+  "file": "greenleaf",
+  "common": true
+ },
+ "백합": {
+  "file": "lily",
+  "common": true
+ },
+ "세고 릴리": {
+  "file": "lily",
+  "common": true
+ },
+ "타바코": {
+  "file": "tobacco",
+  "common": true
+ },
+ "랍다넘": {
+  "file": "labdanum",
+  "common": true
+ },
+ "아몬드": {
+  "file": "almond",
+  "common": true
+ },
+ "아마레토": {
+  "file": "almond",
+  "common": true
+ },
+ "바다": {
+  "file": "sea",
+  "common": true
+ },
+ "아쿠아틱": {
+  "file": "sea",
+  "common": true
+ },
+ "칼론": {
+  "file": "sea",
+  "common": true
+ },
+ "칼립손": {
+  "file": "sea",
+  "common": true
+ },
+ "트랜스루존": {
+  "file": "sea",
+  "common": true
+ },
+ "프리지아": {
+  "file": "freesia",
+  "common": true
+ },
+ "로즈메리": {
+  "file": "rosemary",
+  "common": true
+ },
+ "무화과": {
+  "file": "fig",
+  "common": true
+ },
+ "무화과나무": {
+  "file": "fig",
+  "common": true
+ },
+ "바질": {
+  "file": "basil",
+  "common": true
+ },
+ "바질 버베나": {
+  "file": "basil",
+  "common": true
+ },
+ "바이올렛 잎": {
+  "file": "violetleaf",
+  "common": true
+ },
+ "암브레트 씨드": {
+  "file": "ambrette",
+  "common": true
+ },
+ "금목서": {
+  "file": "osmanthus",
+  "common": true
+ },
+ "코리앤더": {
+  "file": "coriander",
+  "common": true
+ },
+ "스파이스": {
+  "file": "spices",
+  "common": true
+ },
+ "스파이시": {
+  "file": "spices",
+  "common": true
+ },
+ "리치": {
+  "file": "lychee",
+  "common": true
+ },
+ "럼": {
+  "file": "liquor",
+  "common": true
+ },
+ "코냑": {
+  "file": "liquor",
+  "common": true
+ },
+ "위스키": {
+  "file": "liquor",
+  "common": true
+ },
+ "리커": {
+  "file": "liquor",
+  "common": true
+ },
+ "난초": {
+  "file": "orchid",
+  "common": true
+ },
+ "꿀": {
+  "file": "honey",
+  "common": true
+ },
+ "헬리오트로프": {
+  "file": "heliotrope",
+  "common": true
+ },
+ "라임": {
+  "file": "lime",
+  "common": true
+ },
+ "과이악 우드": {
+  "file": "guaiac",
+  "common": true
+ },
+ "시트러스": {
+  "file": "citrusmix",
+  "common": true
+ },
+ "설탕 절임 시트러스": {
+  "file": "citrusmix",
+  "common": true
+ },
+ "인동덩굴": {
+  "file": "honeysuckle",
+  "common": true
+ },
+ "자두": {
+  "file": "plum",
+  "common": true
+ },
+ "사이프러스": {
+  "file": "cypress",
+  "common": true
+ },
+ "스웨이드": {
+  "file": "suede",
+  "common": true
+ },
+ "블러드 오렌지": {
+  "file": "bloodorange",
+  "common": true
+ },
+ "코코넛": {
+  "file": "coconut",
+  "common": true
+ },
+ "코코 드 메르": {
+  "file": "coconut",
+  "common": true
+ },
+ "안젤리카": {
+  "file": "angelica",
+  "common": true
+ },
+ "프랄린": {
+  "file": "praline",
+  "common": true
+ },
+ "비터 오렌지": {
+  "file": "bitterorange",
+  "common": true
+ },
+ "오포포낙스": {
+  "file": "opoponax",
+  "common": true
+ },
+ "파인애플": {
+  "file": "pineapple",
+  "common": true
+ },
+ "페티그레인": {
+  "file": "petitgrain",
+  "common": true
+ },
+ "아니스": {
+  "file": "anise",
+  "common": true
+ },
+ "연꽃": {
+  "file": "lotus",
+  "common": true
+ },
+ "아쿠아틱 플라워": {
+  "file": "lotus",
+  "common": true
+ },
+ "엘레미": {
+  "file": "elemi",
+  "common": true
+ },
+ "몰약": {
+  "file": "myrrh",
+  "common": true
+ },
+ "블랙베리": {
+  "file": "blackberry",
+  "common": true
+ },
+ "야생 베리": {
+  "file": "blackberry",
+  "common": true
+ },
+ "마테": {
+  "file": "mate",
+  "common": true
+ },
+ "캐러멜": {
+  "file": "caramel",
+  "common": true
+ },
+ "토피": {
+  "file": "caramel",
+  "common": true
+ },
+ "파피루스": {
+  "file": "papyrus",
+  "common": true
+ },
+ "사이프리올": {
+  "file": "papyrus",
+  "common": true
+ },
+ "라일락": {
+  "file": "lilac",
+  "common": true
+ },
+ "정향": {
+  "file": "clove",
+  "common": true
+ },
+ "시클라멘": {
+  "file": "cyclamen",
+  "common": true
+ },
+ "수선화": {
+  "file": "narcissus",
+  "common": true
+ },
+ "카네이션": {
+  "file": "carnation",
+  "common": true
+ },
+ "석류": {
+  "file": "pomegranate",
+  "common": true
+ },
+ "커피": {
+  "file": "coffee",
+  "common": true
+ },
+ "갈바넘": {
+  "file": "galbanum",
+  "common": false
+ },
+ "페루 발삼": {
+  "file": "balsam",
+  "common": false
+ },
+ "코파이바 발삼": {
+  "file": "balsam",
+  "common": false
+ },
+ "멜론": {
+  "file": "melon",
+  "common": false
+ },
+ "체리": {
+  "file": "cherry",
+  "common": false
+ },
+ "그리오트 시럽": {
+  "file": "cherry",
+  "common": false
+ },
+ "망고": {
+  "file": "mango",
+  "common": false
+ },
+ "알데하이드": {
+  "file": "soap",
+  "common": false
+ },
+ "비누 거품": {
+  "file": "soap",
+  "common": false
+ },
+ "딸기": {
+  "file": "strawberry",
+  "common": false
+ },
+ "베이": {
+  "file": "bay",
+  "common": false
+ },
+ "유자": {
+  "file": "yuzu",
+  "common": false
+ },
+ "수련": {
+  "file": "waterlily",
+  "common": false
+ },
+ "전나무 발삼": {
+  "file": "fir",
+  "common": false
+ },
+ "아르테미시아": {
+  "file": "artemisia",
+  "common": false
+ },
+ "압생트": {
+  "file": "artemisia",
+  "common": false
+ },
+ "소나무": {
+  "file": "pine",
+  "common": false
+ },
+ "솔잎": {
+  "file": "pine",
+  "common": false
+ },
+ "밤": {
+  "file": "chestnut",
+  "common": false
+ },
+ "타라곤": {
+  "file": "tarragon",
+  "common": false
+ },
+ "감초": {
+  "file": "licorice",
+  "common": false
+ },
+ "피스타치오": {
+  "file": "pistachio",
+  "common": false
+ },
+ "로즈우드": {
+  "file": "rosewood",
+  "common": false
+ },
+ "마호가니": {
+  "file": "rosewood",
+  "common": false
+ },
+ "프랜지파니": {
+  "file": "frangipani",
+  "common": false
+ },
+ "타임": {
+  "file": "thyme",
+  "common": false
+ },
+ "커민": {
+  "file": "cumin",
+  "common": false
+ },
+ "캐러웨이": {
+  "file": "cumin",
+  "common": false
+ },
+ "올리브나무": {
+  "file": "olivewood",
+  "common": false
+ },
+ "갓 벤 풀": {
+  "file": "grass",
+  "common": false
+ },
+ "피멘토": {
+  "file": "allspice",
+  "common": false
+ },
+ "플로럴": {
+  "file": "bouquet",
+  "common": false
+ },
+ "자작나무": {
+  "file": "birch",
+  "common": false
+ },
+ "자작나무 우드": {
+  "file": "birch",
+  "common": false
+ },
+ "초콜릿": {
+  "file": "chocolate",
+  "common": false
+ },
+ "루바브": {
+  "file": "rhubarb",
+  "common": false
+ },
+ "버섯": {
+  "file": "mushroom",
+  "common": false
+ },
+ "버베나": {
+  "file": "verbena",
+  "common": false
+ },
+ "머틀": {
+  "file": "myrtle",
+  "common": false
+ },
+ "흑설탕": {
+  "file": "brownsugar",
+  "common": false
+ },
+ "아몬드 밀크": {
+  "file": "milk",
+  "common": false
+ },
+ "우유": {
+  "file": "milk",
+  "common": false
+ },
+ "밀크 무스": {
+  "file": "milk",
+  "common": false
+ },
+ "스위트피": {
+  "file": "sweetpea",
+  "common": false
+ },
+ "살구": {
+  "file": "apricot",
+  "common": false
+ },
+ "캐모마일": {
+  "file": "chamomile",
+  "common": false
+ },
+ "데이지": {
+  "file": "daisy",
+  "common": false
+ },
+ "설탕": {
+  "file": "sugar",
+  "common": false
+ },
+ "말린 과일": {
+  "file": "driedfruit",
+  "common": false
+ },
+ "미모사": {
+  "file": "mimosa",
+  "common": false
+ },
+ "대나무": {
+  "file": "bamboo",
+  "common": false
+ },
+ "마리골드": {
+  "file": "marigold",
+  "common": false
+ },
+ "아프리칸 마리골드": {
+  "file": "marigold",
+  "common": false
+ },
+ "오크우드": {
+  "file": "oakwood",
+  "common": false
+ },
+ "너도밤나무": {
+  "file": "oakwood",
+  "common": false
+ },
+ "시카모어 우드": {
+  "file": "oakwood",
+  "common": false
+ },
+ "과일": {
+  "file": "fruits",
+  "common": false
+ },
+ "워터리 과일과 꽃": {
+  "file": "fruits",
+  "common": false
+ },
+ "마닌카 과일": {
+  "file": "fruits",
+  "common": false
+ },
+ "소금": {
+  "file": "salt",
+  "common": false
+ },
+ "패션프루트": {
+  "file": "passionfruit",
+  "common": false
+ },
+ "블루베리": {
+  "file": "blueberry",
+  "common": false
+ },
+ "다투라 꽃": {
+  "file": "datura",
+  "common": false
+ },
+ "산사나무": {
+  "file": "hawthorn",
+  "common": false
+ },
+ "돈나무": {
+  "file": "hawthorn",
+  "common": false
+ },
+ "팔로 산토": {
+  "file": "palosanto",
+  "common": false
+ },
+ "목서초": {
+  "file": "mignonette",
+  "common": false
+ },
+ "로즈힙": {
+  "file": "rosehip",
+  "common": false
+ },
+ "복숭아꽃": {
+  "file": "blossom",
+  "common": false
+ },
+ "벚꽃": {
+  "file": "blossom",
+  "common": false
+ },
+ "살구꽃": {
+  "file": "blossom",
+  "common": false
+ },
+ "레드커런트": {
+  "file": "redcurrant",
+  "common": false
+ },
+ "레드 베리": {
+  "file": "redcurrant",
+  "common": false
+ },
+ "링곤베리": {
+  "file": "redcurrant",
+  "common": false
+ },
+ "다바나": {
+  "file": "davana",
+  "common": false
+ },
+ "사과꽃": {
+  "file": "appleblossom",
+  "common": false
+ },
+ "라즈베리꽃": {
+  "file": "appleblossom",
+  "common": false
+ },
+ "강황": {
+  "file": "turmeric",
+  "common": false
+ },
+ "당근": {
+  "file": "carrot",
+  "common": false
+ },
+ "당근 씨": {
+  "file": "carrot",
+  "common": false
+ },
+ "아마릴리스": {
+  "file": "amaryllis",
+  "common": false
+ },
+ "클로버": {
+  "file": "clover",
+  "common": false
+ },
+ "헤이즐넛": {
+  "file": "hazelnut",
+  "common": false
+ },
+ "히비스커스": {
+  "file": "hibiscus",
+  "common": false
+ },
+ "차조기": {
+  "file": "shiso",
+  "common": false
+ },
+ "참깨": {
+  "file": "sesame",
+  "common": false
+ },
+ "샴페인": {
+  "file": "champagne",
+  "common": false
+ },
+ "알름두들러": {
+  "file": "champagne",
+  "common": false
+ },
+ "머랭": {
+  "file": "meringue",
+  "common": false
+ },
+ "마시멜로": {
+  "file": "meringue",
+  "common": false
+ },
+ "쓰촨 페퍼": {
+  "file": "sichuan",
+  "common": false
+ },
+ "부쿠": {
+  "file": "buchu",
+  "common": false
+ },
+ "사포딜라": {
+  "file": "sapodilla",
+  "common": false
+ },
+ "케이드": {
+  "file": "charcoal",
+  "common": false
+ },
+ "석탄": {
+  "file": "charcoal",
+  "common": false
+ },
+ "화약": {
+  "file": "charcoal",
+  "common": false
+ },
+ "양치식물": {
+  "file": "fern",
+  "common": false
+ },
+ "사군자": {
+  "file": "combretum",
+  "common": false
+ },
+ "산톨리나": {
+  "file": "santolina",
+  "common": false
+ },
+ "아마꽃": {
+  "file": "flax",
+  "common": false
+ },
+ "진저 릴리": {
+  "file": "gingerlily",
+  "common": false
+ },
+ "판나코타": {
+  "file": "pannacotta",
+  "common": false
+ },
+ "쿨피": {
+  "file": "pannacotta",
+  "common": false
+ },
+ "리트세아": {
+  "file": "litsea",
+  "common": false
+ },
+ "우롱차": {
+  "file": "darktea",
+  "common": false
+ },
+ "훈연차": {
+  "file": "darktea",
+  "common": false
+ },
+ "리넨": {
+  "file": "linen",
+  "common": false
+ },
+ "프레시 코튼": {
+  "file": "linen",
+  "common": false
+ },
+ "화이트커런트": {
+  "file": "whitecurrant",
+  "common": false
+ },
+ "홍조류": {
+  "file": "seaweed",
+  "common": false
+ },
+ "야래향": {
+  "file": "nightjasmine",
+  "common": false
+ },
+ "풍선껌": {
+  "file": "bubblegum",
+  "common": false
+ },
+ "세드라": {
+  "file": "cedrat",
+  "common": false
+ },
+ "파우더리": {
+  "file": "powder",
+  "common": false
+ },
+ "쌀가루": {
+  "file": "powder",
+  "common": false
+ },
+ "파파야꽃": {
+  "file": "papayaflower",
+  "common": false
+ },
+ "클라우드베리": {
+  "file": "cloudberry",
+  "common": false
+ },
+ "드리프트우드": {
+  "file": "driftwood",
+  "common": false
+ },
+ "레몬 소르베": {
+  "file": "sorbet",
+  "common": false
+ },
+ "오레가노": {
+  "file": "oregano",
+  "common": false
+ },
+ "모래": {
+  "file": "sand",
+  "common": false
+ },
+ "보로니아": {
+  "file": "boronia",
+  "common": false
+ },
+ "아이비": {
+  "file": "ivy",
+  "common": false
+ },
+ "타이거 리아나": {
+  "file": "ivy",
+  "common": false
+ },
+ "블루 위스테리아": {
+  "file": "wisteria",
+  "common": false
+ },
+ "위스테리아": {
+  "file": "wisteria",
+  "common": false
+ },
+ "용과": {
+  "file": "dragonfruit",
+  "common": false
+ },
+ "블루벨": {
+  "file": "bluebell",
+  "common": false
+ },
+ "캄파눌라": {
+  "file": "bluebell",
+  "common": false
+ },
+ "미라클 베리": {
+  "file": "miracleberry",
+  "common": false
+ },
+ "대추야자": {
+  "file": "date",
+  "common": false
+ },
+ "자귀나무꽃": {
+  "file": "silktree",
+  "common": false
+ },
+ "실크 플랜트 꽃": {
+  "file": "silktree",
+  "common": false
+ },
+ "월하미인": {
+  "file": "nightcactus",
+  "common": false
+ },
+ "크로커스": {
+  "file": "crocus",
+  "common": false
+ },
+ "티아레": {
+  "file": "tiare",
+  "common": false
+ },
+ "양귀비": {
+  "file": "poppy",
+  "common": false
+ },
+ "커리": {
+  "file": "curryleaf",
+  "common": false
+ },
+ "구아바": {
+  "file": "guava",
+  "common": false
+ },
+ "딜": {
+  "file": "dill",
+  "common": false
+ },
+ "수국": {
+  "file": "hydrangea",
+  "common": false
+ },
+ "오이": {
+  "file": "cucumber",
+  "common": false
+ },
+ "밀랍": {
+  "file": "beeswax",
+  "common": false
+ },
+ "구기자": {
+  "file": "goji",
+  "common": false
+ },
+ "건초": {
+  "file": "hay",
+  "common": false
+ },
+ "이모르텔": {
+  "file": "immortelle",
+  "common": false
+ },
+ "레몬그라스": {
+  "file": "lemongrass",
+  "common": false
+ },
+ "캐비어": {
+  "file": "caviar",
+  "common": false
+ },
+ "마르멜로": {
+  "file": "quince",
+  "common": false
+ },
+ "파파야": {
+  "file": "papaya",
+  "common": false
+ },
+ "시계꽃": {
+  "file": "passionflower",
+  "common": false
+ },
+ "매스틱": {
+  "file": "mastic",
+  "common": false
+ },
+ "무스콘": {
+  "file": "musk",
+  "common": true
+ },
+ "무세논": {
+  "file": "musk",
+  "common": true
+ },
+ "티베톤": {
+  "file": "musk",
+  "common": true
+ },
+ "시베톤": {
+  "file": "musk",
+  "common": true
+ },
+ "암브레톨라이드": {
+  "file": "musk",
+  "common": true
+ },
+ "실콜라이드": {
+  "file": "musk",
+  "common": true
+ },
+ "화이트 퍼": {
+  "file": "musk",
+  "common": true
+ },
+ "시벳": {
+  "file": "musk",
+  "common": true
+ },
+ "헤디온": {
+  "file": "jasmine",
+  "common": true
+ },
+ "인돌": {
+  "file": "jasmine",
+  "common": true
+ },
+ "라반딘": {
+  "file": "lavender",
+  "common": true
+ },
+ "로지폴리아": {
+  "file": "rose",
+  "common": true
+ },
+ "포마로즈": {
+  "file": "rose",
+  "common": true
+ },
+ "앰버우드": {
+  "file": "amber",
+  "common": true
+ },
+ "아키갈라우드": {
+  "file": "patchouli",
+  "common": true
+ },
+ "클리어우드": {
+  "file": "patchouli",
+  "common": true
+ },
+ "레드 페퍼": {
+  "file": "pink-pepper",
+  "common": true
+ },
+ "만도라": {
+  "file": "orange",
+  "common": true
+ },
+ "솔티 바닐라": {
+  "file": "vanilla",
+  "common": true
+ },
+ "사프랄레인": {
+  "file": "saffron",
+  "common": true
+ }
+}

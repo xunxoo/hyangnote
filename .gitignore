@@ -17,3 +17,8 @@ __pycache__/
 # 로컬에만 두는 문서
 DESIGN.md
 CLAUDE.local.md
+
+# 프로젝트 밖에 두는 작업 폴더와 백업 (사진, 스크린샷, zip, DB 백업)
+/hyangnote-*/
+/hyangnote-*.zip
+*.dump

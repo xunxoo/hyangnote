@@ -6,10 +6,10 @@ import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
 import { PerfumeImage } from "@/components/perfume-image";
 import { ViewRecorder } from "@/components/view-recorder";
 import { getPerfume, getSimilar } from "@/lib/api";
-import { characterLabel, concentrationLabel, seasonLabel, sortSeasons, timeLabel } from "@/lib/labels";
+import { concentrationLabel, seasonLabel, sortSeasons, timeLabel } from "@/lib/labels";
 import { noteImage } from "@/lib/note-images";
 import { NOTE_STORIES } from "@/lib/note-stories";
-import { scentSummary } from "@/lib/scent-summary";
+import { feelWord, scentSummary } from "@/lib/scent-summary";
 
 function Row({ label, values }: { label: string; values: string[] }) {
   return (
@@ -45,7 +45,7 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
     { label: "종류", values: perfume.concentration ? [concentrationLabel(perfume.concentration)] : [] },
     { label: "계절", values: sortSeasons(perfume.seasons).map(seasonLabel) },
     { label: "시간대", values: perfume.timesOfDay.map(timeLabel) },
-    { label: "향 느낌", values: perfume.character.map(characterLabel) },
+    { label: "향 느낌", values: perfume.character.map(feelWord) }, // 향 상담 조건 칩과 같은 말 (예: 꽃향기가 나는)
   ].filter((f) => f.values.length > 0);
 
   return (
@@ -99,7 +99,7 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
         ) : (
           <div className={`mt-10 ${perfumeGrid}`}>
             {similar.map((s, i) => (
-              <PerfumeCard key={s.id} perfume={s} from="similar" position={i + 1}>
+              <PerfumeCard key={s.id} perfume={s} from="similar" position={i + 1} firstNotes={s.overlapNotes}>
                 <p className="mt-2 text-sm text-muted-foreground">{s.reason}</p>
               </PerfumeCard>
             ))}

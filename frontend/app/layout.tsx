@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Gowun_Batang } from "next/font/google";
 import Link from "next/link";
+import { MainNav } from "@/components/main-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { HeaderIcons } from "@/components/user-menu";
 import { cn, pageBox } from "@/lib/utils";
@@ -23,14 +24,14 @@ const iconLink = "flex size-11 items-center justify-center";
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className={`h-full antialiased ${batang.variable}`}>
-      <body className="flex min-h-full flex-col font-sans">
+      <body className="mx-auto flex min-h-full w-full max-w-(--page-max) flex-col font-sans">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:border focus:border-foreground focus:bg-white focus:px-4 focus:py-2"
         >
           본문으로 건너뛰기
         </a>
-        {/* 왼쪽 검색, 가운데 로고, 오른쪽 찜과 로그인. 메뉴는 로고 아래 한 줄 */}
+        {/* 왼쪽 검색, 가운데 로고, 오른쪽 찜과 로그인. 메뉴는 로고 아래 한 줄 (MainNav) */}
         <header className="text-center">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center px-2.5 pt-3 sm:px-8 sm:pt-5">
             <Link href="/perfumes" aria-label="향수 검색" className={`${iconLink} justify-self-start`}>
@@ -44,17 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <HeaderIcons className="justify-self-end" />
           </div>
-          <nav aria-label="주 메뉴" className="flex justify-center gap-[26px] pt-2 pb-3 text-[15.5px] font-light sm:gap-11 sm:pt-3 sm:pb-5 sm:text-[17px]">
-            <Link href="/taste" className="py-2.5 hover:underline hover:underline-offset-4">
-              취향 테스트
-            </Link>
-            <Link href="/perfumes" className="py-2.5 hover:underline hover:underline-offset-4">
-              향수 찾기
-            </Link>
-            <Link href="/#gift" className="py-2.5 hover:underline hover:underline-offset-4">
-              선물하기
-            </Link>
-          </nav>
+          <MainNav />
         </header>
         {/* 페이지 맨 바깥에 data-bleed가 있으면 가운데 정렬 틀을 풀고 화면 끝까지 쓴다 (메인 화면) */}
         <main

@@ -21,11 +21,16 @@ const FEELS: Record<string, [string, string]> = {
   amber: ["은은하게 달고", "은은하게 단"], smoky: ["스모키하고", "스모키한"], clean: ["깨끗하고", "깨끗한"],
   salty: ["짭짤하고", "짭짤한"], leathery: ["가죽 향이 나고", "가죽 향이 나는"], rich: ["진하고", "진한"],
 };
+/** 향 느낌을 꾸미는 말 (예: fresh → 산뜻한). 모르는 값은 그대로 */
+export const feelWord = (code: string) => FEELS[code]?.[1] ?? code;
 const SEASON: Record<string, string> = { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
 const TIME: Record<string, string> = { day: "낮", evening: "저녁", night: "밤" };
 const inOrder = (map: Record<string, string>, codes: string[]) =>
   Object.keys(map).filter((k) => codes.includes(k)).map((k) => map[k]);
 const list = (l: string[]) => (l.length > 2 ? `${l.slice(0, -1).join(", ")}, ${l[l.length - 1]}` : pair(l));
+
+/** 예) ["베르가못", "재스민"] → "베르가못과 재스민이 들어 있어요." 재료가 없으면 빈 문자열 */
+export const ingredientSentence = (names: string[]) => (names.length ? `${iga(list(names))} 들어 있어요.` : "");
 
 export type SummaryInput = { notes: NoteTiers; character: string[]; seasons: string[]; timesOfDay: string[] };
 

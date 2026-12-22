@@ -27,13 +27,6 @@ export const SEASONS: { code: string; label: string }[] = [
 
 const TIMES: Record<string, string> = { day: "낮", evening: "저녁", night: "밤" };
 
-const CHARACTERS: Record<string, string> = {
-  floral: "플로럴", creamy: "크리미", fresh: "프레시", citrusy: "시트러스", sweet: "달콤한",
-  warm: "따뜻한", powdery: "파우더리", spicy: "스파이시", earthy: "흙내음", fruity: "프루티",
-  woody: "우디", green: "그린", herbal: "허브", resinous: "레진", rich: "풍부한",
-  musky: "머스키", amber: "앰버", salty: "짭짤한", smoky: "스모키", leathery: "레더", clean: "깨끗한",
-};
-
 // 모르는 값은 원래 영어 그대로 보여준다.
 export const seasonLabel = (code: string) => SEASONS.find((s) => s.code === code)?.label ?? code;
 // 데이터 순서와 상관없이 봄→겨울 순서로 (모르는 값은 뒤로)
@@ -44,7 +37,6 @@ const rank = (code: string) => {
   return i < 0 ? SEASONS.length : i;
 };
 export const timeLabel = (code: string) => TIMES[code] ?? code;
-export const characterLabel = (code: string) => CHARACTERS[code] ?? code;
 
 // 향수 종류(농도). DB에 있는 값만 옮기고, 모르는 값은 그대로 보여준다.
 const CONCENTRATIONS: Record<string, string> = {

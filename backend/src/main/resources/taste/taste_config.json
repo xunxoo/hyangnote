@@ -209,7 +209,7 @@
         0.010417,
         0.025,
         0.014583,
-        0.0,
+        -0.0,
         0.016667,
         0.0125,
         0.075,
@@ -403,8 +403,8 @@
           "concentration": ""
         },
         {
-          "brand": "James Heeley",
-          "name": "Cardinal",
+          "brand": "Maison Francis Kurkdjian",
+          "name": "Grand Soir",
           "concentration": "EDP"
         }
       ],

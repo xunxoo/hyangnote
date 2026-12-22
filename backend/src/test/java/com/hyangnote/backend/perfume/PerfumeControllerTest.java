@@ -40,7 +40,7 @@ class PerfumeControllerTest {
     void 목록을_페이지로_돌려준다_기본값은_0페이지_20개() throws Exception {
         given(perfumeService.search(null, null, null, null, false, 0, 20)).willReturn(new PageResponse<>(List.of(
                 new PerfumeSummary(1L, "테스트브랜드", "향수A", "EDP", 2020, "우디", "Wood & Root", "테스트 브랜드", "향수 에이", 7L,
-                        List.of("만다린", "네롤리", "머스크"))),
+                        List.of("만다린", "네롤리", "머스크"), "꽃향기가 나고 부드러워요.")),
                 0, 20, 1, 1));
 
         mockMvc.perform(get("/api/perfumes"))
@@ -48,6 +48,7 @@ class PerfumeControllerTest {
                 .andExpect(jsonPath("$.content[0].id").value(1))
                 .andExpect(jsonPath("$.content[0].brand").value("테스트브랜드"))
                 .andExpect(jsonPath("$.content[0].name").value("향수A"))
+                .andExpect(jsonPath("$.content[0].feel").value("꽃향기가 나고 부드러워요."))
                 .andExpect(jsonPath("$.content[0].family").value("우디"))
                 .andExpect(jsonPath("$.content[0].familyCode").value("Wood & Root"))
                 .andExpect(jsonPath("$.content[0].brandKo").value("테스트 브랜드"))

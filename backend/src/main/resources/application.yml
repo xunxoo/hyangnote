@@ -62,12 +62,13 @@ app:
     base-url: https://generativelanguage.googleapis.com/v1beta
     connect-timeout: 2s
     timeout: 8s                               # 답을 다 받을 때까지. 넘으면 변환표로 고른다
-    visitor-daily-limit: 20                   # 방문자 한 명당 하루 상담 수. 넘으면 429
+    visitor-daily-limit: 20                   # 방문자 한 명당 하루 상담 수(문장이 있는 요청). 넘으면 429
+    repick-daily-limit: 200                   # 방문자 한 명당 하루 조건만으로 다시 고르기 수 (Gemini 없음). 넘으면 429
     gemini-daily-limit: 450                   # 서버 전체 하루 Gemini 호출 수 (무료 한도 약 500). 넘으면 변환표로
     rate-limit-pause: 10m                     # Gemini 429를 받으면 이 시간 동안 부르지 않는다
     cache-days: 30                            # 같은 문장의 Gemini 답을 다시 쓰는 기간
     log-retention-days: 90                    # 상담 기록 보관 기간. 매일 새벽 4시 10분에 지난 기록 삭제 (ConsultCleanup)
-    pool: data/consult_pool.csv               # 상담이 추천에 쓰는 향수와 성별 (인기 상위 500 + 한국에서 유명한 것)
+    pool: data/consult_pool.csv               # 향수마다 성별, 먼저 추천 표시, 직접 고친 주된 향
 
 # 향 상담의 Gemini API 키. application-secret.yml의 gemini.api-key 또는 환경변수 GEMINI_API_KEY.
 # 비어 있어도 서버는 켜지고, 변환표(analysis/gift_scent_map.json 복사본)로만 고른다

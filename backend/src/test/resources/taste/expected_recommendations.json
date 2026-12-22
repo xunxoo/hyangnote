@@ -15,64 +15,64 @@
     "type": "woody",
     "recommendations": [
       {
-        "brand": "Narciso Rodriguez",
-        "name": "For Him Bleu Noir",
-        "concentration": "EDT",
-        "score": 0.8887890716946641
-      },
-      {
-        "brand": "Tom Ford",
-        "name": "Bois Pacifique",
+        "brand": "Azzaro",
+        "name": "Wanted by Night",
         "concentration": "EDP",
-        "score": 0.8775620836454474
+        "score": 0.754803091858961
       },
       {
-        "brand": "Bvlgari",
-        "name": "Man Glacial Essence",
-        "concentration": "EDP",
-        "score": 0.8435484192665834
+        "brand": "Azzaro",
+        "name": "The Most Wanted Parfum",
+        "concentration": "Parfum",
+        "score": 0.7542959818981649
       },
       {
-        "brand": "Acqua di Parma",
-        "name": "Buongiorno Buonanotte",
-        "concentration": "EDP",
-        "score": 0.8338147846154726
-      },
-      {
-        "brand": "Ajmal",
-        "name": "Amber Santal",
-        "concentration": "EDP",
-        "score": 0.831139075259544
-      },
-      {
-        "brand": "Memo Paris",
-        "name": "Cappadocia",
-        "concentration": "EDP",
-        "score": 0.8226760294712434
-      },
-      {
-        "brand": "Juliette Has a Gun",
-        "name": "Ode to Dullness",
-        "concentration": "EDP",
-        "score": 0.8133677557731025
-      },
-      {
-        "brand": "Fugazzi",
-        "name": "Angel Dust",
+        "brand": "Nishane",
+        "name": "Ani",
         "concentration": "Extrait",
-        "score": 0.8005119942180103
+        "score": 0.7538337729039291
+      },
+      {
+        "brand": "Escentric Molecules",
+        "name": "Escentric 03",
+        "concentration": "EDT",
+        "score": 0.7370765697420585
+      },
+      {
+        "brand": "Dior",
+        "name": "Sauvage Elixir",
+        "concentration": "Elixir",
+        "score": 0.7364271204110061
+      },
+      {
+        "brand": "Maison Margiela Fragrances",
+        "name": "Replica By the Fireplace",
+        "concentration": "EDT",
+        "score": 0.7333975184590714
       },
       {
         "brand": "Kilian Paris",
-        "name": "Straight to Heaven",
+        "name": "Sacred Wood",
         "concentration": "EDP",
-        "score": 0.7734930471331307
+        "score": 0.7281415562486154
       },
       {
-        "brand": "Ajmal",
-        "name": "Amber Wood",
+        "brand": "Gucci",
+        "name": "Memoire d'une Odeur",
         "concentration": "EDP",
-        "score": 0.7718307322761915
+        "score": 0.7219209059056664
+      },
+      {
+        "brand": "Etat Libre d'Orange",
+        "name": "Remarkable People",
+        "concentration": "",
+        "score": 0.7186631192633144
+      },
+      {
+        "brand": "Le Labo",
+        "name": "Rose 31",
+        "concentration": "EDP",
+        "score": 0.6943907475003446
       }
     ]
   },
@@ -92,51 +92,15 @@
     "type": "herbal",
     "recommendations": [
       {
-        "brand": "Acqua di Parma",
-        "name": "Buongiorno",
-        "concentration": "EDP",
-        "score": 0.9142204643241034
-      },
-      {
-        "brand": "Diptyque",
-        "name": "L'Eau des Hesperides",
-        "concentration": "EDT",
-        "score": 0.8893583022500489
-      },
-      {
         "brand": "Bvlgari",
         "name": "Aqva Pour Homme",
         "concentration": "EDT",
         "score": 0.8684534720412118
       },
       {
-        "brand": "Acqua di Parma",
-        "name": "Arancia Di Capri La Riserva",
-        "concentration": "EDP",
-        "score": 0.8622802773209188
-      },
-      {
-        "brand": "Armaf",
-        "name": "Odyssey Aqua",
-        "concentration": "EDP",
-        "score": 0.8605601643351621
-      },
-      {
-        "brand": "Armaf",
-        "name": "Tres Nuit Lyric Man",
-        "concentration": "",
-        "score": 0.8426543665657463
-      },
-      {
         "brand": "Giorgio Armani",
         "name": "Acqua di Gio Parfum",
         "concentration": "Parfum",
-        "score": 0.8395423941306809
-      },
-      {
-        "brand": "Montblanc",
-        "name": "Legend Red",
-        "concentration": "EDP",
         "score": 0.8395423941306809
       },
       {
@@ -150,6 +114,42 @@
         "name": "Armani Code",
         "concentration": "EDP",
         "score": 0.8243377641325356
+      },
+      {
+        "brand": "Parfums de Marly",
+        "name": "Sedley",
+        "concentration": "EDP",
+        "score": 0.8203728084825488
+      },
+      {
+        "brand": "Acqua di Parma",
+        "name": "Colonia",
+        "concentration": "Cologne",
+        "score": 0.8112315034926914
+      },
+      {
+        "brand": "Santa Maria Novella",
+        "name": "Acqua della Regina",
+        "concentration": "Cologne",
+        "score": 0.7719331398479041
+      },
+      {
+        "brand": "Hugo Boss",
+        "name": "Boss Bottled Infinite",
+        "concentration": "EDP",
+        "score": 0.7570317126772048
+      },
+      {
+        "brand": "Acqua di Parma",
+        "name": "Mandarino Di Sicilia",
+        "concentration": "EDT",
+        "score": 0.756409775264032
+      },
+      {
+        "brand": "Annick Goutal",
+        "name": "Eau d'Hadrien",
+        "concentration": "",
+        "score": 0.7543353309333524
       }
     ]
   },
@@ -169,12 +169,6 @@
     "type": "spicy",
     "recommendations": [
       {
-        "brand": "Atelier des Ors",
-        "name": "Lune Feline",
-        "concentration": "EDP",
-        "score": 0.9239403676209146
-      },
-      {
         "brand": "Yves Saint Laurent",
         "name": "Babycat",
         "concentration": "EDP",
@@ -187,46 +181,52 @@
         "score": 0.8748414788300712
       },
       {
-        "brand": "Lattafa",
-        "name": "Oud Mood Elixir",
-        "concentration": "EDP",
-        "score": 0.8622373828193931
+        "brand": "Lacoste",
+        "name": "L.12.12 Rouge",
+        "concentration": "EDT",
+        "score": 0.7897968237869294
       },
       {
-        "brand": "Penhaligon's",
-        "name": "Changing Constance Intense",
+        "brand": "Dior",
+        "name": "Sauvage Eau de Parfum",
         "concentration": "EDP",
-        "score": 0.8503067288898613
+        "score": 0.7885587673626285
       },
       {
-        "brand": "Frédéric Malle",
-        "name": "Northern Love",
+        "brand": "Diptyque",
+        "name": "Volutes",
         "concentration": "EDP",
-        "score": 0.8500189253242645
+        "score": 0.7831405299325706
       },
       {
         "brand": "Maison Margiela Fragrances",
-        "name": "Autumn Vibes",
+        "name": "Replica By the Fireplace",
         "concentration": "EDT",
-        "score": 0.8454781597602876
+        "score": 0.7724171060893302
       },
       {
-        "brand": "Afnan",
-        "name": "9 PM Elixir",
+        "brand": "Azzaro",
+        "name": "The Most Wanted Parfum",
+        "concentration": "Parfum",
+        "score": 0.7712314229645785
+      },
+      {
+        "brand": "Amouage",
+        "name": "Honour Man",
+        "concentration": "",
+        "score": 0.7682509655246831
+      },
+      {
+        "brand": "Parfums de Marly",
+        "name": "Herod",
         "concentration": "EDP",
-        "score": 0.8345996648814088
+        "score": 0.7670077916690591
       },
       {
-        "brand": "Lattafa",
-        "name": "Hayaati",
-        "concentration": "EDP",
-        "score": 0.8213268657942797
-      },
-      {
-        "brand": "Ralph Lauren",
-        "name": "Polo Double Black",
-        "concentration": "EDT",
-        "score": 0.8081240731495237
+        "brand": "Nishane",
+        "name": "Ani",
+        "concentration": "Extrait",
+        "score": 0.7632322156211157
       }
     ]
   },
@@ -264,28 +264,10 @@
         "score": 0.888591480297797
       },
       {
-        "brand": "Taylor Swift",
-        "name": "Wonderstruck",
-        "concentration": "EDP",
-        "score": 0.8722346332607207
-      },
-      {
         "brand": "Maison Margiela Fragrances",
         "name": "Replica Springtime in a Park",
         "concentration": "EDT",
         "score": 0.8698332790733687
-      },
-      {
-        "brand": "Lalique",
-        "name": "Amethyst",
-        "concentration": "EDP",
-        "score": 0.8670443334888555
-      },
-      {
-        "brand": "Afnan",
-        "name": "La Fleur Bouquet",
-        "concentration": "EDP",
-        "score": 0.8558772027452091
       },
       {
         "brand": "Diptyque",
@@ -294,16 +276,34 @@
         "score": 0.8506714805459923
       },
       {
-        "brand": "Kayali",
-        "name": "Eden Juicy Apple",
+        "brand": "Michael Kors",
+        "name": "Sexy Ruby",
         "concentration": "EDP",
-        "score": 0.8495194669913406
+        "score": 0.8380351998630795
       },
       {
-        "brand": "Armaf",
-        "name": "Odyssey Li'chi Lush",
+        "brand": "Versace",
+        "name": "Bright Crystal Absolu",
         "concentration": "EDP",
-        "score": 0.8455395659009994
+        "score": 0.8281275251824072
+      },
+      {
+        "brand": "Kenzo",
+        "name": "Flower by Kenzo Poppy Bouquet",
+        "concentration": "EDP",
+        "score": 0.8100230893450464
+      },
+      {
+        "brand": "Chloé",
+        "name": "Chloé Eau de Parfum",
+        "concentration": "EDP",
+        "score": 0.8093711476969121
+      },
+      {
+        "brand": "Bvlgari",
+        "name": "Omnia Coral",
+        "concentration": "EDT",
+        "score": 0.7939132114786152
       }
     ]
   },
@@ -323,40 +323,10 @@
     "type": "resinous",
     "recommendations": [
       {
-        "brand": "Atelier des Ors",
-        "name": "Lune Feline",
-        "concentration": "EDP",
-        "score": 0.9068587073208364
-      },
-      {
-        "brand": "Memo Paris",
-        "name": "Cappadocia",
-        "concentration": "EDP",
-        "score": 0.8945597571211565
-      },
-      {
-        "brand": "Amouage",
-        "name": "Lineage",
-        "concentration": "EDP",
-        "score": 0.8494766548844013
-      },
-      {
-        "brand": "Diptyque",
-        "name": "Lunamaris",
-        "concentration": "EDP",
-        "score": 0.8458616047216766
-      },
-      {
         "brand": "Viktor&Rolf",
         "name": "Spicebomb Extreme",
         "concentration": "EDP",
         "score": 0.8335843607924999
-      },
-      {
-        "brand": "Frédéric Malle",
-        "name": "Northern Love",
-        "concentration": "EDP",
-        "score": 0.8255282322509203
       },
       {
         "brand": "Diptyque",
@@ -365,22 +335,52 @@
         "score": 0.8244152549562043
       },
       {
-        "brand": "Afnan",
-        "name": "9 PM Elixir",
-        "concentration": "EDP",
-        "score": 0.8033976705646065
+        "brand": "Maison Margiela Fragrances",
+        "name": "Replica By the Fireplace",
+        "concentration": "EDT",
+        "score": 0.7406623038832598
       },
       {
-        "brand": "Lattafa",
-        "name": "Hayaati",
+        "brand": "Bvlgari",
+        "name": "Man In Black",
         "concentration": "EDP",
-        "score": 0.7798506472954312
+        "score": 0.72385348158502
       },
       {
-        "brand": "Creed",
-        "name": "Centaurus",
+        "brand": "Dior",
+        "name": "Poison",
+        "concentration": "EDT",
+        "score": 0.7221256084141936
+      },
+      {
+        "brand": "Tom Ford",
+        "name": "Rose Prick",
         "concentration": "EDP",
-        "score": 0.778679780032828
+        "score": 0.7079767238916888
+      },
+      {
+        "brand": "Etat Libre d'Orange",
+        "name": "Remarkable People",
+        "concentration": "",
+        "score": 0.6918632846038936
+      },
+      {
+        "brand": "Nishane",
+        "name": "Ani",
+        "concentration": "Extrait",
+        "score": 0.6784600286239681
+      },
+      {
+        "brand": "Azzaro",
+        "name": "Wanted by Night",
+        "concentration": "EDP",
+        "score": 0.674134923862698
+      },
+      {
+        "brand": "Le Labo",
+        "name": "Rose 31",
+        "concentration": "EDP",
+        "score": 0.6716215824851978
       }
     ]
   },
@@ -400,64 +400,64 @@
     "type": "sweet",
     "recommendations": [
       {
-        "brand": "Armaf",
-        "name": "Odyssey Black Forest",
-        "concentration": "EDP",
-        "score": 0.902167051712142
-      },
-      {
-        "brand": "Juliette Has a Gun",
-        "name": "Banana Rush",
-        "concentration": "EDP",
-        "score": 0.8921180460284772
-      },
-      {
-        "brand": "Juliette Has a Gun",
-        "name": "Miami Shake",
-        "concentration": "EDP",
-        "score": 0.8921180460284772
-      },
-      {
-        "brand": "Boadicea the Victorious",
-        "name": "Bodacious",
-        "concentration": "EDP",
-        "score": 0.8917650674825084
-      },
-      {
-        "brand": "Carolina Herrera",
-        "name": "Very Good Girl Elixir",
-        "concentration": "EDP",
-        "score": 0.8884598665700539
-      },
-      {
-        "brand": "Pantheon Roma",
-        "name": "A",
-        "concentration": "",
-        "score": 0.8848987406518583
-      },
-      {
         "brand": "Chloé",
         "name": "Nomade Jasmin Naturel",
         "concentration": "EDP",
         "score": 0.8739729761681218
       },
       {
-        "brand": "Dior",
-        "name": "Hypnotic Poison Eau de Parfum",
+        "brand": "Sol de Janeiro",
+        "name": "Cheirosa 62",
         "concentration": "EDP",
-        "score": 0.8739729761681218
+        "score": 0.8566334959979387
       },
       {
-        "brand": "Dolce&Gabbana",
-        "name": "Devotion Intense, .",
+        "brand": "Jimmy Choo",
+        "name": "I Want Choo Forever",
         "concentration": "EDP",
-        "score": 0.8739729761681218
+        "score": 0.8564301145615913
       },
       {
-        "brand": "Juicy Couture",
-        "name": "Viva La Juicy Gold Couture",
+        "brand": "Carolina Herrera",
+        "name": "Good Girl",
         "concentration": "EDP",
-        "score": 0.8738659687548638
+        "score": 0.8536160567817894
+      },
+      {
+        "brand": "Valentino",
+        "name": "Born in Roma Extradose",
+        "concentration": "EDP",
+        "score": 0.8475881354141946
+      },
+      {
+        "brand": "Lancôme",
+        "name": "La Vie Est Belle",
+        "concentration": "EDP",
+        "score": 0.838105065811102
+      },
+      {
+        "brand": "Zadig & Voltaire",
+        "name": "This is Her!",
+        "concentration": "EDP",
+        "score": 0.8258846125217387
+      },
+      {
+        "brand": "Mugler",
+        "name": "Womanity",
+        "concentration": "EDP",
+        "score": 0.8186552005935982
+      },
+      {
+        "brand": "Kilian Paris",
+        "name": "Intoxicated",
+        "concentration": "EDP",
+        "score": 0.81540443746798
+      },
+      {
+        "brand": "Davidoff",
+        "name": "Run Wild",
+        "concentration": "EDP",
+        "score": 0.7987568516398398
       }
     ]
   },
@@ -483,46 +483,10 @@
         "score": 0.9009919701583486
       },
       {
-        "brand": "Etro",
-        "name": "Vicolo Fiori",
-        "concentration": "EDT",
-        "score": 0.8913538079904652
-      },
-      {
         "brand": "Burberry",
         "name": "My Burberry Blush",
         "concentration": "EDP",
         "score": 0.8912803884967408
-      },
-      {
-        "brand": "Taylor Swift",
-        "name": "Wonderstruck",
-        "concentration": "EDP",
-        "score": 0.8643208932109823
-      },
-      {
-        "brand": "Ariana Grande",
-        "name": "Ari",
-        "concentration": "EDP",
-        "score": 0.8599586138299669
-      },
-      {
-        "brand": "Afnan",
-        "name": "Turathi Red",
-        "concentration": "",
-        "score": 0.8583896752584829
-      },
-      {
-        "brand": "Versace",
-        "name": "Red Jeans",
-        "concentration": "EDT",
-        "score": 0.8573755607123963
-      },
-      {
-        "brand": "Parfums de Marly",
-        "name": "Cassili",
-        "concentration": "EDP",
-        "score": 0.856621207586421
       },
       {
         "brand": "Dior",
@@ -531,10 +495,46 @@
         "score": 0.8553190694562623
       },
       {
-        "brand": "Lalique",
-        "name": "Amethyst",
+        "brand": "Chloé",
+        "name": "Chloé Eau de Parfum",
         "concentration": "EDP",
-        "score": 0.8497125681364668
+        "score": 0.8496350586140624
+      },
+      {
+        "brand": "Diptyque",
+        "name": "Eau Rose",
+        "concentration": "EDT",
+        "score": 0.8442860744106402
+      },
+      {
+        "brand": "Salvatore Ferragamo",
+        "name": "Attimo",
+        "concentration": "EDP",
+        "score": 0.8240098816043678
+      },
+      {
+        "brand": "Maison Margiela Fragrances",
+        "name": "Replica Springtime in a Park",
+        "concentration": "EDT",
+        "score": 0.8234235014797763
+      },
+      {
+        "brand": "Versace",
+        "name": "Bright Crystal Absolu",
+        "concentration": "EDP",
+        "score": 0.8234235014797763
+      },
+      {
+        "brand": "Issey Miyake",
+        "name": "Pleats Please",
+        "concentration": "EDT",
+        "score": 0.8184023213424867
+      },
+      {
+        "brand": "Carolina Herrera",
+        "name": "La Bomba",
+        "concentration": "EDP",
+        "score": 0.8102296719650219
       }
     ]
   },
@@ -554,52 +554,16 @@
     "type": "creamy",
     "recommendations": [
       {
-        "brand": "Armaf",
-        "name": "Odyssey Li'chi Lush",
-        "concentration": "EDP",
-        "score": 0.9268980264201729
-      },
-      {
         "brand": "Carolina Herrera",
         "name": "La Bomba",
         "concentration": "EDP",
         "score": 0.9231637204618607
       },
       {
-        "brand": "Armaf",
-        "name": "Vanity Femme Essence Woman",
-        "concentration": "",
-        "score": 0.9061932777965972
-      },
-      {
         "brand": "Lancôme",
         "name": "Poême",
         "concentration": "EDP",
         "score": 0.8994206130899809
-      },
-      {
-        "brand": "Lattafa",
-        "name": "Fakhar Rose",
-        "concentration": "EDP",
-        "score": 0.8892951173560891
-      },
-      {
-        "brand": "Guerlain",
-        "name": "Cruel Gardénia",
-        "concentration": "EDP",
-        "score": 0.8746789499716394
-      },
-      {
-        "brand": "Rabanne",
-        "name": "Lady Million Empire",
-        "concentration": "EDP",
-        "score": 0.872151298988143
-      },
-      {
-        "brand": "Beyoncé",
-        "name": "Heat",
-        "concentration": "EDP",
-        "score": 0.8689803183919964
       },
       {
         "brand": "Marc Jacobs",
@@ -612,6 +576,42 @@
         "name": "Atomic Rose",
         "concentration": "EDP",
         "score": 0.8484222857343334
+      },
+      {
+        "brand": "Creed",
+        "name": "Wind Flowers",
+        "concentration": "EDP",
+        "score": 0.8447215170366826
+      },
+      {
+        "brand": "Yves Saint Laurent",
+        "name": "Libre Intense",
+        "concentration": "EDP",
+        "score": 0.8366468693447486
+      },
+      {
+        "brand": "Gucci",
+        "name": "Gucci Flora Gorgeous Magnolia",
+        "concentration": "EDP",
+        "score": 0.8342690021637252
+      },
+      {
+        "brand": "Dior",
+        "name": "J'adore",
+        "concentration": "EDP",
+        "score": 0.8312232823256754
+      },
+      {
+        "brand": "Gucci",
+        "name": "Flora Gorgeous Gardenia",
+        "concentration": "EDP",
+        "score": 0.8301737381639666
+      },
+      {
+        "brand": "Salvatore Ferragamo",
+        "name": "Signorina Misteriosa",
+        "concentration": "EDP",
+        "score": 0.8269758159773221
       }
     ]
   },
@@ -643,52 +643,52 @@
         "score": 0.8872460778400615
       },
       {
-        "brand": "Atelier des Ors",
-        "name": "Riviera Sunrise",
-        "concentration": "EDP",
-        "score": 0.8735273980073444
+        "brand": "Nishane",
+        "name": "Wūlóng Chá",
+        "concentration": "Extrait",
+        "score": 0.8061215902896081
+      },
+      {
+        "brand": "Initio Parfums Prives",
+        "name": "Musk Therapy",
+        "concentration": "Extrait",
+        "score": 0.7995027249197653
+      },
+      {
+        "brand": "Penhaligon's",
+        "name": "Luna",
+        "concentration": "EDT",
+        "score": 0.7978165358924327
+      },
+      {
+        "brand": "Nina Ricci",
+        "name": "Nina",
+        "concentration": "EDT",
+        "score": 0.7926346163381285
       },
       {
         "brand": "Acqua di Parma",
-        "name": "Arancia Di Capri La Riserva",
-        "concentration": "EDP",
-        "score": 0.8718696452066061
+        "name": "Blu Mediterraneo Arancia di Capri",
+        "concentration": "EDT",
+        "score": 0.7797969286276921
       },
       {
         "brand": "Dior",
-        "name": "Homme Cologne",
-        "concentration": "",
-        "score": 0.8396405718446907
-      },
-      {
-        "brand": "Armaf",
-        "name": "Beau Acute Men",
-        "concentration": "",
-        "score": 0.826559721059769
-      },
-      {
-        "brand": "Diptyque",
-        "name": "L'Eau des Hesperides",
+        "name": "Eau Sauvage",
         "concentration": "EDT",
-        "score": 0.8227122109437102
+        "score": 0.7743914433261936
       },
       {
-        "brand": "Creed",
-        "name": "Neroli Sauvage",
-        "concentration": "",
-        "score": 0.8214414922942324
-      },
-      {
-        "brand": "Creed",
-        "name": "Pure White Cologne",
-        "concentration": "",
-        "score": 0.8192592050622962
-      },
-      {
-        "brand": "Atelier Cologne",
-        "name": "Pacific Lime",
+        "brand": "Giorgio Armani",
+        "name": "Acqua di Giò",
         "concentration": "EDP",
-        "score": 0.8174123553600232
+        "score": 0.7738954135856879
+      },
+      {
+        "brand": "Creed",
+        "name": "Silver Mountain Water",
+        "concentration": "EDP",
+        "score": 0.7702377864402457
       }
     ]
   },
@@ -708,52 +708,10 @@
     "type": "floral",
     "recommendations": [
       {
-        "brand": "Pantheon Roma",
-        "name": "Così Blu",
-        "concentration": "",
-        "score": 0.9407334991763022
-      },
-      {
         "brand": "Moschino",
         "name": "Toy Boy",
         "concentration": "EDP",
         "score": 0.8461747318147997
-      },
-      {
-        "brand": "Zoologist Perfumes",
-        "name": "Tyrannosaurus Rex",
-        "concentration": "",
-        "score": 0.8375129613674058
-      },
-      {
-        "brand": "Creed",
-        "name": "Queen of Silk",
-        "concentration": "EDP",
-        "score": 0.8327807018654122
-      },
-      {
-        "brand": "Guerlain",
-        "name": "Santal Royal",
-        "concentration": "EDP",
-        "score": 0.8273290822896185
-      },
-      {
-        "brand": "Narciso Rodriguez",
-        "name": "Cristal",
-        "concentration": "EDP",
-        "score": 0.8234497334952953
-      },
-      {
-        "brand": "Amouage",
-        "name": "Opus I",
-        "concentration": "EDP",
-        "score": 0.8231368795050965
-      },
-      {
-        "brand": "Armaf",
-        "name": "Odyssey Homme",
-        "concentration": "EDP",
-        "score": 0.8230914937140583
       },
       {
         "brand": "Tom Ford",
@@ -762,10 +720,52 @@
         "score": 0.8223037388979423
       },
       {
-        "brand": "Stéphane Humbert Lucas 777",
-        "name": "Crying of Evil",
+        "brand": "Amouage",
+        "name": "Guidance",
         "concentration": "EDP",
-        "score": 0.8137697673268548
+        "score": 0.813674411826129
+      },
+      {
+        "brand": "Issey Miyake",
+        "name": "A Drop d'Issey",
+        "concentration": "EDP",
+        "score": 0.8130978989335964
+      },
+      {
+        "brand": "Lancôme",
+        "name": "Miracle",
+        "concentration": "EDP",
+        "score": 0.8051645482831165
+      },
+      {
+        "brand": "Diptyque",
+        "name": "Do Son",
+        "concentration": "EDP",
+        "score": 0.8020382768100905
+      },
+      {
+        "brand": "Nina Ricci",
+        "name": "L'Extase",
+        "concentration": "EDP",
+        "score": 0.8013525085838531
+      },
+      {
+        "brand": "Maison Francis Kurkdjian",
+        "name": "Baccarat Rouge 540",
+        "concentration": "EDP",
+        "score": 0.7834617445306417
+      },
+      {
+        "brand": "Salvatore Ferragamo",
+        "name": "Attimo",
+        "concentration": "EDP",
+        "score": 0.7790880242756913
+      },
+      {
+        "brand": "Cacharel",
+        "name": "Noa",
+        "concentration": "EDT",
+        "score": 0.776861713110203
       }
     ]
   },
@@ -785,64 +785,64 @@
     "type": "fruity",
     "recommendations": [
       {
-        "brand": "Tiziana Terenzi",
-        "name": "Orza",
-        "concentration": "Extrait",
-        "score": 0.8688592178703844
-      },
-      {
-        "brand": "Kajal",
-        "name": "Lamar",
-        "concentration": "EDP",
-        "score": 0.8666028232376708
-      },
-      {
         "brand": "Davidoff",
         "name": "Cool Water Woman",
         "concentration": "EDT",
         "score": 0.8610743807737944
       },
       {
-        "brand": "Armaf",
-        "name": "Le Parfait Azure Femme",
-        "concentration": "EDP",
-        "score": 0.857399976826656
+        "brand": "Maison Margiela Fragrances",
+        "name": "Replica Springtime in a Park",
+        "concentration": "EDT",
+        "score": 0.8363667424083923
       },
       {
-        "brand": "Taylor Swift",
-        "name": "Wonderstruck",
+        "brand": "Nina Ricci",
+        "name": "L'Extase",
         "concentration": "EDP",
-        "score": 0.8567380671556234
+        "score": 0.8348104878142654
       },
       {
-        "brand": "Lalique",
-        "name": "Amethyst",
+        "brand": "Salvatore Ferragamo",
+        "name": "Signorina",
         "concentration": "EDP",
-        "score": 0.856532272642748
+        "score": 0.8345338393336894
+      },
+      {
+        "brand": "Diptyque",
+        "name": "Eau Rose",
+        "concentration": "EDT",
+        "score": 0.8314854631725803
+      },
+      {
+        "brand": "Kenzo",
+        "name": "Flower by Kenzo",
+        "concentration": "EDP",
+        "score": 0.824379386741684
       },
       {
         "brand": "Carolina Herrera",
-        "name": "212 VIP Rosé",
+        "name": "La Bomba",
         "concentration": "EDP",
-        "score": 0.8536128647213939
+        "score": 0.809572354107128
       },
       {
-        "brand": "Tiziana Terenzi",
-        "name": "Halley",
-        "concentration": "Extrait",
-        "score": 0.8485613392502509
+        "brand": "Versace",
+        "name": "Crystal Noir",
+        "concentration": "Parfum",
+        "score": 0.789472632565305
       },
       {
-        "brand": "Afnan",
-        "name": "Modest Deux",
+        "brand": "Narciso Rodriguez",
+        "name": "For Her",
+        "concentration": "EDT",
+        "score": 0.7851202479130912
+      },
+      {
+        "brand": "Versace",
+        "name": "Bright Crystal Absolu",
         "concentration": "EDP",
-        "score": 0.8427266824968238
-      },
-      {
-        "brand": "Armaf",
-        "name": "Skye pour Femme Woman",
-        "concentration": "",
-        "score": 0.8414801380916495
+        "score": 0.7847555580408279
       }
     ]
   },
@@ -862,64 +862,64 @@
     "type": "sweet",
     "recommendations": [
       {
-        "brand": "Ariana Grande",
-        "name": "R.E.M.",
-        "concentration": "",
-        "score": 0.8245846220034679
-      },
-      {
-        "brand": "Armaf",
-        "name": "Delights Dubai Delicacy Cotton Candy",
-        "concentration": "",
-        "score": 0.8192657462365436
-      },
-      {
-        "brand": "Boadicea the Victorious",
-        "name": "Bodacious",
-        "concentration": "EDP",
-        "score": 0.818253780026404
-      },
-      {
         "brand": "Cacharel",
         "name": "Noa",
         "concentration": "EDT",
         "score": 0.812918941181408
       },
       {
-        "brand": "Armaf",
-        "name": "Le Parfait Mon Amour",
-        "concentration": "",
-        "score": 0.8109785541756976
-      },
-      {
-        "brand": "Ajmal",
-        "name": "Evoke Red Edition Her",
-        "concentration": "EDP",
-        "score": 0.7966681936999354
-      },
-      {
-        "brand": "Amouage",
-        "name": "Guidance 46",
-        "concentration": "Extrait",
-        "score": 0.7864288369592383
-      },
-      {
-        "brand": "Pantheon Roma",
-        "name": "A",
-        "concentration": "",
-        "score": 0.7861192533259347
-      },
-      {
-        "brand": "Juicy Couture",
-        "name": "Viva La Juicy Gold Couture",
-        "concentration": "EDP",
-        "score": 0.7859537745903707
-      },
-      {
         "brand": "Issey Miyake",
         "name": "A Drop d'Issey",
         "concentration": "EDP",
         "score": 0.7831755595902786
+      },
+      {
+        "brand": "Etat Libre d'Orange",
+        "name": "Dangerous Complicity",
+        "concentration": "",
+        "score": 0.7826163545855538
+      },
+      {
+        "brand": "Jimmy Choo",
+        "name": "I Want Choo Forever",
+        "concentration": "EDP",
+        "score": 0.7698307211982186
+      },
+      {
+        "brand": "Cartier",
+        "name": "Le Baiser du Dragon",
+        "concentration": "EDP",
+        "score": 0.7665970461869769
+      },
+      {
+        "brand": "Dior",
+        "name": "Addict",
+        "concentration": "EDP",
+        "score": 0.761567194029374
+      },
+      {
+        "brand": "Zadig & Voltaire",
+        "name": "This is Her!",
+        "concentration": "EDP",
+        "score": 0.7544962755140086
+      },
+      {
+        "brand": "Mugler",
+        "name": "Womanity",
+        "concentration": "EDP",
+        "score": 0.7544729551670627
+      },
+      {
+        "brand": "Diptyque",
+        "name": "Orphéon",
+        "concentration": "EDP",
+        "score": 0.7499132080775684
+      },
+      {
+        "brand": "Issey Miyake",
+        "name": "Pleats Please",
+        "concentration": "EDT",
+        "score": 0.7488412218502827
       }
     ]
   }

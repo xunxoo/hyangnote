@@ -35,6 +35,9 @@
   /* 향노트 디자인 값: ink #121212, sub #5F5F5B, line #D9D9D4, mist #F5F5F2, 흰 바탕. 색은 사진에서만 나온다. */
   --font-pretendard: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* 넓은 화면: 머리글, 내용, 사진, 바닥글은 모두 이 폭까지만 쓰고 가운데에 둔다 (body). 높이가 폭을 따라 커지는 사진은 --page-w를 쓴다 */
+  --page-max: 2560px;
+  --page-w: min(100vw, var(--page-max));
   --background: #FFFFFF;
   --foreground: #121212;
   --card: oklch(1 0 0);
@@ -100,6 +103,12 @@
   /* 결과·유형 소개 맨 위가 처음 뜰 때 한 번만: 사진은 1.05배에서 제자리로, 글은 나타난다 */
   --animate-photo-settle: photo-settle 1.2s var(--ease-out) both;
   --animate-fade-in: fade-in 0.6s var(--ease-out) both;
+  /* "향은 시간에 따라 변해요" 탭 위 선 (시간은 화면이 style로 정한다) */
+  --animate-timeline-fill: timeline-fill 5s linear both;
+  @keyframes timeline-fill {
+    from { scale: 0 1; }
+    to { scale: 1 1; }
+  }
   @keyframes photo-settle {
     from { scale: 1.05; }
   }

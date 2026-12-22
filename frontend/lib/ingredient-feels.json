@@ -1,0 +1,633 @@
+{
+"allspice": [
+"spicy",
+"warm"
+],
+"almond": [
+"sweet"
+],
+"amaryllis": [
+"floral"
+],
+"ambergris": [
+"amber"
+],
+"ambrette": [
+"musky"
+],
+"angelica": [
+"green"
+],
+"anise": [
+"spicy"
+],
+"appleblossom": [
+"floral"
+],
+"apricot": [
+"fruity"
+],
+"artemisia": [
+"herbal"
+],
+"balsam": [
+"resinous",
+"sweet"
+],
+"bamboo": [
+"green"
+],
+"basil": [
+"herbal"
+],
+"bay": [
+"herbal"
+],
+"beeswax": [
+"sweet",
+"warm"
+],
+"benzoin": [
+"resinous",
+"sweet",
+"warm"
+],
+"birch": [
+"smoky",
+"leathery"
+],
+"bitterorange": [
+"citrusy",
+"fresh"
+],
+"blackberry": [
+"fruity"
+],
+"bloodorange": [
+"citrusy",
+"fresh"
+],
+"blossom": [
+"floral"
+],
+"bluebell": [
+"floral"
+],
+"blueberry": [
+"fruity"
+],
+"boronia": [
+"floral"
+],
+"bouquet": [
+"floral"
+],
+"brownsugar": [
+"sweet"
+],
+"bubblegum": [
+"sweet"
+],
+"buchu": [
+"herbal"
+],
+"caramel": [
+"sweet"
+],
+"carnation": [
+"floral"
+],
+"carrot": [
+"earthy"
+],
+"caviar": [
+"salty"
+],
+"cedrat": [
+"citrusy",
+"fresh"
+],
+"chamomile": [
+"herbal"
+],
+"champagne": [
+"fruity"
+],
+"charcoal": [
+"smoky",
+"leathery"
+],
+"cherry": [
+"fruity"
+],
+"chestnut": [
+"sweet"
+],
+"chocolate": [
+"sweet"
+],
+"citrusmix": [
+"citrusy",
+"fresh"
+],
+"cloudberry": [
+"fruity"
+],
+"clove": [
+"spicy",
+"warm"
+],
+"clover": [
+"green"
+],
+"coconut": [
+"creamy",
+"sweet"
+],
+"coffee": [
+"warm",
+"rich"
+],
+"combretum": [
+"floral"
+],
+"coriander": [
+"spicy",
+"fresh"
+],
+"crocus": [
+"floral"
+],
+"cucumber": [
+"green",
+"fresh"
+],
+"cumin": [
+"spicy",
+"warm"
+],
+"curryleaf": [
+"spicy",
+"warm"
+],
+"cyclamen": [
+"floral"
+],
+"cypress": [
+"green",
+"woody"
+],
+"daisy": [
+"floral"
+],
+"darktea": [
+"green"
+],
+"date": [
+"sweet",
+"fruity"
+],
+"datura": [
+"floral"
+],
+"davana": [
+"herbal"
+],
+"dill": [
+"herbal"
+],
+"dragonfruit": [
+"fruity"
+],
+"driedfruit": [
+"sweet",
+"fruity"
+],
+"driftwood": [
+"woody"
+],
+"elemi": [
+"resinous"
+],
+"fern": [
+"green"
+],
+"fig": [
+"fruity",
+"green"
+],
+"fir": [
+"green",
+"resinous"
+],
+"flax": [
+"floral"
+],
+"frangipani": [
+"floral",
+"creamy"
+],
+"frankincense": [
+"resinous",
+"smoky"
+],
+"freesia": [
+"floral"
+],
+"fruits": [
+"fruity"
+],
+"galbanum": [
+"green"
+],
+"gardenia": [
+"floral",
+"creamy"
+],
+"geranium": [
+"floral"
+],
+"ginger": [
+"spicy",
+"fresh"
+],
+"gingerlily": [
+"floral"
+],
+"goji": [
+"fruity"
+],
+"grass": [
+"green"
+],
+"greenleaf": [
+"green"
+],
+"guaiac": [
+"woody"
+],
+"guava": [
+"fruity"
+],
+"hawthorn": [
+"floral"
+],
+"hay": [
+"green"
+],
+"hazelnut": [
+"sweet"
+],
+"heliotrope": [
+"powdery",
+"sweet"
+],
+"hibiscus": [
+"floral"
+],
+"honey": [
+"sweet",
+"warm"
+],
+"honeysuckle": [
+"floral",
+"sweet"
+],
+"hydrangea": [
+"floral"
+],
+"immortelle": [
+"herbal"
+],
+"ivy": [
+"green"
+],
+"labdanum": [
+"resinous",
+"amber"
+],
+"leather": [
+"leathery"
+],
+"lemongrass": [
+"citrusy",
+"green"
+],
+"licorice": [
+"sweet"
+],
+"lilac": [
+"floral"
+],
+"lily": [
+"floral"
+],
+"lime": [
+"citrusy",
+"fresh"
+],
+"linen": [
+"musky",
+"clean"
+],
+"liquor": [
+"rich",
+"sweet"
+],
+"litsea": [
+"citrusy",
+"fresh"
+],
+"lotus": [
+"floral"
+],
+"lychee": [
+"fruity"
+],
+"magnolia": [
+"floral"
+],
+"mango": [
+"fruity"
+],
+"marigold": [
+"floral"
+],
+"mastic": [
+"resinous"
+],
+"mate": [
+"green"
+],
+"melon": [
+"fruity"
+],
+"meringue": [
+"sweet"
+],
+"mignonette": [
+"floral"
+],
+"milk": [
+"creamy",
+"sweet"
+],
+"mimosa": [
+"powdery",
+"floral"
+],
+"mint": [
+"herbal",
+"fresh"
+],
+"miracleberry": [
+"fruity"
+],
+"muguet": [
+"floral",
+"fresh"
+],
+"mushroom": [
+"earthy"
+],
+"myrrh": [
+"resinous"
+],
+"myrtle": [
+"herbal"
+],
+"narcissus": [
+"floral"
+],
+"nightcactus": [
+"floral"
+],
+"nightjasmine": [
+"floral"
+],
+"nutmeg": [
+"spicy",
+"warm"
+],
+"oakmoss": [
+"earthy",
+"green"
+],
+"oakwood": [
+"woody"
+],
+"olivewood": [
+"green"
+],
+"opoponax": [
+"resinous",
+"sweet"
+],
+"orchid": [
+"floral"
+],
+"oregano": [
+"herbal"
+],
+"osmanthus": [
+"floral",
+"fruity"
+],
+"palosanto": [
+"woody",
+"resinous"
+],
+"pannacotta": [
+"creamy",
+"sweet"
+],
+"papaya": [
+"fruity"
+],
+"papayaflower": [
+"floral"
+],
+"papyrus": [
+"woody"
+],
+"passionflower": [
+"floral"
+],
+"passionfruit": [
+"fruity"
+],
+"peach": [
+"fruity"
+],
+"pear": [
+"fruity"
+],
+"peony": [
+"floral"
+],
+"petitgrain": [
+"citrusy",
+"green"
+],
+"pine": [
+"green",
+"woody"
+],
+"pineapple": [
+"fruity"
+],
+"pistachio": [
+"sweet"
+],
+"plum": [
+"fruity"
+],
+"pomegranate": [
+"fruity"
+],
+"poppy": [
+"floral"
+],
+"powder": [
+"powdery"
+],
+"praline": [
+"sweet"
+],
+"quince": [
+"fruity"
+],
+"raspberry": [
+"fruity"
+],
+"redcurrant": [
+"fruity"
+],
+"rhubarb": [
+"green"
+],
+"rosehip": [
+"fruity"
+],
+"rosemary": [
+"herbal"
+],
+"rosewood": [
+"woody"
+],
+"sage": [
+"herbal"
+],
+"salt": [
+"salty",
+"fresh"
+],
+"sand": [
+"earthy"
+],
+"santolina": [
+"herbal"
+],
+"sapodilla": [
+"fruity"
+],
+"sea": [
+"salty",
+"fresh"
+],
+"seaweed": [
+"salty",
+"fresh"
+],
+"sesame": [
+"warm"
+],
+"shiso": [
+"herbal"
+],
+"sichuan": [
+"spicy"
+],
+"silktree": [
+"floral"
+],
+"soap": [
+"clean",
+"powdery"
+],
+"sorbet": [
+"citrusy",
+"fresh"
+],
+"spices": [
+"spicy"
+],
+"strawberry": [
+"fruity"
+],
+"suede": [
+"leathery",
+"powdery"
+],
+"sugar": [
+"sweet"
+],
+"sweetpea": [
+"floral"
+],
+"tarragon": [
+"herbal"
+],
+"tea": [
+"green"
+],
+"thyme": [
+"herbal"
+],
+"tiare": [
+"floral",
+"creamy"
+],
+"tobacco": [
+"warm",
+"smoky"
+],
+"tuberose": [
+"floral",
+"creamy"
+],
+"turmeric": [
+"spicy",
+"warm"
+],
+"verbena": [
+"herbal"
+],
+"violet": [
+"powdery",
+"floral"
+],
+"violetleaf": [
+"green"
+],
+"waterlily": [
+"floral"
+],
+"whitecurrant": [
+"fruity"
+],
+"wisteria": [
+"floral"
+],
+"wood": [
+"woody"
+],
+"ylang": [
+"floral",
+"creamy"
+],
+"yuzu": [
+"citrusy",
+"fresh"
+]
+}

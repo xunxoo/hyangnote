@@ -22,7 +22,7 @@ export function csrfToken(): string {
 }
 
 /** 아직 백엔드에 요청한 적이 없어 CSRF 쿠키가 없으면 하나 받아 온다 (서버가 모든 응답에 쿠키를 준다). */
-async function ensureCsrfToken(): Promise<string> {
+export async function ensureCsrfToken(): Promise<string> {
   if (!csrfToken()) await fetch("/api/health", { cache: "no-store" });
   return csrfToken();
 }

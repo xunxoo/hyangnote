@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { HeroMedia } from "@/components/hero-video";
-import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
+import { PerfumeCard, perfumeGrid, perfumeGrid4 } from "@/components/perfume-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn, pageBox } from "@/lib/utils";
 import type { TasteQuestion, TasteType } from "@/lib/api";
-import { noteImage } from "@/lib/note-images";
 import { postTasteResult, rememberAnswers, type TasteResult } from "@/lib/taste";
 import { typeLook } from "@/lib/type-look";
 
@@ -24,6 +23,11 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
   const [result, setResult] = useState<TasteResult | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // 질문이 바뀌거나 결과가 나오면 맨 위부터 보이게 (휴대폰에서 "질문 시작하기"를 누른 자리에 스크롤이 남지 않게)
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step, result]);
 
   async function choose(answerId: string) {
     const next = [...answers.slice(0, step), answerId];
@@ -57,8 +61,8 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
   if (step < 0) {
     return (
       // 메인과 같은 영상과 사진을 화면 끝까지. PC(1024px 이상)는 왼쪽 벽 위에 글을 왼쪽 정렬로, 그보다 좁으면 영상 아래에 가운데 정렬로.
-      // PC 높이는 780px. 화면이 아주 넓으면(1950px 넘게) 폭의 40%로 늘려 병뚜껑과 오렌지 껍질이 잘리지 않게 한다.
-      <section data-bleed className="relative lg:h-[max(780px,40vw)]">
+      // PC 높이는 780px. 화면이 아주 넓으면(1950px 넘게) 폭의 40%로 늘려 병뚜껑과 오렌지 껍질이 잘리지 않게 한다 (폭은 --page-w, 2560px까지).
+      <section data-bleed className="relative lg:h-[max(780px,calc(var(--page-w)*0.4))]">
         <div className="relative aspect-[375/540] bg-muted md:aspect-video lg:absolute lg:inset-0 lg:aspect-auto">
           <HeroMedia alt="무화과 잎과 라벤더 곁에 놓인 향수병" position="lg:object-[center_48%]" />
         </div>
@@ -154,7 +158,7 @@ function TasteResultView({ result, onRestart }: { result: TasteResult; onRestart
     <div data-bleed>
       <TypeHero type={type} lead="나의 향 취향은">
         {result.saved ? (
-          <p className="text-muted-foreground">내 결과로 저장했어요</p>
+          <p className="text-white/85">내 결과로 저장했어요</p>
         ) : (
           <Link href="/login" className={buttonVariants()}>
             로그인하고 결과 저장하기
@@ -167,8 +171,11 @@ function TasteResultView({ result, onRestart }: { result: TasteResult; onRestart
           <Button variant="link" onClick={onRestart}>
             다시 하기
           </Button>
+          <Link href="/consult" className={buttonVariants({ variant: "link" })}>
+            말로 더 찾아보기
+          </Link>
         </div>
-        <p aria-live="polite" className="basis-full text-sm text-muted-foreground empty:hidden">
+        <p aria-live="polite" className="basis-full text-sm text-white/85 empty:hidden">
           {copied ? "링크를 복사했어요" : ""}
         </p>
       </TypeHero>
@@ -176,7 +183,7 @@ function TasteResultView({ result, onRestart }: { result: TasteResult; onRestart
       <div className={cn(pageBox, "space-y-[60px] sm:space-y-[104px]")}>
         <section className="space-y-10">
           <h2 className="text-center text-[28px] sm:text-[38px]">이 유형의 대표 향수</h2>
-          <div className={perfumeGrid}>
+          <div className={perfumeGrid4}>
             {type.representatives.slice(0, REPRESENTATIVE_COUNT).map((p, i) => (
               <PerfumeCard key={p.id} perfume={p} from="taste" position={i + 1} />
             ))}
@@ -199,42 +206,33 @@ function TasteResultView({ result, onRestart }: { result: TasteResult; onRestart
   );
 }
 
-// 유형 소개 머리 (결과 화면과 공유용 유형 페이지가 함께 쓴다). 섹션 전체를 사진의 배경색으로 채우고,
-// PC(1024px 이상)는 왼쪽 사진이 오른쪽으로 배경에 녹아들고 글은 오른쪽에 왼쪽 정렬. 그보다 좁으면 사진 아래에 가운데 정렬.
+// 유형 소개 머리 (결과 화면과 공유용 유형 페이지가 함께 쓴다). 바탕은 사진 아래 어두운 색(#24201D), 글은 흰색.
+// PC(1024px 이상): 유형 사진을 전체에 깔고 글은 왼쪽. 글 뒤쪽만 살짝 어둡게. 높이 680px, 넓어지면 1440px 때 비율 그대로 커진다 (납작해지지 않게).
+// 그보다 좁으면 위에 사진, 아래 어두운 바탕에 가운데 정렬. 사진 아래쪽이 바탕색으로 이어진다.
 // 처음 뜰 때 한 번만 사진이 1.05배에서 제자리로(1.2초), 글이 나타난다(0.6초). 움직임 줄이기에서는 바로 보인다.
 export function TypeHero({ type, lead, children }: { type: TasteType; lead: string; children?: ReactNode }) {
   const look = typeLook(type.id);
   return (
-    <section style={{ backgroundColor: look.background }} className="relative overflow-hidden lg:h-[680px]">
-      <div className="relative aspect-[33/20] overflow-hidden [mask-image:linear-gradient(180deg,#000_70%,transparent)] lg:absolute lg:inset-y-0 lg:left-0 lg:aspect-auto lg:w-[62%] lg:[mask-image:linear-gradient(90deg,#000_66%,transparent_98%)]">
+    <section className="relative overflow-hidden bg-[#24201D] text-white lg:h-[max(680px,calc(var(--page-w)*17/36))]">
+      <div className="relative aspect-[5/4] overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-0 lg:aspect-auto">
         <Image
           src={look.image}
           alt=""
           fill
           priority
           quality={85}
-          sizes="(min-width: 1024px) 62vw, 100vw"
-          className="animate-photo-settle object-cover motion-reduce:animate-none"
+          sizes="(min-width: 2560px) 2560px, 100vw"
+          className="animate-photo-settle object-cover object-[78%_60%] motion-reduce:animate-none sm:object-[60%_65%] lg:object-[50%_70%]"
         />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,#24201D)] lg:bg-[linear-gradient(90deg,rgb(26_22_19/.55),rgb(26_22_19/.66)_22%,rgb(26_22_19/.5)_40%,transparent_64%)]" />
       </div>
-      <div className="animate-fade-in px-[22px] pt-6 pb-[60px] text-center motion-reduce:animate-none lg:absolute lg:top-1/2 lg:left-[60%] lg:w-[min(600px,36%)] lg:-translate-y-1/2 lg:p-0 lg:text-left">
-        <p className="text-muted-foreground">{lead}</p>
+      {/* 어두운 바탕 위라 밑줄 글씨와 키보드 테두리도 흰색. 흰 버튼은 그대로 (글씨는 버튼이 정한 검정) */}
+      <div className="relative animate-fade-in px-[22px] pt-2 pb-[60px] text-center motion-reduce:animate-none lg:absolute lg:top-1/2 lg:left-[9%] lg:w-[min(600px,36%)] lg:-translate-y-1/2 lg:p-0 lg:text-left [&_:focus-visible]:outline-white">
+        <p className="text-white/85">{lead}</p>
         <h1 className="mt-2 text-[clamp(28px,3.2vw,60px)] leading-[1.3]">{type.name}</h1>
-        <p className="mx-auto mt-4 max-w-[24em] font-light text-balance text-muted-foreground sm:text-[17px] lg:mx-0 lg:text-[19px]">
-          {type.description}
-        </p>
-        {look.notes.length > 0 && (
-          <ul className="mt-7 flex justify-center gap-[18px] lg:justify-start">
-            {look.notes.map((n) => (
-              <li key={n} className="w-[84px] text-center text-[14.5px]">
-                {/* 재료 사진의 옅은 바탕이 배경색에 섞이도록 multiply */}
-                <Image src={noteImage(n)!} alt="" width={84} height={84} quality={85} className="mb-1.5 size-[84px] mix-blend-multiply" />
-                {n}
-              </li>
-            ))}
-          </ul>
-        )}
-        {children && <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:justify-start">{children}</div>}
+        <p className="mx-auto mt-4 max-w-[24em] font-light text-balance text-white/85 sm:text-[17px] lg:mx-0 lg:text-[19px]">{type.description}</p>
+        {look.notes.length > 0 && <p className="mt-6 font-heading text-[17px]">{look.notes.join(", ")}</p>}
+        {children && <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:justify-start">{children}</div>}
       </div>
     </section>
   );

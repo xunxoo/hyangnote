@@ -19,6 +19,7 @@ import com.hyangnote.backend.consult.ConsultRules.Target;
 import com.hyangnote.backend.consult.ConsultRules.Type;
 import com.hyangnote.backend.consult.ConsultRules.Unsupported;
 import com.hyangnote.backend.perfume.PerfumeCsvLoader;
+import com.hyangnote.backend.perfume.ScentWords;
 
 /** Gemini 답 정리, 변환표(대체 방식), 화면 문장. */
 class ConsultRulesTest {
@@ -58,6 +59,18 @@ class ConsultRulesTest {
     }
 
     @Test
+    void 화면이_보낸_조건을_검사한다() {
+        assertThat(ConsultRules.invalid(new Conditions(List.of("woody"), List.of("sweet"), List.of("winter")))).isNull();
+        assertThat(ConsultRules.invalid(new Conditions(List.of(), List.of(), List.of()))).isNull();
+        assertThat(ConsultRules.invalid(new Conditions(List.of("unicorn"), List.of(), List.of()))).isNotNull();
+        assertThat(ConsultRules.invalid(new Conditions(List.of("woody"), List.of(), List.of("monsoon")))).isNotNull();
+        assertThat(ConsultRules.invalid(new Conditions(List.of("woody", "warm", "fresh", "clean", "sweet"), List.of(), List.of())))
+                .isNotNull();
+        assertThat(ConsultRules.invalid(new Conditions(List.of("woody"), List.of("woody"), List.of()))).isNotNull();
+        assertThat(ConsultRules.invalid(new Conditions(List.of("woody"), null, List.of()))).isNotNull();
+    }
+
+    @Test
     void 깨진_JSON이나_모르는_type은_거부한다() {
         assertThatThrownBy(() -> ConsultRules.parse("{\"type\": \"RECOMMEND\", \"want\": [")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> ConsultRules.parse("[1, 2]")).isInstanceOf(IllegalArgumentException.class);
@@ -69,8 +82,13 @@ class ConsultRulesTest {
         Conditions c = new Conditions(List.of("floral", "creamy"), List.of("sweet"), List.of("spring"));
         assertThat(ConsultRules.recommendText(c, false)).isEqualTo("꽃향기가 나고 부드러운 향으로 골랐어요. 달콤한 향은 뺐어요.");
         assertThat(ConsultRules.recommendText(c, true))
-                .isEqualTo("봄에 어울리고 꽃향기가 나고 부드러운 향으로 골랐어요. 달콤한 향은 뺐어요.");
+                .isEqualTo("봄에 어울리는 꽃향기, 부드러운\u00A0향으로 골랐어요. 달콤한 향은 뺐어요.");
         assertThat(ConsultRules.text(new Extraction(Type.HEALTH, c, List.of(), Target.NONE), true)).isEqualTo(ConsultRules.TEXT_HEALTH);
+        // 조건이 세 개 이상이면 짧은 이름으로
+        assertThat(ConsultRules.recommendText(new Conditions(List.of("earthy", "woody", "green"), List.of(), List.of()), false))
+                .isEqualTo("흙내음, 나무\u00A0향, 풀\u00A0향으로 골랐어요.");
+        assertThat(ConsultRules.recommendText(new Conditions(List.of("musky", "floral"), List.of("sweet"), List.of("winter")), true))
+                .isEqualTo("겨울에 어울리는 포근한\u00A0향, 꽃향기로 골랐어요. 달콤한 향은 뺐어요.");
     }
 
     @Test
@@ -81,12 +99,14 @@ class ConsultRulesTest {
                 "파는 곳 정보는 아직 없어서 향만 보고 골랐어요.",
                 "딱 맞는 향수가 적어서 계절은 빼고 골랐어요.");
         // 향 느낌은 frontend/lib/scent-summary.ts의 FEELS와 같은 말
-        assertThat(ConsultRules.reason(List.of("clean", "fresh"), List.of("베르가못", "머스크", "레몬")))
-                .isEqualTo("깨끗하고 산뜻해요. 베르가못과 머스크가 들어 있어요.");
-        assertThat(ConsultRules.reason(List.of("woody"), List.of("샌달우드"))).isEqualTo("나무 향이 나요. 샌달우드가 들어 있어요.");
-        assertThat(ConsultRules.reason(List.of("creamy", "amber"), List.of())).isEqualTo("부드럽고 은은하게 달아요.");
-        assertThat(ConsultRules.reason(List.of(), List.of("레몬"))).isEqualTo("레몬이 들어 있어요.");
-        assertThat(ConsultRules.reason(List.of(), List.of())).isEqualTo("조건에 가까운 향수예요.");
+        assertThat(ConsultRules.reason(List.of("clean", "fresh", "woody"))).isEqualTo("깨끗하고 산뜻해요.");
+        assertThat(ConsultRules.reason(List.of("woody"))).isEqualTo("나무 향이 나요.");
+        assertThat(ConsultRules.reason(List.of("creamy", "amber"))).isEqualTo("부드럽고 은은하게 달아요.");
+        assertThat(ConsultRules.reason(List.of())).isEqualTo("조건에 가까운 향수예요.");
+        // 향수 카드의 한 줄: 모르는 값은 건너뛰고, 아는 느낌이 없으면 null
+        assertThat(ScentWords.feelLine(List.of("musky", "unknown", "sweet", "woody"))).isEqualTo("포근하고 달콤해요.");
+        assertThat(ScentWords.feelLine(List.of("unknown"))).isNull();
+        assertThat(ScentWords.feelLine(List.of())).isNull();
         assertThat(ConsultRules.recommendText(new Conditions(List.of("musky", "powdery"), List.of(), List.of()), false))
                 .isEqualTo("포근하고 보송한 향으로 골랐어요.");
     }
@@ -101,6 +121,15 @@ class ConsultRulesTest {
         assertThat(rules.extract("달달한 건 싫어하고 깔끔한 향 좋아하는 직장 상사").conditions())
                 .isEqualTo(new Conditions(List.of("clean", "fresh"), List.of("sweet"), List.of()));
         assertThat(rules.extract("오늘 날씨 어때?").type()).isEqualTo(Type.VAGUE);
+    }
+
+    @Test
+    void 변환표가_고른_조건은_그대로_다시_고를_수_있다() {
+        // 변환표는 원하는 향을 5개 이상 낼 수 있다. 다시 고르기가 받는 4개까지만 남긴다
+        Extraction e = new ScentMapRules().extract("아빠 출근할 때 가을");
+        assertThat(e.type()).isEqualTo(Type.RECOMMEND);
+        assertThat(e.conditions().want()).hasSize(ConsultRules.MAX_WANT);
+        assertThat(ConsultRules.invalid(e.conditions())).isNull();
     }
 
     @Test
@@ -188,6 +217,7 @@ class ConsultRulesTest {
             });
         }
         assertThat(ConsultRules.FEEL_LABELS.keySet()).containsExactlyInAnyOrderElementsOf(inData);
+        assertThat(ConsultRules.NOUNS.keySet()).containsExactlyInAnyOrderElementsOf(inData);
         assertThat(ConsultRules.SEASON_LABELS.keySet()).containsExactlyInAnyOrderElementsOf(seasons);
     }
 }
