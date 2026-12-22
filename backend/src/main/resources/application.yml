@@ -56,6 +56,22 @@ app:
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
   # 본 향수 기록을 며칠 보관할지. 매일 새벽 4시(한국 시간)에 이보다 오래된 기록을 지운다 (PerfumeViewCleanup)
   view-retention-days: 90
+  # 향 상담(POST /api/consult). Gemini는 문장에서 조건만 뽑고, 향수는 우리 코드가 고른다
+  consult:
+    model: gemini-3.5-flash-lite              # 안정 버전 Flash-Lite
+    base-url: https://generativelanguage.googleapis.com/v1beta
+    connect-timeout: 2s
+    timeout: 8s                               # 답을 다 받을 때까지. 넘으면 변환표로 고른다
+    visitor-daily-limit: 20                   # 방문자 한 명당 하루 상담 수. 넘으면 429
+    gemini-daily-limit: 450                   # 서버 전체 하루 Gemini 호출 수 (무료 한도 약 500). 넘으면 변환표로
+    rate-limit-pause: 10m                     # Gemini 429를 받으면 이 시간 동안 부르지 않는다
+    cache-days: 30                            # 같은 문장의 Gemini 답을 다시 쓰는 기간
+    log-retention-days: 90                    # 상담 기록 보관 기간. 매일 새벽 4시 10분에 지난 기록 삭제 (ConsultCleanup)
+
+# 향 상담의 Gemini API 키. application-secret.yml의 gemini.api-key 또는 환경변수 GEMINI_API_KEY.
+# 비어 있어도 서버는 켜지고, 변환표(analysis/gift_scent_map.json 복사본)로만 고른다
+gemini:
+  api-key: ${GEMINI_API_KEY:}
 
 server:
   port: 8080
