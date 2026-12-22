@@ -198,7 +198,10 @@ function Result({
               key={perfume.id}
               // 상담 카드는 아래 추천 이유가 향 느낌을 말하므로 브랜드 아래 느낌 줄(feel)은 뺀다
               perfume={{ ...perfume, feel: undefined }}
-              preferFeels={c.want} sizes="(min-width: 1024px) 320px, (min-width: 640px) 33vw, 132px" className={card}>
+              preferFeels={c.want}
+              sizes="(min-width: 1024px) 320px, (min-width: 640px) 33vw, 132px"
+              className={card}
+            >
               {/* 재료 문장은 아래 재료 사진과 같은 재료로 (찾는 향과 맞는 재료, 그다음 사진 있는 재료 순) */}
               <p className="mt-2 text-[15px] text-muted-foreground">
                 {reason} {ingredientSentence(perfumeImage(perfume.familyCode, perfume.notes, c.want).notes.map((n) => n.name))}

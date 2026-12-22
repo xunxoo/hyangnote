@@ -22,8 +22,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.hyangnote.backend.consult.ConsultRules;
-import com.hyangnote.backend.perfume.PerfumeNote.Position;
 
 @Service
 @Transactional(readOnly = true)
@@ -40,7 +38,7 @@ public class PerfumeService {
             return new PerfumeSummary(p.getId(), p.getBrand().getName(), p.getName(), p.getConcentration(),
                     p.getReleaseYear(), SimilarPerfumeService.familyKo(p.getFamily()), p.getFamily(),
                     p.getBrand().getNameKo(), p.getNameKo(), p.getBrand().getId(), notes,
-                    ConsultRules.feelLine(splitList(p.getCharacter())));
+                    ScentWords.feelLine(splitList(p.getCharacter())));
         }
     }
 

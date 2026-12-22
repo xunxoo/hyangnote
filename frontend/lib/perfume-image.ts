@@ -38,7 +38,7 @@ const LIQUID_COLORS: Record<string, string> = {
   juniper: "clear", jasmine: "clear", "orange-blossom": "clear", musk: "clear", "black-pepper": "clear",
 };
 
-export type CardNote = { name: string; src: string | null }; // src: 재료 사진 (images/ingredients), 없으면 null
+type CardNote = { name: string; src: string | null }; // src: 재료 사진 (images/ingredients), 없으면 null
 
 export type PerfumeLook = {
   bottle: string; // 병 사진 (모양은 계열, 액체 색은 첫 번째 재료)

@@ -10,6 +10,8 @@ import java.util.Set;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import com.hyangnote.backend.perfume.ScentWords;
+
 /**
  * 향 상담의 값 목록, Gemini 답 정리, 화면에 보낼 문장. 화면에 나가는 문장은 모두 여기서 만든다 (Gemini가 쓴 글은 보내지 않는다).
  */
@@ -41,32 +43,7 @@ public final class ConsultRules {
 
     static final Map<String, String> SEASON_LABELS = linked("spring", "봄", "summer", "여름", "autumn", "가을", "winter", "겨울");
 
-    /**
-     * 향 느낌 → {이어 쓰는 꼴, 꾸미는 꼴, 끝맺는 꼴}. 앞의 두 꼴은 frontend/lib/scent-summary.ts의 FEELS와 같은 말이다.
-     * 예) 깨끗하고 산뜻한 향 / 깨끗하고 산뜻해요
-     */
-    private static final Map<String, String[]> PHRASES = Map.ofEntries(
-            Map.entry("floral", new String[] { "꽃향기가 나고", "꽃향기가 나는", "꽃향기가 나요" }),
-            Map.entry("warm", new String[] { "따뜻하고", "따뜻한", "따뜻해요" }),
-            Map.entry("citrusy", new String[] { "상큼하고", "상큼한", "상큼해요" }),
-            Map.entry("fresh", new String[] { "산뜻하고", "산뜻한", "산뜻해요" }),
-            Map.entry("sweet", new String[] { "달콤하고", "달콤한", "달콤해요" }),
-            Map.entry("spicy", new String[] { "알싸하고", "알싸한", "알싸해요" }),
-            Map.entry("woody", new String[] { "나무 향이 나고", "나무 향이 나는", "나무 향이 나요" }),
-            Map.entry("fruity", new String[] { "과일처럼 싱그럽고", "과일처럼 싱그러운", "과일처럼 싱그러워요" }),
-            Map.entry("earthy", new String[] { "흙내음이 나고", "흙내음이 나는", "흙내음이 나요" }),
-            Map.entry("creamy", new String[] { "부드럽고", "부드러운", "부드러워요" }),
-            Map.entry("herbal", new String[] { "허브 향이 나고", "허브 향이 나는", "허브 향이 나요" }),
-            Map.entry("powdery", new String[] { "보송하고", "보송한", "보송해요" }),
-            Map.entry("resinous", new String[] { "그윽하고", "그윽한", "그윽해요" }),
-            Map.entry("musky", new String[] { "포근하고", "포근한", "포근해요" }),
-            Map.entry("green", new String[] { "풀잎처럼 푸릇하고", "풀잎처럼 푸릇한", "풀잎처럼 푸릇해요" }),
-            Map.entry("amber", new String[] { "은은하게 달고", "은은하게 단", "은은하게 달아요" }),
-            Map.entry("smoky", new String[] { "스모키하고", "스모키한", "스모키해요" }),
-            Map.entry("clean", new String[] { "깨끗하고", "깨끗한", "깨끗해요" }),
-            Map.entry("salty", new String[] { "짭짤하고", "짭짤한", "짭짤해요" }),
-            Map.entry("leathery", new String[] { "가죽 향이 나고", "가죽 향이 나는", "가죽 향이 나요" }),
-            Map.entry("rich", new String[] { "진하고", "진한", "진해요" }));
+    // 향 느낌을 문장으로 쓰는 말(이어 쓰는 꼴, 꾸미는 꼴, 끝맺는 꼴)은 perfume.ScentWords에 있다.
 
     /** 향 느낌 → 짧은 이름. 조건이 세 개 이상일 때 결과 제목을 짧게 쓴다 (예: 흙내음, 나무 향, 풀 향으로 골랐어요). */
     static final Map<String, String> NOUNS = Map.ofEntries(
@@ -210,12 +187,12 @@ public final class ConsultRules {
                 parts.add(seasons + "에 어울리고");
             }
             for (int i = 0; i < c.want().size(); i++) {
-                parts.add(PHRASES.get(c.want().get(i))[i == c.want().size() - 1 ? 1 : 0]);
+                parts.add(i == c.want().size() - 1 ? ScentWords.modifying(c.want().get(i)) : ScentWords.connecting(c.want().get(i)));
             }
             sb = new StringBuilder(String.join(" ", parts)).append(" 향으로 골랐어요.");
         }
         if (!c.avoid().isEmpty()) {
-            sb.append(' ').append(String.join(", ", c.avoid().stream().map(v -> PHRASES.get(v)[1] + " 향").toList()))
+            sb.append(' ').append(String.join(", ", c.avoid().stream().map(v -> ScentWords.modifying(v) + " 향").toList()))
                     .append("은 뺐어요.");
         }
         return sb.toString();
@@ -238,21 +215,12 @@ public final class ConsultRules {
     }
 
     /**
-     * 예) 깨끗하고 산뜻해요. 향 느낌은 겹친 것 앞 2개(want 순서).
+     * 예) 깨끗하고 산뜻해요. 향 느낌은 겹친 것 앞 2개(want 순서). 문장은 perfume.ScentWords.feelLine (향수 카드의 느낌 줄과 같은 말).
      * 들어 있는 재료 문장은 화면이 카드 재료 사진과 같은 재료로 붙인다 (frontend/lib/scent-summary.ts의 ingredientSentence).
      */
     static String reason(List<String> overlapFeels) {
-        String line = feelLine(overlapFeels);
+        String line = ScentWords.feelLine(overlapFeels);
         return line == null ? "조건에 가까운 향수예요." : line;
-    }
-
-    /** 향 느낌 앞의 두 개로 만든 한 줄 (예: 포근하고 달콤해요). 상담 카드 이유와 향수 카드가 함께 쓴다. 아는 느낌이 없으면 null. */
-    public static String feelLine(List<String> feels) {
-        List<String> known = feels.stream().filter(PHRASES::containsKey).limit(2).toList();
-        if (known.size() == 2) {
-            return PHRASES.get(known.get(0))[0] + " " + PHRASES.get(known.get(1))[2] + ".";
-        }
-        return known.size() == 1 ? PHRASES.get(known.get(0))[2] + "." : null;
     }
 
     private static Set<String> known(List<String> values, Set<String> allowed) {

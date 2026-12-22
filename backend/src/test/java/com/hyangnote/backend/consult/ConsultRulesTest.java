@@ -19,6 +19,7 @@ import com.hyangnote.backend.consult.ConsultRules.Target;
 import com.hyangnote.backend.consult.ConsultRules.Type;
 import com.hyangnote.backend.consult.ConsultRules.Unsupported;
 import com.hyangnote.backend.perfume.PerfumeCsvLoader;
+import com.hyangnote.backend.perfume.ScentWords;
 
 /** Gemini 답 정리, 변환표(대체 방식), 화면 문장. */
 class ConsultRulesTest {
@@ -103,9 +104,9 @@ class ConsultRulesTest {
         assertThat(ConsultRules.reason(List.of("creamy", "amber"))).isEqualTo("부드럽고 은은하게 달아요.");
         assertThat(ConsultRules.reason(List.of())).isEqualTo("조건에 가까운 향수예요.");
         // 향수 카드의 한 줄: 모르는 값은 건너뛰고, 아는 느낌이 없으면 null
-        assertThat(ConsultRules.feelLine(List.of("musky", "unknown", "sweet", "woody"))).isEqualTo("포근하고 달콤해요.");
-        assertThat(ConsultRules.feelLine(List.of("unknown"))).isNull();
-        assertThat(ConsultRules.feelLine(List.of())).isNull();
+        assertThat(ScentWords.feelLine(List.of("musky", "unknown", "sweet", "woody"))).isEqualTo("포근하고 달콤해요.");
+        assertThat(ScentWords.feelLine(List.of("unknown"))).isNull();
+        assertThat(ScentWords.feelLine(List.of())).isNull();
         assertThat(ConsultRules.recommendText(new Conditions(List.of("musky", "powdery"), List.of(), List.of()), false))
                 .isEqualTo("포근하고 보송한 향으로 골랐어요.");
     }

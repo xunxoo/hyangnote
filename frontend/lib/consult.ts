@@ -2,8 +2,8 @@
 import type { PerfumeSummary } from "./api";
 import { ensureCsrfToken } from "./auth";
 
-export type ConsultType = "RECOMMEND" | "VAGUE" | "PERFUME_NAME" | "HEALTH" | "OFF_TOPIC";
-export type Target = "NONE" | "FEMALE" | "MALE";
+type ConsultType = "RECOMMEND" | "VAGUE" | "PERFUME_NAME" | "HEALTH" | "OFF_TOPIC";
+type Target = "NONE" | "FEMALE" | "MALE";
 export type Conditions = { want: string[]; avoid: string[]; seasons: string[] };
 
 export type ConsultResult = {
@@ -21,10 +21,10 @@ export type ConsultRequest =
   | { conditions: Conditions; target?: Target; excludeIds?: number[] };
 
 export const MAX_LENGTH = 200;
-export const MAX_WANT = 4;
-export const MAX_EXCLUDE = 30;
+const MAX_WANT = 4;
+const MAX_EXCLUDE = 30;
 export const EXAMPLES = ["비 오는 숲 같은 향", "첫 출근 날 은은하게", "엄마 생신 선물, 달지 않게"];
-export const FAILED_TEXT = "지금은 향을 고를 수 없어요. 잠시 뒤 다시 해 주세요.";
+const FAILED_TEXT = "지금은 향을 고를 수 없어요. 잠시 뒤 다시 해 주세요.";
 
 export type ConsultOutcome = { ok: true; result: ConsultResult } | { ok: false; text: string };
 
