@@ -143,6 +143,29 @@ class ConsultServiceTest {
     }
 
     @Test
+    void Gemini가_단서를_찾고도_VAGUE라고_하면_변환표로_한_번_더_본다() throws Exception {
+        String vague = """
+                {"type": "VAGUE", "clues": %s, "want": [], "avoid": [], "seasons": [], "unsupported": []}""";
+        // 단서가 있고 변환표가 고를 수 있으면 변환표 결과로 추천, 저장하지 않는다
+        given(gemini.extract(anyString(), any())).willReturn(vague.formatted("[\"RECIPIENT\"]"));
+        ConsultResponse r = service.consult("따뜻한 가을 향수");
+        assertThat(r.type()).isEqualTo("RECOMMEND");
+        assertThat(r.perfumes()).isNotEmpty();
+        assertThat(lastMethod()).isEqualTo(Method.RULE);
+        assertThat(cacheRepository.count()).isZero();
+
+        // 단서가 있어도 변환표가 못 고르면 그대로 되묻는다
+        assertThat(service.consult("선물").type()).isEqualTo("VAGUE");
+        assertThat(lastMethod()).isEqualTo(Method.GEMINI);
+
+        // 단서가 없는 VAGUE는 지금처럼 되묻고 저장한다 (변환표가 고를 수 있는 문장이어도)
+        given(gemini.extract(anyString(), any())).willReturn(vague.formatted("[]"));
+        assertThat(service.consult("꽃 향수").type()).isEqualTo("VAGUE");
+        assertThat(lastMethod()).isEqualTo(Method.GEMINI);
+        assertThat(cacheRepository.count()).isEqualTo(1);
+    }
+
+    @Test
     void 한도_오류_429가_나면_잠시_Gemini를_부르지_않는다() throws Exception {
         given(gemini.extract(anyString(), any())).willThrow(new GeminiException("한도 초과(429)", true));
         service.consult("꽃 향수");

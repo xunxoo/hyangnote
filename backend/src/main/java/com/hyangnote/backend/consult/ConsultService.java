@@ -115,8 +115,15 @@ public class ConsultService {
             extraction = cached.extraction();
             method = Method.CACHE;
         } else {
-            extraction = callGemini(message);
-            if (extraction != null) {
+            GeminiAnswer answer = callGemini(message);
+            if (answer != null && answer.extraction().type() == Type.VAGUE && answer.clues()) {
+                // Gemini가 단서를 찾고도 막연하다고 하면 변환표로 한 번 더 본다. 변환표도 못 고르면 그대로 되묻는다.
+                // 저장한 답에는 단서가 남지 않아서 이 답은 저장하지 않는다 (같은 문장은 Gemini를 다시 부른다)
+                Extraction rule = scentMap.extract(message);
+                extraction = rule.type() == Type.RECOMMEND ? rule : answer.extraction();
+                method = rule.type() == Type.RECOMMEND ? Method.RULE : Method.GEMINI;
+            } else if (answer != null) {
+                extraction = answer.extraction();
                 saveCache(cached, key, extraction);
             }
         }
@@ -141,14 +148,18 @@ public class ConsultService {
      * 503처럼 바로 실패하면 RETRY_WAIT 쉬고 한 번만 다시 부른다. 두 번 합쳐 app.consult.timeout을 넘기지 않고,
      * 다시 부른 것도 하루 한도에 센다. 429는 다시 부르지 않고 잠시 쉰다.
      */
-    private Extraction callGemini(String message) {
+    private record GeminiAnswer(Extraction extraction, boolean clues) {
+    }
+
+    private GeminiAnswer callGemini(String message) {
         if (!gemini.enabled() || !reserveGeminiCall()) {
             return null;
         }
         long deadline = System.nanoTime() + gemini.timeout().toNanos();
         for (boolean retried = false;; retried = true) {
             try {
-                return ConsultRules.parse(gemini.extract(message, Duration.ofNanos(deadline - System.nanoTime())));
+                String json = gemini.extract(message, Duration.ofNanos(deadline - System.nanoTime()));
+                return new GeminiAnswer(ConsultRules.parse(json), ConsultRules.hasClues(json));
             } catch (GeminiException e) {
                 if (e.rateLimited()) {
                     pause();

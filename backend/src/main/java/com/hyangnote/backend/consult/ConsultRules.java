@@ -118,6 +118,11 @@ public final class ConsultRules {
                 strings(root.path("unsupported")), target);
     }
 
+    /** Gemini 답에 문장에서 찾은 단서(clues)가 하나라도 있는지. parse()가 통과한 JSON에만 쓴다. */
+    static boolean hasClues(String json) {
+        return strings(MAPPER.readTree(json).path("clues")).stream().anyMatch(CLUES::contains);
+    }
+
     /**
      * 목록에 없는 값은 버리고(같은 값은 한 번만), want와 avoid에 다 있으면 avoid에만 둔다.
      * RECOMMEND인데 want가 비면 VAGUE.
