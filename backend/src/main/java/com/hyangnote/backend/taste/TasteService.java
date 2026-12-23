@@ -6,6 +6,7 @@ import java.io.UncheckedIOException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,6 +31,7 @@ import com.hyangnote.backend.perfume.PerfumesChanged;
 import com.hyangnote.backend.taste.TasteCalculator.Pick;
 import com.hyangnote.backend.taste.TasteConfig.PerfumeRef;
 import com.hyangnote.backend.taste.TasteConfig.Type;
+import com.hyangnote.backend.user.PreferredGender;
 import com.hyangnote.backend.user.UserRepository;
 
 /** 취향 테스트: 질문, 유형 계산과 추천, 로그인한 회원의 결과 저장. */
@@ -57,11 +59,21 @@ public class TasteService {
 
     /**
      * 향수 목록과 길이 1로 맞춘 향수 특징 (같은 순서). 번호는 모두 perfumes 안의 번호.
-     * representatives: 유형별 대표 향수, indexById: 향수 id → 번호.
+     * genders: 향수마다 성별. representatives: 유형별 대표 향수, indexById: 향수 id → 번호.
      * 나를 위한 추천(myperfume)도 같은 특징을 쓴다.
      */
     public record Catalog(List<PerfumeSummary> perfumes, double[][] features, Map<String, List<Integer>> representatives,
-            Map<Long, Integer> indexById) {
+            Map<Long, Integer> indexById, List<Perfume.Gender> genders) {
+        /** 찾는 향수(preferred)에 맞지 않아 추천에서 뺄 번호. 고른 적 없으면(null) 비어 있다. */
+        public Set<Integer> excluded(PreferredGender preferred) {
+            Set<Integer> out = new HashSet<>();
+            for (int i = 0; preferred != null && i < genders.size(); i++) {
+                if (!preferred.allows(genders.get(i))) {
+                    out.add(i);
+                }
+            }
+            return out;
+        }
     }
 
     private final TasteConfig config;
@@ -98,15 +110,16 @@ public class TasteService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "없는 유형입니다: " + id));
     }
 
-    /** 답으로 유형과 추천을 계산한다. userId가 있으면(로그인) 결과를 저장한다. 답이 잘못됐으면 400. */
+    /** 답으로 유형과 추천을 계산한다. userId가 있으면(로그인) 결과를 저장한다. 답이 잘못됐으면 400.
+     * preferred: 찾는 향수. 추천 향수에만 쓰고 유형 계산에는 쓰지 않는다. null이면 회원이 저장한 값 */
     @Transactional
-    public ResultResponse result(List<String> answerIds, Long userId) {
+    public ResultResponse result(List<String> answerIds, PreferredGender preferred, Long userId) {
         if (answerIds == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "answers가 없습니다.");
         }
         ResultResponse result;
         try {
-            result = compute(answerIds);
+            result = compute(answerIds, preferred != null ? preferred : userRepository.findPreferredGender(userId).orElse(null));
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
@@ -126,7 +139,7 @@ public class TasteService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "저장한 결과가 없습니다."));
         ResultResponse result;
         try {
-            result = compute(List.of(saved.getAnswers().split(";")));
+            result = compute(List.of(saved.getAnswers().split(";")), userRepository.findPreferredGender(userId).orElse(null));
         } catch (IllegalArgumentException e) {
             // shortcut: 질문이 바뀌어 예전 답이 맞지 않으면 결과가 없는 것으로 본다. 질문을 바꿀 때 예전 결과 처리 방법을 정한다
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "저장한 결과가 지금 질문과 맞지 않습니다.");
@@ -134,13 +147,15 @@ public class TasteService {
         return new ResultResponse(result.type(), result.recommendations(), result.answers(), true, saved.getCreatedAt());
     }
 
-    private ResultResponse compute(List<String> answerIds) {
+    private ResultResponse compute(List<String> answerIds, PreferredGender preferred) {
         double[] user = calculator.userFeatures(answerIds);
         Type type = config.types().get(calculator.typeIndex(user));
         Catalog c = catalog();
+        Set<Integer> exclude = c.excluded(preferred);
+        exclude.addAll(c.representatives().get(type.id()));
         // 결과 화면에 대표 향수가 따로 나오므로 추천에서는 뺀다
         List<Pick> top = TasteCalculator.recommend(user, c.features(),
-                c.perfumes().stream().map(PerfumeSummary::brand).toList(), Set.copyOf(c.representatives().get(type.id())),
+                c.perfumes().stream().map(PerfumeSummary::brand).toList(), exclude,
                 config.recommend().count(), config.recommend().brandCap());
         return new ResultResponse(typeResponse(type), top.stream().map(p -> c.perfumes().get(p.index())).toList(),
                 calculator.sorted(answerIds), false, null);
@@ -150,6 +165,16 @@ public class TasteService {
         Catalog c = catalog();
         return new TypeResponse(t.id(), t.name(), t.description(),
                 c.representatives().get(t.id()).stream().map(c.perfumes()::get).toList());
+    }
+
+    /** 유형 이름. 없는 유형이면 빈 값 */
+    public Optional<String> typeName(String id) {
+        return config.types().stream().filter(t -> t.id().equals(id)).findFirst().map(Type::name);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<String> latestTypeId(Long userId) {
+        return tasteResultRepository.findFirstByUserIdOrderByCreatedAtDescIdDesc(userId).map(TasteResult::getTypeId);
     }
 
     /** 내 최근 테스트 결과의 사용자 특징. 결과가 없거나 지금 질문과 맞지 않으면 빈 값. */
@@ -221,7 +246,7 @@ public class TasteService {
             }
             representatives.put(t.id(), list);
         }
-        return new Catalog(summaries, features, representatives, indexById);
+        return new Catalog(summaries, features, representatives, indexById, perfumes.stream().map(Perfume::getGender).toList());
     }
 
     /** 농도가 없는 향수는 DB에 null, 설정 파일에 ""로 들어 있어서 ""로 맞춘다. */

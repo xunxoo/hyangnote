@@ -108,14 +108,14 @@ public class MyPerfumeService {
 
     /**
      * 나를 위한 추천: 취향 테스트 + 좋아한 향수는 가깝게, 싫어한 향수는 멀게 (PersonalProfile).
-     * 이미 반응한 향수는 빼고, 같은 브랜드는 최대 brand_cap개.
+     * 이미 반응한 향수와 찾는 향수(PreferredGender)에 맞지 않는 향수는 빼고, 같은 브랜드는 최대 brand_cap개.
      */
     @Transactional(readOnly = true)
     public Recommendations recommend(Long userId, int limit) {
         Catalog c = tasteService.catalog();
         Set<Integer> positive = new HashSet<>();
         Set<Integer> negative = new HashSet<>();
-        Set<Integer> exclude = new HashSet<>();
+        Set<Integer> exclude = c.excluded(userRepository.findPreferredGender(userId).orElse(null));
         for (PerfumeReaction r : reactionRepository.findByUserIdOrderByCreatedAtDescIdDesc(userId)) {
             int i = index(c, r.getPerfumeId());
             exclude.add(i);

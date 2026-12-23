@@ -46,6 +46,11 @@ final class ScentMapRules {
     private static final Pattern MALE = Pattern.compile(START
             + "(아빠|아버지|남자친구|오빠|형|남동생|남편|할아버지|남자|남성)" + END);   // END 때문에 "여성스러운"은 걸리지 않는다
 
+    /** 받는 사람이나 찾는 성별을 말했는지. 성별을 알 수 없는 사람(친구, 부모님 등)과 "선물", "여성용"도 본다 */
+    private static final Pattern RECIPIENT = Pattern.compile(START + "(?:선물|(?:여성|남성|여자|남자)용|공용|남녀|줄(?= )|드릴|주려고|"
+            + "(?:친구|남친|여친|동생|형제|자매|부모님|이모|고모|삼촌|장모님|장인어른|시어머니|시아버지|와이프|신랑|애인|연인|커플|딸|아들|조카"
+            + "|아이|선생님|교수님|스승님|상사|사장님|팀장님|동료|선배|후배|지인)(?:들|분)?" + END + ")");
+
     /** 앞 조각을 부정하는 말. "~지 않게"는 "지 "까지 앞 조각에 남겨서 "달지"를 알아보게 한다 */
     private static final Pattern NEG_BEFORE = Pattern.compile(
             "싫|말고|빼고|안 나는|않은|안 좋아|질색|별로|제외|없으면|(?<=지 )않게");
@@ -103,6 +108,11 @@ final class ScentMapRules {
         boolean female = FEMALE.matcher(text).find();
         boolean male = MALE.matcher(text).find();
         return female == male ? Target.NONE : female ? Target.FEMALE : Target.MALE;
+    }
+
+    /** 문장에 받는 사람이 나왔는지. 나왔으면 성별을 몰라도 저장해 둔 "찾는 향수"를 쓰지 않는다. */
+    static boolean hasRecipient(String text) {
+        return FEMALE.matcher(text).find() || MALE.matcher(text).find() || RECIPIENT.matcher(text).find();
     }
 
     private Set<String> avoided(String text) {

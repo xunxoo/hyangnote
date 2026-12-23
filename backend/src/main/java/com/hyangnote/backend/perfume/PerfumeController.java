@@ -13,7 +13,7 @@ import com.hyangnote.backend.perfume.PerfumeService.PerfumeDetail;
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
 
 /**
- * GET /api/perfumes      향수 목록 (?page=0&size=20&q=검색어&family=계열&season=계절&brand=브랜드id). 순서는 PerfumeOrder
+ * GET /api/perfumes      향수 목록 (?page=0&size=20&q=검색어&family=계열&season=계절&brand=브랜드id&gender=FEMALE|MALE|UNISEX). 순서는 PerfumeOrder
  * GET /api/perfumes/{id} 향수 상세 (노트 포함). 없는 id면 404.
  */
 @RestController
@@ -31,13 +31,13 @@ public class PerfumeController {
     @GetMapping
     public PageResponse<PerfumeSummary> list(@RequestParam(required = false) String q,
             @RequestParam(required = false) String family, @RequestParam(required = false) String season,
-            @RequestParam(required = false) Long brand,
+            @RequestParam(required = false) Long brand, @RequestParam(required = false) Perfume.Gender gender,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
         if (page < 0 || size < 1 || size > MAX_SIZE) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "page는 0 이상, size는 1~" + MAX_SIZE + " 사이여야 합니다.");
         }
-        return perfumeService.search(q, family, season, brand, page, size);
+        return perfumeService.search(q, family, season, brand, gender, page, size);
     }
 
     @GetMapping("/{id}")

@@ -17,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.hyangnote.backend.consult.ConsultRules.Conditions;
 import com.hyangnote.backend.consult.ConsultRules.Target;
+import com.hyangnote.backend.user.PreferredGender;
 import com.hyangnote.backend.user.Visitor;
 
 /**
@@ -25,6 +26,7 @@ import com.hyangnote.backend.user.Visitor;
  * {"conditions": {"want": [], "avoid": [], "seasons": []}, "target": "NONE", "excludeIds": [1, 2]}.
  * - message: 문장을 해석해 처음부터 고른다. conditions: Gemini 없이 그 조건으로 다시 고른다. 둘 다 있거나 둘 다 없으면 400
  * - message는 앞뒤 공백을 빼고 1~200자, conditions는 목록 안의 값·want 4개까지·want와 avoid 겹침 없음, excludeIds는 30개까지. 아니면 400
+ * - message와 함께 preferredGender(FEMALE, MALE, ANY)를 보내면 문장에 받는 사람이 없을 때 쓴다 (로그인 전 브라우저에 저장한 값)
  * - 방문자 한 명당 하루 한도(문장 있는 요청, 조건만 다시 고르기 따로)를 넘으면 429와 안내 문장
  */
 @RestController
@@ -34,7 +36,8 @@ public class ConsultController {
     static final int MAX_EXCLUDE = 30;
     static final String LIMIT_TEXT = "오늘은 여기까지 도와드릴 수 있어요. 내일 다시 찾아 주세요.";
 
-    public record ConsultRequest(String message, Conditions conditions, String target, List<Long> excludeIds) {
+    public record ConsultRequest(String message, Conditions conditions, String target, List<Long> excludeIds,
+            PreferredGender preferredGender) {
     }
 
     public record LimitResponse(String text) {
@@ -73,11 +76,12 @@ public class ConsultController {
         if (exclude.size() > MAX_EXCLUDE || exclude.stream().anyMatch(id -> id == null)) {   // List.of().contains(null)은 예외라서
             throw badRequest("excludeIds는 " + MAX_EXCLUDE + "개까지입니다.");
         }
-        String visitor = Visitor.of(principal, anonymousCookie, response).key();
-        if (message == null ? !service.allowRepick(visitor) : !service.allowVisit(visitor)) {
+        Visitor visitor = Visitor.of(principal, anonymousCookie, response);
+        if (message == null ? !service.allowRepick(visitor.key()) : !service.allowVisit(visitor.key())) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(new LimitResponse(LIMIT_TEXT));
         }
-        return ResponseEntity.ok(message != null ? service.consult(message) : service.repick(request.conditions(), target, new HashSet<>(exclude)));
+        return ResponseEntity.ok(message != null ? service.consult(message, visitor.userId(), request.preferredGender())
+                : service.repick(request.conditions(), target, new HashSet<>(exclude)));
     }
 
     private static ResponseStatusException badRequest(String reason) {

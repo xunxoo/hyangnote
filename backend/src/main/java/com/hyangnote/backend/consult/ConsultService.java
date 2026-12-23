@@ -33,6 +33,8 @@ import com.hyangnote.backend.perfume.PerfumeRepository;
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
 import com.hyangnote.backend.perfume.PerfumesChanged;
 import com.hyangnote.backend.taste.TasteService;
+import com.hyangnote.backend.user.PreferredGender;
+import com.hyangnote.backend.user.UserRepository;
 
 /**
  * 향 상담: Gemini는 문장에서 조건만 뽑고, 향수는 우리 코드가 고른다 (analysis/05_gift_search.ipynb의 방식 E).
@@ -55,7 +57,7 @@ public class ConsultService {
 
     /**
      * type: ConsultRules.Type 이름. text, reason, notices는 모두 우리 코드가 만든 문장. RECOMMEND가 아니면 perfumes는 비어 있다.
-     * conditions, target: 이 결과를 고른 조건 (화면이 다음 요청에 그대로 보낸다)
+     * conditions, target(NONE이면 전체): 이 결과를 고른 조건 (화면이 다음 요청에 그대로 보낸다)
      */
     public record ConsultResponse(String type, String text, Conditions conditions, List<ConsultPerfume> perfumes,
             List<String> notices, Target target) {
@@ -71,6 +73,7 @@ public class ConsultService {
     private final PerfumeRepository perfumeRepository;
     private final TasteService tasteService;
     private final PerfumeOrder perfumeOrder;
+    private final UserRepository userRepository;
     private final ScentMapRules scentMap = new ScentMapRules();
     private final int visitorDailyLimit;
     private final int repickDailyLimit;
@@ -88,6 +91,7 @@ public class ConsultService {
 
     public ConsultService(GeminiClient gemini, ConsultCacheRepository cacheRepository, ConsultLogRepository logRepository,
             PerfumeRepository perfumeRepository, TasteService tasteService, PerfumeOrder perfumeOrder,
+            UserRepository userRepository,
             @Value("${app.consult.visitor-daily-limit}") int visitorDailyLimit,
             @Value("${app.consult.repick-daily-limit}") int repickDailyLimit,
             @Value("${app.consult.gemini-daily-limit}") int geminiDailyLimit,
@@ -99,6 +103,7 @@ public class ConsultService {
         this.perfumeRepository = perfumeRepository;
         this.tasteService = tasteService;
         this.perfumeOrder = perfumeOrder;
+        this.userRepository = userRepository;
         this.visitorDailyLimit = visitorDailyLimit;
         this.repickDailyLimit = repickDailyLimit;
         this.geminiDailyLimit = geminiDailyLimit;
@@ -118,15 +123,28 @@ public class ConsultService {
         return repicks.merge(visitorKey, 1, Integer::sum) <= repickDailyLimit;
     }
 
-    /** message: 앞뒤 공백을 뺀 1~200자 (컨트롤러가 검사). */
-    public ConsultResponse consult(String message) {
+    /**
+     * message: 앞뒤 공백을 뺀 1~200자 (컨트롤러가 검사). userId: 로그인 안 했으면 null.
+     * browserGender: 브라우저에 저장한 "찾는 향수" (없으면 null). 회원이 저장한 값이 있으면 그것을 쓴다.
+     */
+    public ConsultResponse consult(String message, Long userId, PreferredGender browserGender) {
         long start = System.nanoTime();
         Interpreted it = interpret(message);
-        ConsultResponse response = respond(it.extraction(), Set.of());
+        ConsultResponse response = respond(withPreference(it.extraction(), message,
+                userRepository.findPreferredGender(userId).orElse(browserGender)), Set.of());
         int elapsedMs = (int) ((System.nanoTime() - start) / 1_000_000);
         logRepository.save(new ConsultLog(message, it.extraction(), it.method(),
                 response.perfumes().stream().map(p -> p.perfume().id()).toList(), elapsedMs));
         return response;
+    }
+
+    /** 문장에 받는 사람이 없을 때만 찾는 향수로 고른다. 기록에는 문장에서 뽑은 것만 남긴다. */
+    private static Extraction withPreference(Extraction e, String message, PreferredGender preferred) {
+        if (preferred == null || preferred == PreferredGender.ANY || e.target() != Target.NONE || ScentMapRules.hasRecipient(message)) {
+            return e;
+        }
+        return new Extraction(e.type(), e.conditions(), e.unsupported(),
+                preferred == PreferredGender.FEMALE ? Target.FEMALE : Target.MALE);
     }
 
     /**
