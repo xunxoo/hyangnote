@@ -95,6 +95,7 @@ export default function MePage() {
         <p>
           탈퇴하면 회원 정보와 찜한 향수·가지고 있는 향수·본 향수 기록·취향
           테스트 결과가 바로 삭제되고, {PROVIDER_LABELS[me.provider]} 계정과의 연결도 끊습니다.
+          끊지 못한 경우 {PROVIDER_LABELS[me.provider]} 계정 설정에서 직접 끊을 수 있습니다.
         </p>
         <Button
           variant="link"

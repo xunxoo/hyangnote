@@ -57,9 +57,9 @@ JPA는 엔티티와 테이블이 맞는지 검사만 하므로(`ddl-auto: valida
 동작 방식:
 
 - 로그인 버튼은 `/oauth2/authorization/{kakao|google}`로 가고, 카카오·구글은 로그인 후 `/login/oauth2/code/{kakao|google}`로 돌려보냅니다. 둘 다 프론트(3000) 주소이고 Next.js가 백엔드로 넘깁니다(`next.config.ts`의 rewrites). 그래서 로그인 쿠키가 프론트 주소에 생깁니다.
-- 로그인 상태는 세션(HttpOnly 쿠키 `JSESSIONID`)으로 유지합니다. 세션은 서버 메모리에 있어서 백엔드를 다시 켜면 다시 로그인해야 합니다.
+- 로그인 상태는 세션(HttpOnly 쿠키 `JSESSIONID`)으로 14일 동안 유지합니다(`application.yml`의 `server.servlet.session`). 쿠키 기간은 로그인할 때 정해져서, 계속 써도 14일 뒤에는 다시 로그인합니다. 세션은 서버 메모리에 있어서 백엔드를 다시 켜면 다시 로그인해야 합니다.
 - 로그아웃·탈퇴처럼 상태를 바꾸는 요청은 CSRF 토큰이 필요합니다. 서버가 준 `XSRF-TOKEN` 쿠키 값을 `X-XSRF-TOKEN` 헤더로 보냅니다 (`frontend/lib/auth.ts`).
-- 탈퇴할 때 카카오·구글 연결 끊기는 로그인 때 받은 토큰이 서버 메모리에 있을 때만 됩니다. 백엔드를 다시 켠 뒤에 탈퇴하면 연결 끊기는 건너뛰고 회원 정보만 지웁니다.
+- 탈퇴할 때 카카오·구글 연결 끊기는 로그인 때 받은 토큰이 서버 메모리에 있고 만료되지 않았을 때만 됩니다. 백엔드를 다시 켰거나 토큰이 만료된 뒤에 탈퇴하면 회원 정보만 지워지고, 연결은 회원이 카카오·구글 계정 설정에서 직접 끊어야 합니다.
 - 관리자 권한(ADMIN)은 주는 화면이나 API가 없어서 DB에서 직접 바꿉니다: `update users set role = 'ADMIN' where id = ...;` 요청마다 DB의 role을 보므로 바꾸면 다시 로그인하지 않아도 바로 적용됩니다.
 
 ## 프론트엔드 실행
@@ -87,7 +87,7 @@ npm run dev                      # http://localhost:3000
 
 - 브라우저에서 `/api/...`로 보낸 요청은 Next.js가 `BACKEND_URL`(기본 `http://localhost:8080`)로 넘깁니다(`next.config.ts`의 rewrites). 같은 주소라서 CORS 설정이 필요 없습니다.
 - 화면은 서버 컴포넌트에서 백엔드를 직접 불러 그립니다. 검색·필터·페이지는 주소(쿼리)로 바뀌어서 새로고침하거나 링크를 공유해도 같은 화면이 나옵니다.
-- 공유: 결과 화면의 "공유하기"는 공유 창을 열고, 쓸 수 없으면 링크를 복사합니다(`frontend/lib/share.ts`). 링크를 보낼 때 나오는 그림(1200x630)은 `public/images/og`에 유형마다 한 장, 나머지 화면은 `default.jpg`입니다. 유형 이름이나 사진을 바꾸면 그림도 다시 만들어야 합니다. 그림 주소는 `SITE_URL`(빌드와 실행 때 모두 필요, 없으면 `http://localhost:3000`)로 만듭니다.
+- 공유: 결과 화면의 "공유하기"는 휴대폰과 태블릿에서 공유 창을 열고, PC이거나 공유 창을 쓸 수 없으면 링크를 복사합니다(`frontend/lib/share.ts`). 링크를 보낼 때 나오는 그림(1200x630)은 `public/images/og`에 유형마다 한 장, 나머지 화면은 `default.jpg`입니다. 유형 이름이나 사진을 바꾸면 그림도 다시 만들어야 합니다. 그림 주소는 `SITE_URL`(빌드와 실행 때 모두 필요, 없으면 `http://localhost:3000`)로 만듭니다.
 - 디자인: 흰 바탕에 검정 글씨, 직각 모서리, 본문 Pretendard와 제목 Gowun Batang (`frontend/app/globals.css`).
   향수 사진은 계열(병 모양)과 첫 재료(액체 색)로 고른 병 사진이고(`frontend/lib/perfume-image.ts`), 계절·시간대·향 느낌은 한글로 보여줍니다.
   재료 사진은 217장입니다(노트 → 사진: `frontend/lib/note-images.ts`의 처음 27개와 `note-photos.json`의 299개). 서비스 노트 331개 중 사진이 없는 것은 감, 히아신스뿐입니다. 카드에는 익숙한 재료(`common`)를 먼저 고르고, 병 액체 색은 처음 27개 재료로만 정합니다(`perfume-image.test.ts`가 480개 병이 그대로인지 확인).
@@ -301,7 +301,6 @@ erDiagram
 | `PUT`·`DELETE /api/me/owned/{perfumeId}` | 가지고 있는 향수에 넣기·빼기 (찜과 별개, 여러 번 보내도 같음). 204 |
 | `GET /api/me/perfumes` | 내 향수 `liked`(하트로 찜), `disliked`(×), `owned`(가지고 있는 향수) (각각 최근 것부터) |
 | `GET /api/me/recommendations?limit=10` | 나를 위한 추천 `perfumes`와 근거 `basis`(`TASTE_TEST`, `PERSONAL`, `NONE`). 아래 참고. `limit`은 1~config의 `max_limit` |
-| `GET /api/me/recent-views?limit=10` | 최근 본 향수 (같은 향수는 한 번). 지금은 화면에서 쓰지 않음 |
 | `POST /api/perfumes/{id}/views` | `{"source": "SEARCH", "position": 3}` 본 향수 기록. 로그인 안 했으면 무작위 번호 쿠키(`hn_vid`, HttpOnly, 1년)로 남기고 없으면 새로 줌. 위치가 1~10000 밖이면 비움. 기록은 90일 보관(`app.view-retention-days`), 매일 새벽 4시에 지난 기록 삭제. 204 |
 | `POST /api/consult` | 향 상담. `{"message": "엄마 줄 봄 향수, 너무 달지 않게"}` (앞뒤 공백을 빼고 1~200자, 아니면 400). Gemini는 문장에서 조건만 뽑고 향수는 서버가 고름(`analysis/05_gift_search.ipynb`의 방식 E, 3개, 같은 브랜드 1개, 피할 향이 "들어 있는 향"에 있는 향수는 넣지 않음, 후보는 DB의 모든 향수, 계절 → 원하는 느낌 겹치는 수 → 주 계열이 원하는 느낌과 맞는 것 → 위 "향수 순서"). 응답: `type`(`RECOMMEND`, `VAGUE`, `PERFUME_NAME`, `HEALTH`, `OFF_TOPIC`), `text`(서버가 만든 문장), `conditions`(`want`, `avoid`, `seasons`), `perfumes`(`perfume`: 목록과 같은 요약, `reason`: 겹친 향 느낌 문장; `RECOMMEND`일 때만. 들어 있는 재료 문장은 화면이 카드 재료 사진과 같은 재료로 붙임. 카드 재료는 찾는 향 느낌과 맞는 재료부터), `notices`(가격·지속력·파는 곳은 아직 정보가 없다는 안내, 계절을 풀었다는 안내). 받는 사람이 여자면(엄마 등) 남성용, 남자면(아빠 등) 여성용 향수를 뺌(공용과 확신 낮은 성별은 남김). 받는 사람의 성별은 성별이 분명한 말일 때만 정하고, 동생·친구·부모님·선생님·상사·애인처럼 알 수 없으면 보지 않음. Gemini는 문장에 실제로 나온 단서(`clues`: 받는 사람, 나이, 상황·장소·계절·날씨, 원하는 느낌, 싫은 향)도 돌려주고, `RECOMMEND`인데 단서가 하나도 없으면("좋은 향수 추천해줘") 서버가 `VAGUE`로 바꿔 되물음. 반대로 Gemini가 단서를 찾고도 `VAGUE`라고 하면 변환표로 한 번 더 보고, 변환표가 고르면 그 결과로 추천함(기록의 방식은 `RULE`, 이 답은 저장하지 않음). 503처럼 바로 실패하면 0.5초 뒤 한 번만 다시 부름(합쳐서 8초 안, 429는 다시 안 부름). Gemini를 못 쓰면(키 없음, 실패, 8초 초과, 429 뒤 10분, 서버 하루 450번 초과) 변환표와 낱말 규칙(건강 질문, 가격·지속력·파는 곳, 받는 사람, 싫은 향 표현)으로 고름. 프롬프트와 답 형식은 `backend/src/main/resources/consult/`의 `prompt.txt`, `schema.json`. 같은 문장의 Gemini 답은 30일 재사용. 방문자 한 명당(회원 번호, 로그인 안 했으면 `hn_vid` 쿠키이고 없으면 새로 줌) 하루 20번, 넘으면 429와 `text`. `message`와 함께 `preferredGender`(로그인 전 브라우저에 저장한 값)를 보내면 문장에 받는 사람이 없을 때 씀. 회원이 저장한 값이 있으면 그것이 먼저. **결과 화면에서 조건 바꾸기**: `message` 대신 `conditions`(`want`, `avoid`, `seasons`), `target`(`NONE`, `FEMALE`, `MALE`), `excludeIds`(이미 본 향수 id, 30개까지)를 보내면 Gemini 없이 그 조건으로 다시 고름(✕로 조건 빼기, 느낌 버튼, 다른 향수 보기. 기록하지 않음, 하루 20번과 따로 방문자당 하루 200번). `message`와 `conditions`는 둘 중 하나만 보내야 함(둘 다 또는 둘 다 없으면 400). 본 향수를 빼고 3개가 안 되면 남은 것과 "더 보여 드릴 향수가 없어요." 목록에 없는 값, `want` 5개 이상, `want`와 `avoid` 겹침은 400. 응답에 `target`도 있음. 화면은 `/consult`(문장은 주소에 넣지 않고, 결과는 탭 안 sessionStorage에 둠). 로그인 없이 가능, CSRF 토큰 필요. 기록(문장, 조건, 방식, 고른 향수, 걸린 시간)은 회원·방문자 번호 없이 90일 보관. 설정은 `application.yml`의 `app.consult`, 키는 `gemini.api-key`(배포 때는 환경변수 `GEMINI_API_KEY`) |
 | `POST /api/feedback` | 추천이 마음에 드는지. `{"feature": "TASTE" \| "CONSULT" \| "HOME", "good": true, "perfumeIds": [1, 2]}`에 TASTE는 `typeId`, CONSULT는 `conditions`와 `target`을 더함. 로그인 없이 가능(HOME은 로그인 필요), CSRF 토큰 필요. 같은 결과에 다시 보내면 처음 답만 남음. 204, 하루 한도를 넘으면 429 |

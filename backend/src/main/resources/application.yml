@@ -20,9 +20,6 @@ spring:
       # 테이블은 Flyway(db/migration의 SQL)가 만든다. JPA는 엔티티와 테이블이 맞는지 검사만 하고, 안 맞으면 서버가 뜨지 않는다.
       ddl-auto: validate
     open-in-view: false
-    properties:
-      hibernate:
-        format_sql: true
 
   # 간편 로그인. 키 값은 application-secret.yml(또는 환경변수)에서 온다.
   # redirect-uri를 프론트 주소(3000)로 두고 Next.js가 백엔드로 넘겨서, 로그인 쿠키가 프론트 주소에 생기게 한다.
@@ -88,6 +85,8 @@ server:
   port: 8080
   servlet:
     session:
+      timeout: 14d # 마지막으로 쓴 뒤 이만큼 지나면 로그인이 풀린다
       cookie:
+        max-age: 14d # 브라우저를 닫아도 남는다. 로그인할 때 한 번 정해지고 늘어나지 않는다
         http-only: true # 자바스크립트로 세션 쿠키를 못 읽게
         same-site: lax # 다른 사이트에서 보낸 POST에는 쿠키를 안 붙인다 (CSRF 토큰과 함께 이중 방어)

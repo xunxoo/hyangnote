@@ -1,6 +1,6 @@
 // 향 상담(POST /api/consult) 요청과 결과 화면의 조건 바꾸기. 브라우저에서만 쓴다.
 import type { PerfumeSummary } from "./api";
-import { ensureCsrfToken } from "./auth";
+import { ApiError, send } from "./auth";
 import type { PreferredGender } from "./preferred-gender";
 
 type ConsultType = "RECOMMEND" | "VAGUE" | "PERFUME_NAME" | "HEALTH" | "OFF_TOPIC";
@@ -32,25 +32,18 @@ const MAX_WANT = 4;
 const MAX_EXCLUDE = 30;
 export const EXAMPLES = ["비 오는 숲 같은 향", "첫 출근 날 은은하게", "엄마 생신 선물, 달지 않게"];
 const FAILED_TEXT = "지금은 향을 고를 수 없어요. 잠시 뒤 다시 해 주세요.";
+const LIMIT_TEXT = "오늘은 여기까지 도와드릴 수 있어요. 내일 다시 찾아 주세요.";
 
 export type ConsultOutcome = { ok: true; result: ConsultResult } | { ok: false; text: string };
 
 /** 실패해도 던지지 않고 안내 문장을 돌려준다. 한도(429)는 서버가 준 문장. */
 export async function requestConsult(body: ConsultRequest): Promise<ConsultOutcome> {
   try {
-    const res = await fetch("/api/consult", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": await ensureCsrfToken() },
-      body: JSON.stringify(body),
-    });
-    if (res.status === 429) {
-      const data = (await res.json().catch(() => null)) as { text?: string } | null;
-      return { ok: false, text: data?.text ?? "오늘은 여기까지 도와드릴 수 있어요. 내일 다시 찾아 주세요." };
-    }
-    if (!res.ok) return { ok: false, text: FAILED_TEXT };
+    const res = await send("POST", "/api/consult", body);
     return { ok: true, result: (await res.json()) as ConsultResult };
-  } catch {
-    return { ok: false, text: FAILED_TEXT };
+  } catch (e) {
+    const limited = e instanceof ApiError && e.status === 429;
+    return { ok: false, text: limited ? (e.text ?? LIMIT_TEXT) : FAILED_TEXT };
   }
 }
 

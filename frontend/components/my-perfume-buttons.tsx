@@ -18,7 +18,7 @@ let closeNotice = () => {}; // 지금 떠 있는 안내창을 닫는다
 // 누를 때 로그인 안 했거나 실패했으면 버튼 아래에 짧게 알린다. 안내창은 화면 전체에서 한 번에 하나만 뜬다.
 // 바깥을 누르거나 Esc를 누르거나 5초가 지나면 닫힌다. 마우스가 올라가 있거나 안의 링크에 초점이 있으면 그대로 두고, 벗어나면 다시 5초를 센다.
 // noticePlace: 안내창 자리 (가장 가까운 relative/absolute 틀 기준)
-function useAction(noticePlace = "") {
+function useAction(noticePlace: string) {
   const state = useMyPerfumes();
   const [message, setMessage] = useState<"login" | "error" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -154,7 +154,7 @@ export function OwnedButton({ perfumeId, name }: { perfumeId: number; name: stri
 }
 
 // "나를 위한 추천" 카드에만 붙는 × (관심 없어요). 싫어요로 저장해서 비슷한 향수도 덜 나오게 한다.
-// 누르자마자 onHide로 목록에서 빼고, 저장에 실패하면 다시 보이게 한다.
+// 누르자마자 onHide로 목록에서 빼고, 저장에 실패하면 다시 보이게 하고 알린다.
 export function NotInterestedButton({
   perfumeId,
   onHide,
@@ -164,27 +164,30 @@ export function NotInterestedButton({
   onHide: () => void;
   onRestore: () => void;
 }) {
-  const { busy, run } = useAction();
+  const { busy, run, notice } = useAction(CARD_NOTICE);
   return (
-    <button
-      type="button"
-      aria-label="관심 없어요"
-      title="관심 없어요"
-      disabled={busy}
-      onClick={() =>
-        run(async () => {
-          onHide();
-          try {
-            await setReaction(perfumeId, "DISLIKE");
-          } catch (e) {
-            onRestore();
-            throw e;
-          }
-        })
-      }
-      className="absolute top-1 left-1 z-10 flex size-11 items-center justify-center text-foreground disabled:opacity-50"
-    >
-      <X className="size-5 stroke-[1.3]" />
-    </button>
+    <>
+      <button
+        type="button"
+        aria-label="관심 없어요"
+        title="관심 없어요"
+        disabled={busy}
+        onClick={() =>
+          run(async () => {
+            onHide();
+            try {
+              await setReaction(perfumeId, "DISLIKE");
+            } catch (e) {
+              onRestore();
+              throw e;
+            }
+          })
+        }
+        className="absolute top-1 left-1 z-10 flex size-11 items-center justify-center text-foreground disabled:opacity-50"
+      >
+        <X className="size-5 stroke-[1.3]" />
+      </button>
+      {notice}
+    </>
   );
 }

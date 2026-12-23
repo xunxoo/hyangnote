@@ -17,13 +17,13 @@ export async function getMe(): Promise<Me | null> {
 }
 
 // 상태를 바꾸는 요청에는 CSRF 토큰이 필요하다. 서버가 준 XSRF-TOKEN 쿠키 값을 X-XSRF-TOKEN 헤더로 돌려보낸다.
-export function csrfToken(): string {
+function csrfToken(): string {
   const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : "";
 }
 
 /** 아직 백엔드에 요청한 적이 없어 CSRF 쿠키가 없으면 하나 받아 온다 (서버가 모든 응답에 쿠키를 준다). */
-export async function ensureCsrfToken(): Promise<string> {
+async function ensureCsrfToken(): Promise<string> {
   if (!csrfToken()) await fetch("/api/health", { cache: "no-store" });
   return csrfToken();
 }

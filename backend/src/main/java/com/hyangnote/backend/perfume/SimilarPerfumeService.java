@@ -99,7 +99,7 @@ public class SimilarPerfumeService {
                         String.join(";", m.overlapNotes()) });
             }
         }
-        // 엔티티로 3만 줄을 하나씩 넣으면 느려서 JDBC로 한꺼번에 넣는다 (같은 트랜잭션이라 실패하면 예전 결과가 남는다)
+        // 엔티티로 약 1만 줄을 하나씩 넣으면 느려서 JDBC로 한꺼번에 넣는다 (같은 트랜잭션이라 실패하면 예전 결과가 남는다)
         jdbcTemplate.update("delete from similar_perfume");
         jdbcTemplate.batchUpdate("insert into similar_perfume (perfume_id, similar_perfume_id, rank_no, score,"
                 + " overlap_notes) values (?, ?, ?, ?, ?)", rows);

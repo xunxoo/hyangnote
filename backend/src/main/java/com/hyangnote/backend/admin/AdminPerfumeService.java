@@ -152,10 +152,9 @@ public class AdminPerfumeService {
         Map<String, Integer> families = new HashMap<>();
         Map<String, Integer> seasons = new HashMap<>();
         Map<String, Integer> times = new HashMap<>();
-        int total = 0;
+        int total = near.stream().mapToInt(overlap::get).sum();
         for (Perfume p : near) {
             int weight = overlap.get(p);
-            total += weight;
             if (p.getFamily() != null) {
                 families.merge(p.getFamily(), weight, Integer::sum);
             }
@@ -165,10 +164,9 @@ public class AdminPerfumeService {
         String family = families.entrySet().stream()
                 .max(Map.Entry.<String, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey()))
                 .map(Map.Entry::getKey).orElse(null);
-        int half = total;
         return new Suggestion(rules.mainFeels(notes), family,
-                SEASONS.stream().filter(s -> seasons.getOrDefault(s, 0) * 2 >= half && half > 0).toList(),
-                TIMES.stream().filter(t -> times.getOrDefault(t, 0) * 2 >= half && half > 0).toList());
+                SEASONS.stream().filter(s -> seasons.getOrDefault(s, 0) * 2 >= total && total > 0).toList(),
+                TIMES.stream().filter(t -> times.getOrDefault(t, 0) * 2 >= total && total > 0).toList());
     }
 
     /** 새 향수의 id. 같은 향수를 찾던 요청은 목록에서 빠진다. */

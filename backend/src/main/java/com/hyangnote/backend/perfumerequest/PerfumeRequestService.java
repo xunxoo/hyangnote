@@ -1,7 +1,7 @@
 package com.hyangnote.backend.perfumerequest;
 
+import java.time.Clock;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -21,10 +21,9 @@ import com.hyangnote.backend.taste.TasteService;
 @Service
 public class PerfumeRequestService {
 
-    private static final ZoneId ZONE = ZoneId.of("Asia/Seoul");
-
     private final PerfumeRequestRepository repository;
     private final TasteService tasteService;
+    private final Clock clock;
     private final int visitorDailyLimit;
     private final int dailyLimit;
 
@@ -33,11 +32,12 @@ public class PerfumeRequestService {
     private final Map<String, Set<String>> sentToday = new HashMap<>();
     private int total;
 
-    public PerfumeRequestService(PerfumeRequestRepository repository, TasteService tasteService,
+    public PerfumeRequestService(PerfumeRequestRepository repository, TasteService tasteService, Clock clock,
             @Value("${app.perfume-request.visitor-daily-limit}") int visitorDailyLimit,
             @Value("${app.perfume-request.daily-limit}") int dailyLimit) {
         this.repository = repository;
         this.tasteService = tasteService;
+        this.clock = clock;
         this.visitorDailyLimit = visitorDailyLimit;
         this.dailyLimit = dailyLimit;
     }
@@ -53,7 +53,7 @@ public class PerfumeRequestService {
         if (!existing.isEmpty()) {
             return existing;
         }
-        LocalDate today = LocalDate.now(ZONE);
+        LocalDate today = LocalDate.now(clock);
         if (!today.equals(day)) {
             day = today;
             sentToday.clear();

@@ -1,6 +1,6 @@
 // 취향 테스트 결과 요청. 브라우저(클라이언트 컴포넌트)에서만 쓴다: 로그인 쿠키와 CSRF 쿠키가 브라우저에 있기 때문.
 import type { PerfumeSummary, TasteType } from "@/lib/api";
-import { csrfToken } from "@/lib/auth";
+import { send } from "@/lib/auth";
 import type { PreferredGender } from "@/lib/preferred-gender";
 
 export type TasteResult = {
@@ -13,12 +13,7 @@ export type TasteResult = {
 
 /** 로그인했으면 서버가 결과를 저장한다. preferredGender: 찾는 향수. 추천 향수에만 쓰인다. */
 export async function postTasteResult(answers: string[], preferredGender?: PreferredGender): Promise<TasteResult> {
-  const res = await fetch("/api/taste-test/result", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": csrfToken() },
-    body: JSON.stringify({ answers, preferredGender }),
-  });
-  if (!res.ok) throw new Error(`API 오류 ${res.status}: /api/taste-test/result`);
+  const res = await send("POST", "/api/taste-test/result", { answers, preferredGender });
   return res.json() as Promise<TasteResult>;
 }
 
