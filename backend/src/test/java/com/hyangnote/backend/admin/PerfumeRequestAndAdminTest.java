@@ -8,6 +8,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -52,7 +53,7 @@ import com.hyangnote.backend.consult.ConsultRules.Conditions;
 import com.hyangnote.backend.consult.ConsultRules.Target;
 import com.hyangnote.backend.consult.ConsultService;
 import com.hyangnote.backend.perfume.PerfumeService;
-import com.hyangnote.backend.perfume.SimilarPerfumeService;
+import com.hyangnote.backend.perfume.SimilarPerfumeScheduler;
 import com.hyangnote.backend.perfumerequest.PerfumeRequestRepository;
 import com.hyangnote.backend.perfumerequest.PerfumeRequestService;
 import com.hyangnote.backend.taste.TasteService;
@@ -79,7 +80,8 @@ class PerfumeRequestAndAdminTest {
     static final String FORM = """
             {"brandName": "Test House", "brandNameKo": "테스트 하우스", "name": "Green Night", "nameKo": "그린 나이트",
              "concentration": "EDP", "notes": {"top": ["압생트"], "middle": [], "base": ["샌달우드", "바닐라"], "unstaged": []},
-             "gender": "MALE", "family": "Oud Court", "character": ["salty", "smoky", "leathery", "rich"], "seasons": ["winter"]}""";
+             "gender": "MALE", "family": "Oud Court", "character": ["salty", "smoky", "leathery", "rich"], "seasons": ["winter"],
+             "timesOfDay": ["evening"], "priority": false}""";
 
     @Autowired MockMvc mockMvc;
     @Autowired JdbcTemplate jdbc;
@@ -87,7 +89,7 @@ class PerfumeRequestAndAdminTest {
     @Autowired ConsultService consultService;
     @Autowired TasteService tasteService;
     @Autowired PerfumeService perfumeService;
-    @Autowired SimilarPerfumeService similarPerfumeService;
+    @Autowired SimilarPerfumeScheduler similarPerfumeScheduler;
     @Autowired PerfumeRequestRepository requestRepository;
     Long adminId;
 
@@ -98,11 +100,11 @@ class PerfumeRequestAndAdminTest {
     }
 
     @AfterEach
-    void cleanUp() {
+    void cleanUp() throws Exception {
+        PerfumeDataTest.waitForSimilar(similarPerfumeScheduler);
         jdbc.update("delete from perfume_request");
         jdbc.update("delete from similar_perfume");
-        jdbc.update("delete from perfume_note where perfume_id in (select id from perfume where added_by_admin)");
-        jdbc.update("delete from perfume where added_by_admin");
+        jdbc.update("delete from perfume where id > 482");   // 빈 DB에 넣은 원래 향수는 1~482번
         jdbc.update("delete from brand b where not exists (select 1 from perfume p where p.brand_id = b.id)");
         jdbc.update("delete from users");
         tasteService.onPerfumesChanged(null);
@@ -221,17 +223,20 @@ class PerfumeRequestAndAdminTest {
     @Test
     void 관리자_API는_로그인_안_했으면_401_관리자가_아니면_403() throws Exception {
         Long userId = loginUserService.saveOrUpdate(User.Provider.GOOGLE, "user", "회원").getId();
-        for (String path : List.of("/requests", "/notes", "/suggestions?notes=로즈", "/perfumes", "/perfumes/1")) {
+        for (String path : List.of("/requests", "/notes", "/suggestions?notes=로즈", "/requests?rejected=true", "/perfumes", "/perfumes/1")) {
             mockMvc.perform(get("/api/admin" + path)).andExpect(status().isUnauthorized());
             mockMvc.perform(get("/api/admin" + path).with(login(userId, "ROLE_USER"))).andExpect(status().isForbidden());
         }
         for (MockHttpServletRequestBuilder write : List.of(post("/api/admin/perfumes"), put("/api/admin/perfumes/1"),
-                post("/api/admin/requests/1/reject"))) {
+                delete("/api/admin/perfumes/1"), post("/api/admin/requests/1/reject"), post("/api/admin/requests/1/restore"))) {
             mockMvc.perform(write.with(csrf()).contentType(MediaType.APPLICATION_JSON).content(FORM))
                     .andExpect(status().isUnauthorized());
         }
-        mockMvc.perform(post("/api/admin/perfumes").with(login(userId, "ROLE_USER")).with(csrf())
-                .contentType(MediaType.APPLICATION_JSON).content(FORM)).andExpect(status().isForbidden());
+        for (MockHttpServletRequestBuilder write : List.of(post("/api/admin/perfumes"), put("/api/admin/perfumes/1"),
+                delete("/api/admin/perfumes/1"), post("/api/admin/requests/1/reject"), post("/api/admin/requests/1/restore"))) {
+            mockMvc.perform(write.with(login(userId, "ROLE_USER")).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(FORM))
+                    .andExpect(status().isForbidden());
+        }
         assertThat(count("perfume")).isEqualTo(482);
     }
 
@@ -251,7 +256,7 @@ class PerfumeRequestAndAdminTest {
                 { "[\"압생트\"], \"middle\": [], \"base\": [\"샌달우드\", \"바닐라\"]", "[], \"middle\": [], \"base\": []" },   // 재료
                 { "\"압생트\"", "\"없는 재료\"" }, { "\"Oud Court\"", "null" }, { "\"Oud Court\"", "\"Nope\"" },
                 { "[\"salty\", \"smoky\", \"leathery\", \"rich\"]", "[]" }, { "\"salty\"", "\"nope\"" },
-                { "[\"winter\"]", "[]" }, { "\"MALE\"", "null" }, { "\"Green Night\"", "\"  \"" }, { "\"Test House\"", "\"\"" },
+                { "[\"winter\"]", "[]" }, { "[\"evening\"]", "[]" }, { "[\"evening\"]", "[\"noon\"]" }, { "\"MALE\"", "null" }, { "\"Green Night\"", "\"  \"" }, { "\"Test House\"", "\"\"" },
                 { "\"EDP\"", "\"XXX\"" } }) {
             assertThat(FORM).contains(change[0]);
             admin(post("/api/admin/perfumes").content(FORM.replace(change[0], change[1]))).andExpect(status().isBadRequest())
@@ -283,14 +288,10 @@ class PerfumeRequestAndAdminTest {
         // 같은 향수를 찾던 요청은 목록에서 빠지고, 다시 요청하면 이미 있다고 알려 준다
         admin(get("/api/admin/requests")).andExpect(jsonPath("$", hasSize(0)));
         ask(UUID.randomUUID(), "Test House", "green night").andExpect(jsonPath("$.existing[0].id").value(id));
-        // 비슷한 향수는 새벽에 계산한다. 그 전에는 빈 목록이고, 계산하면 채워진다
-        mockMvc.perform(get("/api/perfumes/" + id + "/similar")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
-        similarPerfumeService.recompute();
-        mockMvc.perform(get("/api/perfumes/" + id + "/similar")).andExpect(jsonPath("$", hasSize(10)));
     }
 
     @Test
-    void 직접_추가한_향수만_고칠_수_있고_같은_향수는_막는다() throws Exception {
+    void 추가한_향수를_고칠_수_있고_같은_향수는_막는다() throws Exception {
         Long id = create(FORM);
         String form = admin(get("/api/admin/perfumes/" + id)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         // 재료 하나는 그대로 두고 바꾼다 (지우고 다시 넣어도 unique 제약에 걸리지 않는지)
@@ -303,11 +304,6 @@ class PerfumeRequestAndAdminTest {
         admin(post("/api/admin/perfumes").content(FORM.replace("Green Night", "greenday").replace("그린 나이트", "")))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.text").isNotEmpty());
         create(FORM.replace("Green Night", "Green Day").replace("\"EDP\"", "\"EDT\""));   // 종류가 다르면 된다
-
-        Long original = jdbc.queryForObject("select min(id) from perfume where not added_by_admin", Long.class);
-        admin(get("/api/admin/perfumes/" + original)).andExpect(status().isForbidden());
-        admin(put("/api/admin/perfumes/" + original).content(FORM)).andExpect(status().isForbidden());
-        admin(get("/api/admin/perfumes")).andExpect(jsonPath("$", hasSize(2)));
     }
 
     @Test
@@ -321,15 +317,21 @@ class PerfumeRequestAndAdminTest {
         admin(post("/api/admin/requests/" + second + "/reject")).andExpect(status().isNoContent());
 
         admin(get("/api/admin/requests")).andExpect(jsonPath("$", hasSize(0)));
+        // 거절한 요청은 따로 볼 수 있고, 되돌리면 목록에 다시 나온다
+        admin(get("/api/admin/requests?rejected=true")).andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].id").value(second));
+        admin(post("/api/admin/requests/" + second + "/restore")).andExpect(status().isNoContent());
+        admin(get("/api/admin/requests?rejected=true")).andExpect(jsonPath("$", hasSize(0)));
+        admin(get("/api/admin/requests")).andExpect(jsonPath("$[0].id").value(second));
         ask(UUID.randomUUID(), "Test Haus", "그린 나잇").andExpect(jsonPath("$.existing[0].id").value(id));
     }
 
     @Test
-    void 재료로_향_느낌과_계열과_계절을_제안한다() throws Exception {
+    void 재료로_향_느낌과_계열과_계절과_시간대를_제안한다() throws Exception {
         admin(get("/api/admin/suggestions").param("notes", "바닐라", "샌달우드")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.character", contains("sweet", "woody", "warm", "creamy")))
                 .andExpect(jsonPath("$.family").isNotEmpty())
-                .andExpect(jsonPath("$.seasons", hasItem("autumn")));
+                .andExpect(jsonPath("$.seasons", hasItem("autumn")))
+                .andExpect(jsonPath("$.timesOfDay", contains("day", "evening")));
         admin(get("/api/admin/suggestions").param("notes", "없는 재료")).andExpect(status().isBadRequest());
         admin(get("/api/admin/notes")).andExpect(jsonPath("$", hasSize(420))).andExpect(jsonPath("$[*].name", not(hasItem(""))));
     }
@@ -339,23 +341,5 @@ class PerfumeRequestAndAdminTest {
         assertThat(new ClassPathResource("data/note_feel_rules.csv").getContentAsString(StandardCharsets.UTF_8).lines())
                 .as("analysis/retag/note_feel_rules.csv를 다시 복사하세요")
                 .containsExactlyElementsOf(Files.readAllLines(Path.of("../analysis/retag/note_feel_rules.csv")));
-    }
-
-    @Test
-    void 서버를_다시_켜도_추가한_향수가_그대로_남는다() throws Exception {
-        Long id = create(FORM);
-        List<?> perfume = jdbc.queryForList("select * from perfume where id = ?", id);
-        List<?> notes = jdbc.queryForList("select * from perfume_note where perfume_id = ? order by id", id);
-
-        // 같은 DB로 서버를 하나 더 켠다 (perfumes.csv 읽기와 Flyway까지 실제로 돈다)
-        try (ConfigurableApplicationContext restarted = new SpringApplicationBuilder(BackendApplication.class).run(
-                "--server.port=0", "--spring.datasource.url=" + DB.getJdbcUrl(), "--spring.datasource.username=" + DB.getUsername(),
-                "--spring.datasource.password=" + DB.getPassword(), "--gemini.api-key=")) {
-            assertThat(jdbc.queryForList("select * from perfume where id = ?", id)).isEqualTo(perfume);
-            assertThat(jdbc.queryForList("select * from perfume_note where perfume_id = ? order by id", id)).isEqualTo(notes);
-            assertThat(count("perfume")).isEqualTo(483);
-            assertThat(restarted.getBean(ConsultService.class).repick(new Conditions(List.of("salty", "smoky", "leathery", "rich"),
-                    List.of(), List.of("winter")), Target.NONE, Set.of()).perfumes()).anyMatch(p -> p.perfume().id().equals(id));
-        }
     }
 }

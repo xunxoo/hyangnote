@@ -24,7 +24,7 @@ import com.hyangnote.backend.perfume.PerfumeService.PerfumeDetail;
 @DataJpaTest
 @ImportTestcontainers(PostgresTestContainer.class)
 // 로더는 ApplicationRunner라서 @Import하면 테스트 시작 때 실제 perfumes.csv까지 읽어 버린다. 그래서 직접 만든다.
-@Import(PerfumeService.class)
+@Import({ PerfumeService.class, PerfumeOrder.class })
 class PerfumeCsvLoaderTest {
 
     static final String CSV = """
@@ -81,7 +81,7 @@ class PerfumeCsvLoaderTest {
     @Test
     void 상세조회는_노트를_탑_미들_베이스로_나눠_CSV_순서대로_돌려준다() throws Exception {
         loader.load(new StringReader(CSV));
-        Long id = service.search(null, null, null, null, false, 0, 20).content().get(0).id();
+        Long id = idOf("향수A");
 
         PerfumeDetail detail = service.findById(id);
 
@@ -92,14 +92,14 @@ class PerfumeCsvLoaderTest {
         assertThat(detail.notes().middle()).containsExactly("노트3");
         assertThat(detail.notes().base()).containsExactly("노트4", "노트5");
         assertThat(detail.notes().unstaged()).isEmpty();
-        assertThat(detail.family()).isNull();   // 예전 9열 형식이라 향 정보가 없다
+        assertThat(detail.family()).isNull();   // CSV에 없는 열은 비워 둔다
         assertThat(detail.seasons()).isEmpty();
     }
 
     @Test
     void 따옴표로_감싼_이름의_쉼표와_빈_칸을_올바르게_읽는다() throws Exception {
         loader.load(new StringReader(CSV));
-        Long id = service.search(null, null, null, null, false, 0, 20).content().get(1).id();
+        Long id = idOf("향수B, 부제");
 
         PerfumeDetail detail = service.findById(id);
 
@@ -108,6 +108,18 @@ class PerfumeCsvLoaderTest {
         assertThat(detail.sourceUrl()).isNull();
         assertThat(detail.notes().middle()).isEmpty();
         assertThat(detail.notes().unstaged()).containsExactly("노트6"); // 단계 없음
+    }
+
+    private Long idOf(String name) {
+        return perfumeRepository.findAll().stream().filter(p -> p.getName().equals(name)).findFirst().orElseThrow().getId();
+    }
+
+    @Test
+    void 향수가_하나라도_있으면_CSV를_읽지_않는다() throws Exception {
+        loader.load(new StringReader(CSV));
+        loader.run(null);
+        assertThat(perfumeRepository.count()).isEqualTo(2);
+        assertThat(noteRepository.findAll()).allMatch(n -> n.getMaterialFamily() == null);
     }
 
     @Test

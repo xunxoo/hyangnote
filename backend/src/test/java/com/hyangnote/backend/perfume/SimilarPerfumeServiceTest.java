@@ -24,15 +24,15 @@ import com.hyangnote.backend.perfume.SimilarPerfumeService.SimilarPerfumeRespons
  */
 @DataJpaTest
 @ImportTestcontainers(PostgresTestContainer.class)
-@Import({ SimilarPerfumeService.class, PerfumeService.class })
+@Import({ SimilarPerfumeService.class, PerfumeService.class, PerfumeOrder.class })
 class SimilarPerfumeServiceTest {
 
     static final String CSV = """
-            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description,popularity_rank
-            TestBrand,Alpha,EDP,,로즈;베르가못,재스민,머스크;바닐라,,,Wood & Root,Skin Musk,woody;warm,autumn,evening,"가짜 설명, 쉼표 포함",3
-            TestBrand,Alpha Intense,EDP,,로즈;베르가못,재스민,머스크;바닐라,,,Wood & Root,,,,,,
-            OtherBrand,Beta,EDP,,로즈,,바닐라;머스크,,,Wood & Root,,,,,,
-            OtherBrand,Gamma,EDT,,레몬,,,,,Sunlit Citrus,,,,,,
+            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description
+            TestBrand,Alpha,EDP,,로즈;베르가못,재스민,머스크;바닐라,,,Wood & Root,Skin Musk,woody;warm,autumn,evening,"가짜 설명, 쉼표 포함"
+            TestBrand,Alpha Intense,EDP,,로즈;베르가못,재스민,머스크;바닐라,,,Wood & Root,,,,,
+            OtherBrand,Beta,EDP,,로즈,,바닐라;머스크,,,Wood & Root,,,,,
+            OtherBrand,Gamma,EDT,,레몬,,,,,Sunlit Citrus,,,,,
             """;
     static final String DICTIONARY = """
             english,korean,material_family
@@ -58,7 +58,11 @@ class SimilarPerfumeServiceTest {
                 perfumeNoteRepository);
         loader.load(new StringReader(CSV));
         loader.loadNoteGroups(new StringReader(DICTIONARY));
-        alphaId = perfumeRepository.findAllByOrderByIdAsc().get(0).getId();
+        alphaId = idOf("Alpha");
+    }
+
+    private Long idOf(String name) {
+        return perfumeRepository.findAll().stream().filter(p -> p.getName().equals(name)).findFirst().orElseThrow().getId();
     }
 
     @Test
@@ -67,7 +71,6 @@ class SimilarPerfumeServiceTest {
         assertThat(alpha.getFamily()).isEqualTo("Wood & Root");
         assertThat(alpha.getCharacter()).isEqualTo("woody;warm");
         assertThat(alpha.getDescription()).isEqualTo("가짜 설명, 쉼표 포함");
-        assertThat(alpha.getPopularityRank()).isEqualTo(3);
         assertThat(noteRepository.findByName("로즈").orElseThrow().getMaterialFamily()).isEqualTo("Floral");
     }
 
@@ -81,7 +84,7 @@ class SimilarPerfumeServiceTest {
         assertThat(alpha.timesOfDay()).containsExactly("evening");
         assertThat(alpha.description()).isEqualTo("가짜 설명, 쉼표 포함");
 
-        PerfumeService.PerfumeDetail gamma = perfumeService.findById(perfumeRepository.findAllByOrderByIdAsc().get(3).getId());
+        PerfumeService.PerfumeDetail gamma = perfumeService.findById(idOf("Gamma"));
         assertThat(gamma.secondaryFamily()).isNull();   // 비어 있는 칸
         assertThat(gamma.character()).isEmpty();
     }

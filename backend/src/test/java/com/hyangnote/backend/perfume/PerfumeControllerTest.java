@@ -38,10 +38,10 @@ class PerfumeControllerTest {
 
     @Test
     void 목록을_페이지로_돌려준다_기본값은_0페이지_20개() throws Exception {
-        given(perfumeService.search(null, null, null, null, false, 0, 20)).willReturn(new PageResponse<>(List.of(
+        given(perfumeService.search(null, null, null, null, 0, 20)).willReturn(new PageResponse<>(List.of(
                 new PerfumeSummary(1L, "테스트브랜드", "향수A", "EDP", 2020, "우디", "Wood & Root", "테스트 브랜드", "향수 에이", 7L,
                         List.of("만다린", "네롤리", "머스크"), "꽃향기가 나고 부드러워요.")),
-                0, 20, 1, 1));
+                0, 20, 1, 1, true));
 
         mockMvc.perform(get("/api/perfumes"))
                 .andExpect(status().isOk())
@@ -59,27 +59,27 @@ class PerfumeControllerTest {
                 .andExpect(jsonPath("$.content[0].notes[2]").value("머스크"))
                 .andExpect(jsonPath("$.page").value(0))
                 .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.totalPages").value(1));
+                .andExpect(jsonPath("$.totalPages").value(1))
+                .andExpect(jsonPath("$.popular").value(true));
     }
 
     @Test
-    void 검색어_계열_계절_브랜드_정렬_페이지를_서비스에_넘긴다() throws Exception {
-        given(perfumeService.search("santal", "Wood & Root", "autumn", 3L, true, 2, 5))
-                .willReturn(new PageResponse<>(List.of(), 2, 5, 0, 0));
+    void 검색어_계열_계절_브랜드_페이지를_서비스에_넘긴다() throws Exception {
+        given(perfumeService.search("santal", "Wood & Root", "autumn", 3L, 2, 5))
+                .willReturn(new PageResponse<>(List.of(), 2, 5, 0, 0, false));
 
         mockMvc.perform(get("/api/perfumes").param("q", "santal").param("family", "Wood & Root")
-                        .param("season", "autumn").param("brand", "3").param("sort", "popular").param("page", "2").param("size", "5"))
+                        .param("season", "autumn").param("brand", "3").param("page", "2").param("size", "5"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.page").value(2))
                 .andExpect(jsonPath("$.size").value(5));
     }
 
     @Test
-    void 잘못된_page_size_sort는_400() throws Exception {
+    void 잘못된_page_size는_400() throws Exception {
         mockMvc.perform(get("/api/perfumes").param("page", "-1")).andExpect(status().isBadRequest());
         mockMvc.perform(get("/api/perfumes").param("size", "0")).andExpect(status().isBadRequest());
         mockMvc.perform(get("/api/perfumes").param("size", "101")).andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/perfumes").param("sort", "name")).andExpect(status().isBadRequest());
         mockMvc.perform(get("/api/perfumes").param("brand", "abc")).andExpect(status().isBadRequest());
     }
 

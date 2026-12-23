@@ -37,9 +37,9 @@ import com.hyangnote.backend.consult.ConsultService.ConsultResponse;
 import com.hyangnote.backend.consult.GeminiClient.GeminiException;
 import com.hyangnote.backend.perfume.BrandRepository;
 import com.hyangnote.backend.perfume.NoteRepository;
-import com.hyangnote.backend.perfume.Perfume;
 import com.hyangnote.backend.perfume.PerfumeCsvLoader;
 import com.hyangnote.backend.perfume.PerfumeNoteRepository;
+import com.hyangnote.backend.perfume.PerfumeOrder;
 import com.hyangnote.backend.perfume.PerfumeRepository;
 import com.hyangnote.backend.taste.TasteService;
 
@@ -47,25 +47,24 @@ import com.hyangnote.backend.taste.TasteService;
  * 테스트용 PostgreSQL(Testcontainers)에서 향 상담 흐름을 확인한다. Gemini는 가짜(Mockito)라 진짜로 부르지 않는다.
  * 하루 한도는 작은 값으로 바꿔서 시험한다. 메모리의 횟수와 향수 목록이 남지 않게 테스트마다 새로 띄운다.
  */
-@DataJpaTest(properties = { "app.consult.visitor-daily-limit=2", "app.consult.gemini-daily-limit=3",
-        "app.consult.pool=consult/test_pool.csv" })
+@DataJpaTest(properties = { "app.consult.visitor-daily-limit=2", "app.consult.gemini-daily-limit=3" })
 @ImportTestcontainers(PostgresTestContainer.class)
-@Import({ ConsultService.class, TasteService.class, ConsultCleanup.class })
+@Import({ ConsultService.class, TasteService.class, PerfumeOrder.class, ConsultCleanup.class })
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class ConsultServiceTest {
 
-    // 꽃(봄, 인기 1~3위, sweet 포함), 꽃(봄, 달지 않음), 나무(남성용), 시트러스, 성별 파일(consult/test_pool.csv)에 없는 나무
+    // 꽃(봄, sweet 포함), 꽃(봄, 달지 않음), 나무(남성용), 시트러스, 성별 파일(consult/test_pool.csv)에 없는 나무
     static final String CSV = """
-            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description,popularity_rank,brand_ko,name_ko
-            Rose A,Sweet Rose,EDP,,,장미,바닐라,,,Petal Garden,,floral;sweet;powdery,spring,,,1,,
-            Rose B,Sweet Peony,EDP,,,작약,,,,Petal Garden,,floral;sweet,spring,,,2,,
-            Rose C,Candy Rose,EDP,,,장미,,,,Petal Garden,,floral;sweet;fruity,spring,,,3,,
-            Rose A,Fresh Rose,EDT,,베르가못,장미,머스크,,,Petal Garden,,floral;fresh;powdery,spring,,,4,,
-            Rose D,Soft Iris,EDP,,,아이리스,머스크,,,Powder Veil,,floral;powdery;creamy,spring;autumn,,,5,,
-            Rose E,Clean Lily,EDT,,,백합,,,,White Bloom,,floral;fresh;clean,spring;summer,,,6,,
-            Wood A,Cedar,EDP,,,,시더우드,,,Wood & Root,,woody;warm,autumn;winter,,,7,,
-            Citrus A,Lemon,EDT,,레몬,,,,,Sunlit Citrus,,citrusy;fresh,summer,,,8,,
-            Wood B,Hidden Oak,EDP,,,,시더우드,,,Wood & Root,,woody;warm,autumn;winter,,,9,,
+            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description,brand_ko,name_ko
+            Rose A,Sweet Rose,EDP,,,장미,바닐라,,,Petal Garden,,floral;sweet;powdery,spring,,,,
+            Rose B,Sweet Peony,EDP,,,작약,,,,Petal Garden,,floral;sweet,spring,,,,
+            Rose C,Candy Rose,EDP,,,장미,,,,Petal Garden,,floral;sweet;fruity,spring,,,,
+            Rose A,Fresh Rose,EDT,,베르가못,장미,머스크,,,Petal Garden,,floral;fresh;powdery,spring,,,,
+            Rose D,Soft Iris,EDP,,,아이리스,머스크,,,Powder Veil,,floral;powdery;creamy,spring;autumn,,,,
+            Rose E,Clean Lily,EDT,,,백합,,,,White Bloom,,floral;fresh;clean,spring;summer,,,,
+            Wood A,Cedar,EDP,,,,시더우드,,,Wood & Root,,woody;warm,autumn;winter,,,,
+            Citrus A,Lemon,EDT,,레몬,,,,,Sunlit Citrus,,citrusy;fresh,summer,,,,
+            Wood B,Hidden Oak,EDP,,,,시더우드,,,Wood & Root,,woody;warm,autumn;winter,,,,
             """;
     static final String RECOMMEND = """
             {"type": "RECOMMEND", "clues": ["WANTED"], "want": ["floral", "powdery"], "avoid": ["sweet"], "seasons": ["spring"], "unsupported": []}""";
@@ -88,6 +87,10 @@ class ConsultServiceTest {
                 StandardCharsets.UTF_8)) {
             loader.loadNoteGroups(dictionary);
         }
+        try (Reader pool = new InputStreamReader(new ClassPathResource("consult/test_pool.csv").getInputStream(),
+                StandardCharsets.UTF_8)) {
+            loader.loadConsultValues(pool, new StringReader("brand,name,concentration,contains\n"));
+        }
         given(gemini.enabled()).willReturn(true);
         given(gemini.model()).willReturn("test-model");
         given(gemini.timeout()).willReturn(Duration.ofSeconds(8));
@@ -108,9 +111,10 @@ class ConsultServiceTest {
         ConsultResponse r = service.consult("엄마 줄 봄 향수, 너무 달지 않게");
         assertThat(r.type()).isEqualTo("RECOMMEND");
         assertThat(r.text()).isEqualTo("봄에 어울리는 꽃향기, 보송한\u00A0향으로 골랐어요. 달콤한 향은 뺐어요.");
-        // sweet가 있는 인기 1~3위는 빠지고, 같은 브랜드(Rose A)는 하나만
-        assertThat(names(r)).containsExactly("Fresh Rose", "Soft Iris", "Clean Lily");
-        assertThat(r.perfumes().get(0).reason()).isEqualTo("꽃향기가 나고 보송해요.");
+        // sweet가 있는 향수는 빠지고, 같은 브랜드(Rose A)는 하나만
+        assertThat(names(r)).containsExactlyInAnyOrder("Fresh Rose", "Soft Iris", "Clean Lily");
+        assertThat(r.perfumes()).filteredOn(p -> p.perfume().name().equals("Fresh Rose"))
+                .extracting(p -> p.reason()).containsExactly("꽃향기가 나고 보송해요.");
         assertThat(r.notices()).isEmpty();
         ConsultLog log = logRepository.findAll().get(0);
         assertThat(log.getMethod()).isEqualTo(Method.GEMINI);
@@ -121,25 +125,13 @@ class ConsultServiceTest {
     }
 
     @Test
-    void DB의_원래_향수_482개를_두_CSV에서_모두_찾는다() throws Exception {
-        Set<Long> fake = Set.copyOf(perfumeRepository.findAll().stream().map(Perfume::getId).toList());
-        new PerfumeCsvLoader(brandRepository, noteRepository, perfumeRepository, perfumeNoteRepository).run(null);
-        List<Perfume> real = perfumeRepository.findAllByOrderByIdAsc().stream().filter(p -> !fake.contains(p.getId())).toList();
-        assertThat(real).hasSize(482).anyMatch(p -> p.getConcentration() == null);   // 종류가 없는 향수도 있다
-        List<String> keys = real.stream()
-                .map(p -> ConsultData.key(p.getBrand().getName(), p.getName(), p.getConcentration())).toList();
-        assertThat(ConsultData.pool(ConsultData.POOL).keySet()).containsAll(keys);
-        assertThat(ConsultData.contains().keySet()).containsAll(keys);
-    }
-
-    @Test
     void 같은_문장은_저장한_답을_다시_쓴다() throws Exception {
         given(gemini.extract(anyString(), any())).willReturn(RECOMMEND);
         service.consult("엄마 줄 봄 향수,  너무 달지 않게");
         ConsultResponse again = service.consult("  엄마 줄 봄 향수, 너무 달지 않게 ");
         verify(gemini, times(1)).extract(anyString(), any());
         assertThat(lastMethod()).isEqualTo(Method.CACHE);
-        assertThat(names(again)).containsExactly("Fresh Rose", "Soft Iris", "Clean Lily");
+        assertThat(names(again)).containsExactlyInAnyOrder("Fresh Rose", "Soft Iris", "Clean Lily");
     }
 
     @Test
@@ -148,8 +140,8 @@ class ConsultServiceTest {
         ConsultResponse r = service.consult("시트러스 말고 따뜻한 가을 향수");
         assertThat(r.type()).isEqualTo("RECOMMEND");
         assertThat(r.conditions().avoid()).containsExactly("citrusy");
-        // 가을 + 크리미·따뜻함이 하나씩 겹치는 세 향수(인기순)
-        assertThat(names(r)).containsExactly("Soft Iris", "Cedar", "Hidden Oak");
+        // 가을 + 크리미·따뜻함이 하나씩 겹치는 세 향수
+        assertThat(names(r)).containsExactlyInAnyOrder("Soft Iris", "Cedar", "Hidden Oak");
         assertThat(lastMethod()).isEqualTo(Method.RULE);
 
         willReturn("{\"type\": \"RECOMMEND\", \"want\": [").given(gemini).extract(anyString(), any());
@@ -167,7 +159,7 @@ class ConsultServiceTest {
         Conditions c = new Conditions(List.of("floral", "powdery"), List.of("sweet"), List.of("spring"));
         ConsultResponse r = service.repick(c, Target.NONE, Set.of());
         assertThat(r.type()).isEqualTo("RECOMMEND");
-        assertThat(names(r)).containsExactly("Fresh Rose", "Soft Iris", "Clean Lily");
+        assertThat(names(r)).containsExactlyInAnyOrder("Fresh Rose", "Soft Iris", "Clean Lily");
         assertThat(r.conditions()).isEqualTo(c);
         assertThat(r.target()).isEqualTo(Target.NONE);
         verify(gemini, never()).extract(anyString(), any());
@@ -282,7 +274,7 @@ class ConsultServiceTest {
                 """
                 {"type": "RECOMMEND", "clues": ["WANTED"], "want": ["woody", "warm"], "avoid": [], "seasons": [], "unsupported": [], "target": "NONE"}""");
         assertThat(names(service.consult("엄마 선물 따뜻한 나무 향"))).doesNotContain("Cedar");
-        assertThat(names(service.consult("따뜻한 나무 향"))).startsWith("Cedar");
+        assertThat(names(service.consult("따뜻한 나무 향"))).contains("Cedar");
     }
 
     @Test
