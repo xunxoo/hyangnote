@@ -70,6 +70,7 @@ JPA는 엔티티와 테이블이 맞는지 검사만 하므로(`ddl-auto: valida
 cd frontend
 npm install                      # 처음 한 번
 cp .env.example .env.local       # 백엔드 주소가 localhost:8080이 아니면 BACKEND_URL을 고칩니다 (기본값이 같으면 생략 가능)
+                                 # 배포할 때는 빌드와 실행 모두 SITE_URL에 사이트 주소(https://...)를 넣습니다
 npm run dev                      # http://localhost:3000
 ```
 
@@ -77,13 +78,16 @@ npm run dev                      # http://localhost:3000
 |------|------|
 | 메인 (취향 테스트·향 상담 버튼, 향수 10개: 아래 "향수 순서", 시간에 따른 향) | `/` |
 | 향수 목록 (검색, 브랜드·계열·계절·성별 필터, 페이지) | `/perfumes?q=santal&family=Wood+%26+Root&season=autumn&page=2` |
-| 향수 상세 (노트, 계열, 계절, 향 느낌, 비슷한 향수 10개) | `/perfumes/{id}` |
+| 향수 상세 (노트, 계열, 계절, 향 느낌, 찜, "가지고 있어요", 공식 사이트 보기, 비슷한 향수) | `/perfumes/{id}` |
+| 취향 유형 소개 (결과의 "공유하기"로 보내는 화면. 주소에는 유형만) | `/taste/types/{유형 id}` |
+| 내 향노트 (내 정보, 나의 향, 찜한 향수, 가지고 있는 향수, 회원 탈퇴) | `/me` |
 | 향수 추가 요청 (로그인 없이) | `/perfumes/request` |
 | 관리자: 추가 요청, 모든 향수 검색·추가·고치기·삭제 | `/admin` |
 | 관리자: 추천 만족도 | `/admin/feedback` |
 
 - 브라우저에서 `/api/...`로 보낸 요청은 Next.js가 `BACKEND_URL`(기본 `http://localhost:8080`)로 넘깁니다(`next.config.ts`의 rewrites). 같은 주소라서 CORS 설정이 필요 없습니다.
 - 화면은 서버 컴포넌트에서 백엔드를 직접 불러 그립니다. 검색·필터·페이지는 주소(쿼리)로 바뀌어서 새로고침하거나 링크를 공유해도 같은 화면이 나옵니다.
+- 공유: 결과 화면의 "공유하기"는 공유 창을 열고, 쓸 수 없으면 링크를 복사합니다(`frontend/lib/share.ts`). 링크를 보낼 때 나오는 그림(1200x630)은 `public/images/og`에 유형마다 한 장, 나머지 화면은 `default.jpg`입니다. 유형 이름이나 사진을 바꾸면 그림도 다시 만들어야 합니다. 그림 주소는 `SITE_URL`(빌드와 실행 때 모두 필요, 없으면 `http://localhost:3000`)로 만듭니다.
 - 디자인: 흰 바탕에 검정 글씨, 직각 모서리, 본문 Pretendard와 제목 Gowun Batang (`frontend/app/globals.css`).
   향수 사진은 계열(병 모양)과 첫 재료(액체 색)로 고른 병 사진이고(`frontend/lib/perfume-image.ts`), 계절·시간대·향 느낌은 한글로 보여줍니다.
   재료 사진은 217장입니다(노트 → 사진: `frontend/lib/note-images.ts`의 처음 27개와 `note-photos.json`의 299개). 서비스 노트 331개 중 사진이 없는 것은 감, 히아신스뿐입니다. 카드에는 익숙한 재료(`common`)를 먼저 고르고, 병 액체 색은 처음 27개 재료로만 정합니다(`perfume-image.test.ts`가 482개 병이 그대로인지 확인).
@@ -100,7 +104,7 @@ Attribution: Scento — https://www.scento.com/perfume-database
 - **482개 고르는 방법**: 인기 순위가 있는 613개 중 상위 500개(순위 880까지) + 순위 밖이지만 한국에서 유명해서 직접 고른 것(Dior Sauvage, Diptyque Do Son, CK One 등, `consult_pool.py`의 `KOREA`) + 국내에서 잘 알려진 향수 목록에 있는 239개를 모으고, 두 묶음의 브랜드를 뺐습니다. 중동 계열 등 상담에서 뺀 20개(Armaf·Afnan·Lattafa·Ajmal·Rasasi·Al Haramain·Swiss Arabian·Arabian Oud·Orientica·Rayhaan·Khadlaj·Nabeel·French Avenue·Kajal·Widian·Gisada·Montale·Mancera·Kenneth Cole·Trussardi)와 국내에서 잘 모르는 23개(Tiziana Terenzi·Floris London·Zoologist Perfumes·Kayali·Roberto Cavalli·James Heeley·Jovoy Paris·Roja Parfums·Orto Parisi·Ormonde Jayne·Profumum Roma·Dsquared2·Nicolaï·Tauer Perfumes·Caron·Parfums Dusita·Carner Barcelona·Boucheron·Matière Première·Houbigant·Lalique·Rochas·Billie Eilish)입니다. 국내 목록 308개 중 우리 데이터에 없는 69개(Chanel, Aesop, Tamburins, Clean 등)는 추가하지 않고 `analysis/popular/missing.csv`에 적었습니다(국내 목록 원본 파일은 저장소에 넣지 않습니다).
 
 **향수 데이터의 기준은 DB입니다.** CSV는 DB에 향수가 하나도 없을 때 한 번만 읽습니다(`PerfumeCsvLoader`). 향수가 하나라도 있으면 아무것도 추가하거나 고치거나 지우지 않으므로, CSV를 고쳐도 이미 있는 DB에는 반영되지 않습니다. 향수는 관리자 화면에서 고칩니다.
-처음 채울 때 읽는 파일: `perfumes.csv`(향수와 노트), `notes_dictionary.csv`(노트 묶음 `material_family`, 예: Wood, Floral), `consult_pool.csv`(성별, 먼저 추천, 직접 고친 주된 향), `perfume_contains.csv`(들어 있는 향).
+처음 채울 때 읽는 파일: `perfumes.csv`(향수와 노트), `notes_dictionary.csv`(노트 묶음 `material_family`, 예: Wood, Floral), `consult_pool.csv`(성별, 먼저 추천, 직접 고친 주된 향), `perfume_contains.csv`(들어 있는 향), `brand_urls.csv`(브랜드 공식 사이트).
 처음 들어온 482개와 관리자가 추가한 향수는 구분하지 않고 똑같이 다룹니다.
 
 - 노트가 여러 개면 `;`로 구분합니다. 예: `베르가못;레몬`
@@ -110,6 +114,7 @@ Attribution: Scento — https://www.scento.com/perfume-database
 - 향 정보 열(`family, secondary_family, character, seasons, times_of_day, description`)은 Scento 값 그대로입니다(영어). Scento 인기 순위(`popularity_rank`)는 482개를 고를 때만 썼고 서비스에는 없습니다(원본 CSV에만 있음). 향 느낌·계절·시간대는 여러 개면 `;`로 구분합니다.
 - **들어 있는 향** (`data/perfume_contains.csv`): 기존 태그(`character`)는 향수마다 4개 안팎의 주된 향만 있어서, 노트에 바닐라·통카빈 같은 단 재료가 있어도 `sweet`가 없는 향수가 많습니다(단 재료가 있는 672개 중 299개). 그래서 노트마다 향 느낌을 정한 규칙표(`analysis/retag/note_feel_rules.csv`, 노트 묶음 기본값 + 노트 117개는 따로 정함)로 노트에서 찾은 향을 기존 태그에 더했습니다. 향수당 평균 4.0개 → 8.4개. **향 상담에서 싫은 향을 뺄 때만** 쓰고, 추천·비슷한 향수·화면의 향 느낌은 기존 태그 그대로입니다. 노트에 단 재료가 없지만 달콤하기로 유명하거나 Scento 설명에 sweet가 나오는 인기 향수 10개(Baccarat Rouge 540, Angel Nova, Angel Elixir, Tuxedo 등)는 `sweet`를 직접 더했고 `manual` 열에 표시했습니다. 다시 만들려면 `analysis`에서 `python retag/retag.py` 다음 `python retag/contains.py`. 이 열은 Scento 데이터(CC BY 4.0)를 바탕으로 이 프로젝트가 더한 값입니다.
 - **성별과 먼저 추천** (`data/consult_pool.csv`, 향수 482개 전부): 국내 목록에 있는 239개는 "먼저 추천"(`priority`)으로 표시합니다(아래 "향수 순서"). Mugler Angel은 상담에서 주된 향을 sweet, earthy, warm으로 직접 고친 값(`main_feels`)으로 씁니다(원본 `perfumes.csv`는 그대로). 성별(`male`, `female`, `unisex`)은 향의 느낌이 아니라 **브랜드가 누구용으로 파는지**입니다. 이름에 성별 단어(Homme, Femme, Her, Man 등)가 있으면 그것을 쓰고, 나머지는 브랜드 라인을 보고 정한 뒤 확신이 낮은 것은 판매처·브랜드 페이지를 웹에서 검색해 확인했습니다. 근거와 확신(`high` 440개 / `low` 42개, 확신 높음 기준 남성용 120, 여성용 176, 공용 144)을 함께 적었습니다 (판단 기록 `analysis/retag/gender_judgments.csv`). 확신이 낮은 성별은 공용처럼 다뤄 추천에서 빼지 않습니다.
+- **공식 사이트** (`data/brand_urls.csv`): 브랜드의 공식 첫 화면 주소입니다. 한국 공식 사이트가 있으면 그것을, 없으면 글로벌 사이트를 넣었습니다(2026-12-23 확인). Cacharel과 Tommy Hilfiger는 확실한 주소를 찾지 못해 비워 두었습니다. 이미 있는 DB에는 V10 마이그레이션이 같은 값을 넣습니다. 상세 화면은 향수 주소, 없으면 브랜드 주소를 새 창으로 열고, 둘 다 없으면 버튼을 숨깁니다. Scento 주소인 `source_url`은 쓰지 않습니다.
 - 한글 이름 열(`brand_ko, name_ko`)은 Scento에 없어서 직접 넣은 값입니다 (예: Le Labo → 르라보, Santal 33 → 상탈 33). 국내에서 흔히 부르는 이름이 있으면 그것을 썼고, 없으면 발음대로 옮겼습니다. Oud는 '우드'로 통일했습니다(톰 포드만 국내 공식 표기 '오드'). `import-scento.mjs`로 다시 받으면 기존 CSV에서 브랜드·이름이 같은 행의 한글 이름을 이어받고, 없는 향수는 개수를 알려 줍니다.
 
 ### 향수 순서
@@ -126,8 +131,9 @@ Attribution: Scento — https://www.scento.com/perfume-database
 
 - **추가 요청**: 브랜드와 이름만 받습니다. 이미 있는 향수면(영어·한글, 띄어쓰기와 대소문자 무시) 저장하지 않고 링크를 보여줍니다. 같은 요청은 한 줄(`perfume_request`)로 합치고 횟수만 셉니다. 한 사람 하루 5개, 서버 전체 하루 200개까지이고(`app.perfume-request`), 하루 횟수는 메모리에만 두어 누가 요청했는지 DB에 남지 않습니다. 사람은 회원 번호, 로그인 안 했으면 무작위 번호 쿠키(`hn_vid`)로 구분합니다. 향수 상세, 향 상담, 추가 요청 중 처음 쓰는 곳에서 쿠키를 주고 첫 요청부터 그 번호로 셉니다(`user/Visitor.java`).
 - **향수 추가** (`/admin`): 재료는 규칙표(`data/note_feel_rules.csv`, `analysis/retag/note_feel_rules.csv`의 복사본)에 있는 것만 고릅니다. 향 느낌은 규칙표로, 계열, 계절, 시간대는 재료가 많이 겹치는 향수 20개를 보고 미리 채웁니다. 제안이라 저장하기 전에 확인합니다(원래 482개로 재 보니 계열은 43%만 맞았습니다).
+- **공식 사이트 주소**: 같은 화면에서 브랜드와 향수의 주소를 넣고 바꿉니다. `https://` 주소만 받습니다. 브랜드 주소는 그 브랜드의 모든 향수에 쓰입니다.
 - **고치기**: 모든 향수를 고칠 수 있습니다. 재료와 향 느낌이 그대로면 들어 있는 향은 다시 계산하지 않고, 화면에 없는 값(설명 등)은 그대로 둡니다.
-- **삭제**: DB에서 지웁니다. 노트 연결, 비슷한 향수, 찜, 본 기록도 함께 지워지고 되돌릴 수 없습니다. 그 향수로 끝났던 추가 요청은 다시 목록에 나옵니다. 취향 유형의 대표 향수는 브랜드·이름·농도로 찾으므로, 지우거나 이름을 고치면 대표에서 빠집니다.
+- **삭제**: DB에서 지웁니다. 노트 연결, 비슷한 향수, 찜, 가지고 있는 향수, 본 기록도 함께 지워지고 되돌릴 수 없습니다. 그 향수로 끝났던 추가 요청은 다시 목록에 나옵니다. 취향 유형의 대표 향수는 브랜드·이름·농도로 찾으므로, 지우거나 이름을 고치면 대표에서 빠집니다.
 - 거절한 요청은 따로 보고 되돌릴 수 있습니다.
 - 바꾼 내용은 모든 화면에 바로 반영됩니다. 비슷한 향수는 저장이 끝난 뒤 뒤에서 다시 계산합니다.
 
@@ -135,7 +141,8 @@ Attribution: Scento — https://www.scento.com/perfume-database
 
 사람의 성별이 아니라 추천에서 어떤 향수를 볼지입니다(`user/PreferredGender.java`). 여성용이면 여성용과 공용, 남성용이면 남성용과 공용만 추천하고, "상관없어요"거나 고른 적이 없으면 거르지 않습니다.
 
-- 취향 테스트의 첫 질문과 내 향노트에서 고릅니다. 유형 계산에는 쓰지 않고 추천 향수, 나를 위한 추천, 향 상담에 씁니다. 유형의 대표 향수는 거르지 않습니다.
+- 취향 테스트의 첫 질문과 내 향노트에서 고릅니다. 유형 계산에는 쓰지 않고 취향 테스트의 대표 향수와 추천 향수, 나를 위한 추천, 향 상담에 씁니다.
+- 결과의 대표 향수는 맞는 것만 남기고, 4개보다 모자라면 유형 중심에 가까운 맞는 향수로 채웁니다(같은 브랜드 1개, 추천 향수와 겹치지 않음). 누구나 보는 유형 소개 화면의 대표 향수는 거르지 않습니다.
 - 로그인했으면 `users.preferred_gender`에, 안 했으면 브라우저(localStorage)에만 둡니다. 로그인하면 회원 정보로 옮기고, 이미 값이 있으면 덮어쓰지 않습니다.
 - 향 상담은 문장에 받는 사람이 나오면 그것을 먼저 따릅니다. 친구처럼 성별을 알 수 없는 사람이면 저장한 값도 쓰지 않습니다(낱말로 찾습니다: `ScentMapRules.hasRecipient`). 결과 아래의 "여성용 / 남성용 / 전체"는 그 결과에만 쓰고 저장하지 않습니다.
 - 향수 찾기의 성별 필터는 추천과 달리 누른 것만 정확히 나옵니다.
@@ -157,8 +164,10 @@ erDiagram
     PERFUME ||--o{ SIMILAR_PERFUME : "추천됨"
     users ||--o{ taste_result : "저장한다"
     users ||--o{ perfume_reaction : "누른다"
+    users ||--o{ owned_perfume : "가지고 있다"
     users |o--o{ perfume_view : "본다"
     PERFUME ||--o{ perfume_reaction : ""
+    PERFUME ||--o{ owned_perfume : ""
     PERFUME ||--o{ perfume_view : ""
     PERFUME |o--o{ perfume_request : "요청으로 추가됨"
 
@@ -166,6 +175,7 @@ erDiagram
         bigint id PK
         varchar name UK
         varchar name_ko "한글 이름 (예: 르라보)"
+        varchar official_url "공식 사이트 (https, 모르면 null)"
     }
     PERFUME {
         bigint id PK
@@ -185,6 +195,7 @@ erDiagram
         varchar contained_feels "들어 있는 향, ; 구분"
         boolean priority "먼저 추천"
         varchar main_feels "상담용으로 직접 고친 주된 향 (없으면 null)"
+        varchar official_url "공식 사이트의 향수 주소 (https, 없으면 null)"
     }
     NOTE {
         bigint id PK
@@ -228,6 +239,12 @@ erDiagram
         varchar reaction "LIKE, DISLIKE"
         timestamptz created_at
     }
+    owned_perfume {
+        bigint id PK
+        bigint user_id FK "회원 (탈퇴하면 함께 삭제)"
+        bigint perfume_id FK
+        timestamptz created_at
+    }
     perfume_request {
         bigint id PK
         varchar request_key UK "브랜드와 이름 (띄어쓰기 없이 소문자)"
@@ -262,26 +279,27 @@ erDiagram
 ```
 
 `users`는 (provider, provider_id) 조합이 유일합니다. `taste_result`는 로그인한 회원의 취향 테스트 결과입니다.
-`perfume_reaction`은 (user_id, perfume_id)가 유일해서 한 향수에 반응이 하나만 있습니다(LIKE = 하트로 찜, DISLIKE = 추천 카드의 ×). `perfume_view`는 user_id와 anonymous_id 중 하나만 채웁니다(개인정보는 넣지 않음).
+`perfume_reaction`은 (user_id, perfume_id)가 유일해서 한 향수에 반응이 하나만 있습니다(LIKE = 하트로 찜, DISLIKE = 추천 카드의 ×). `owned_perfume`(가지고 있는 향수)은 찜과 별개이고 찜 수에 세지 않습니다. `perfume_view`는 user_id와 anonymous_id 중 하나만 채웁니다(개인정보는 넣지 않음).
 
 ### API
 
 | 주소 | 설명 |
 |------|------|
 | `GET /api/perfumes?q=&family=&season=&gender=&page=0&size=20` | 향수 목록 (페이지). `q`: 이름·브랜드 검색(영어·한글 모두, 대소문자와 띄어쓰기 무시: `상탈`, `santal`, `르 라보` 모두 Santal 33), `family`: 주 계열(Scento 이름, 예: `Wood & Root`), `season`: `spring`·`summer`·`autumn`·`winter`, `gender`: `FEMALE`·`MALE`·`UNISEX`(그 값인 향수만). 순서는 위 "향수 순서". `page`는 0부터, `size`는 1~100(기본 20). 응답: `content`(id, brand, name, concentration, releaseYear, family, familyCode, brandKo, nameKo), `page`, `size`, `totalElements`, `totalPages`, `popular`(이 페이지의 향수가 모두 찜 기준을 넘었는지). 목록 향수마다 `feel`(향 느낌 앞의 두 개로 만든 한 줄, 예: "포근하고 달콤해요.", 없으면 null)이 있음. |
-| `GET /api/perfumes/{id}` | 향수 상세. `notes.top / middle / base / unstaged`, 주·보조 계열(`family`, `secondaryFamily`, 한글), 향 느낌(`character`), 계절(`seasons`), 시간대(`timesOfDay`), 설명(`description`), 성별(`gender`) 포함. 향 느낌·계절·시간대·설명은 Scento 원문(영어). 없는 id면 404 |
+| `GET /api/perfumes/{id}` | 향수 상세. `notes.top / middle / base / unstaged`, 주·보조 계열(`family`, `secondaryFamily`, 한글), 향 느낌(`character`), 계절(`seasons`), 시간대(`timesOfDay`), 설명(`description`), 성별(`gender`), 공식 사이트(`officialUrl`: 향수 주소, 없으면 브랜드 주소, 둘 다 없으면 null) 포함. 향 느낌·계절·시간대·설명은 Scento 원문(영어). 없는 id면 404 |
 | `GET /api/perfumes/{id}/similar?limit=10` | 비슷한 향수. 아래 참고 |
 | `GET /api/me` | 내 정보(`provider`: kakao·google, `nickname`, `role`, `createdAt`, `preferredGender`). 로그인 안 했으면 401 |
 | `PUT /api/me/preferred-gender` | `{"gender": "FEMALE" \| "MALE" \| "ANY"}` 찾는 향수 정하기. `"ifEmpty": true`면 고른 적 없을 때만(로그인 전에 고른 값을 옮길 때). 204 |
 | `POST /api/logout` | 로그아웃. CSRF 토큰 필요. 204 |
 | `DELETE /api/me` | 회원 탈퇴: 카카오·구글 연결 끊기(가능할 때) + 회원 정보 삭제 + 로그아웃. CSRF 토큰 필요. 204 |
 | `GET /api/taste-test/questions` | 취향 테스트 질문과 답 (`id`, `text`, `answers[].id`, `answers[].text`) |
-| `POST /api/taste-test/result` | `{"answers": ["q1a2", ...]}` (질문마다 답 하나, `preferredGender`를 함께 보내면 추천 향수에만 씀. 없으면 회원이 저장한 값) → 유형(`type`: id, name, description, 대표 향수 `representatives` 5개), 추천 향수 `recommendations` 10개(결과 유형의 대표 향수는 빼고, 같은 브랜드 최대 2개. 개수와 상한은 config의 `recommend`), `saved`, `createdAt`. 로그인했으면 결과를 저장. CSRF 토큰 필요. 답이 빠지거나 겹치면 400 |
+| `POST /api/taste-test/result` | `{"answers": ["q1a2", ...]}` (질문마다 답 하나, `preferredGender`를 함께 보내면 대표 향수와 추천 향수에만 씀. 없으면 회원이 저장한 값) → 유형(`type`: id, name, description, 대표 향수 `representatives` 5개, 찾는 향수를 골랐으면 맞는 것만 4~5개), 추천 향수 `recommendations` 10개(결과 유형의 대표 향수는 빼고, 같은 브랜드 최대 2개. 개수와 상한은 config의 `recommend`), `saved`, `createdAt`. 로그인했으면 결과를 저장. CSRF 토큰 필요. 답이 빠지거나 겹치면 400 |
 | `GET /api/taste-test/types/{id}` | 유형 소개 (공유 페이지 `/taste/types/{id}`용). 없는 유형이면 404 |
 | `GET /api/me/taste-result` | 내 최근 취향 테스트 결과 (저장한 답으로 다시 계산). 로그인 필요, 없으면 404 |
 | `PUT /api/me/reactions/{perfumeId}` | `{"reaction": "LIKE" \| "DISLIKE"}` 좋아요(화면의 하트)·관심 없음(추천 카드의 ×) (있으면 바꿈). 204 |
 | `DELETE /api/me/reactions/{perfumeId}` | 반응 취소. 204 |
-| `GET /api/me/perfumes` | 내 향수 `liked`(하트로 찜), `disliked`(×) (각각 최근 것부터) |
+| `PUT`·`DELETE /api/me/owned/{perfumeId}` | 가지고 있는 향수에 넣기·빼기 (찜과 별개, 여러 번 보내도 같음). 204 |
+| `GET /api/me/perfumes` | 내 향수 `liked`(하트로 찜), `disliked`(×), `owned`(가지고 있는 향수) (각각 최근 것부터) |
 | `GET /api/me/recommendations?limit=10` | 나를 위한 추천 `perfumes`와 근거 `basis`(`TASTE_TEST`, `PERSONAL`, `NONE`). 아래 참고. `limit`은 1~config의 `max_limit` |
 | `GET /api/me/recent-views?limit=10` | 최근 본 향수 (같은 향수는 한 번). 지금은 화면에서 쓰지 않음 |
 | `POST /api/perfumes/{id}/views` | `{"source": "SEARCH", "position": 3}` 본 향수 기록. 로그인 안 했으면 무작위 번호 쿠키(`hn_vid`, HttpOnly, 1년)로 남기고 없으면 새로 줌. 위치가 1~10000 밖이면 비움. 기록은 90일 보관(`app.view-retention-days`), 매일 새벽 4시에 지난 기록 삭제. 204 |
@@ -299,12 +317,13 @@ erDiagram
 향수 특징은 취향 테스트와 같은 칸(계열·향 느낌·계절)을 쓰고, 사용자 벡터를 이렇게 만들어 코사인 유사도가 높은 순으로 고릅니다.
 
 ```
-u = a × 취향 테스트 특징 + (1 − a) × Σ(찜한 향수 특징) − dislike_weight × Σ(관심 없는 향수 특징)   (각 항은 길이 1로 맞춤)
-a = test_half_life / (test_half_life + 찜한 향수 수)      테스트 결과가 없으면 0
+u = a × 취향 테스트 특징 + (1 − a) × Σ(찜하거나 가진 향수 특징) − dislike_weight × Σ(관심 없는 향수 특징)   (각 항은 길이 1로 맞춤)
+a = test_half_life / (test_half_life + 찜하거나 가진 향수 수)      테스트 결과가 없으면 0
 ```
 
-하트로 찜한 향수가 `test_half_life`개 쌓이면 테스트 비중이 절반이 됩니다.
-이미 찜했거나 ×를 누른 향수와 "찾는 향수"에 맞지 않는 향수는 빼고, 같은 브랜드는 최대 `brand_cap`개. 테스트 결과도 좋아한 향수도 없으면 위 "향수 순서"대로 보여줍니다(`NONE`).
+찜하거나 가진 향수가 `test_half_life`개 쌓이면 테스트 비중이 절반이 됩니다.
+가진 향수에 ×를 눌렀으면 관심 없는 향수로만 봅니다.
+이미 찜했거나 가지고 있거나 ×를 누른 향수와 "찾는 향수"에 맞지 않는 향수는 빼고, 같은 브랜드는 최대 `brand_cap`개. 테스트 결과도 좋아하거나 가진 향수도 없으면 위 "향수 순서"대로 보여줍니다(`NONE`).
 
 **취향 테스트 계산**: `backend/src/main/resources/taste/taste_config.json`(`analysis/taste_config.json`의 복사본)을 읽습니다. 노트북을 다시 실행해 설정이 바뀌면 이 파일로 복사합니다(테스트가 두 파일이 같은지 확인).
 유형은 답으로 만든 사용자 특징과 유형 중심값의 코사인 유사도, 추천은 사용자 특징과 향수 특징의 코사인 유사도로 고릅니다(README 아래 "취향 테스트 유형" 참고). 파이썬과 같은 유형이 나오는지는 config의 예시 29개로 `TasteCalculatorTest`가, 같은 추천 10개(순서·점수)가 나오는지는 노트북이 저장한 정답 파일(`backend/src/test/resources/taste/expected_recommendations.json`, 예시 12개)로 `TasteRecommendationTest`가 확인합니다. 특징이 똑같아 점수가 같은 향수끼리는 순서가 바뀌어도 통과합니다.
