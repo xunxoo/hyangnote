@@ -38,6 +38,11 @@ public final class ScentWords {
     private ScentWords() {
     }
 
+    /** 아는 향 느낌인지 */
+    public static boolean knows(String feel) {
+        return PHRASES.containsKey(feel);
+    }
+
     /** 이어 쓰는 꼴 (예: 깨끗하고) */
     public static String connecting(String feel) {
         return PHRASES.get(feel)[0];

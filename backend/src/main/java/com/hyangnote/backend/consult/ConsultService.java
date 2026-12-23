@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import com.hyangnote.backend.consult.ConsultLog.Method;
 import com.hyangnote.backend.consult.ConsultPicker.Candidate;
@@ -29,6 +30,7 @@ import com.hyangnote.backend.consult.GeminiClient.GeminiException;
 import com.hyangnote.backend.perfume.Perfume;
 import com.hyangnote.backend.perfume.PerfumeRepository;
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
+import com.hyangnote.backend.perfume.PerfumesChanged;
 import com.hyangnote.backend.taste.TasteService;
 
 /**
@@ -264,9 +266,11 @@ public class ConsultService {
                     e.target());
         }
         Catalog c = catalog();
+        TasteService.Catalog summaries = tasteService.catalog();
         Set<Integer> excluded = new HashSet<>();
         for (int i = 0; i < c.ids().size(); i++) {
-            if (excludeIds.contains(c.ids().get(i))) {
+            // 향수를 막 추가해서 한쪽 목록만 새로 읽은 순간이면 새 향수는 건너뛴다
+            if (excludeIds.contains(c.ids().get(i)) || !summaries.indexById().containsKey(c.ids().get(i))) {
                 excluded.add(i);
             }
         }
@@ -275,7 +279,6 @@ public class ConsultService {
             return new ConsultResponse(Type.VAGUE.name(), ConsultRules.TEXT_VAGUE, Conditions.EMPTY, List.of(), List.of(),
                     e.target());
         }
-        TasteService.Catalog summaries = tasteService.catalog();
         List<ConsultPerfume> perfumes = new ArrayList<>();
         for (int i : picked.indices()) {
             PerfumeSummary summary = summaries.perfumes().get(summaries.indexById().get(c.ids().get(i)));
@@ -288,6 +291,12 @@ public class ConsultService {
         }
         return new ConsultResponse(e.type().name(), ConsultRules.text(e, !picked.seasonRelaxed()), e.conditions(),
                 perfumes, List.copyOf(notices), e.target());
+    }
+
+    /** 커밋 뒤에 불린다. TasteService와 같은 방식 */
+    @TransactionalEventListener
+    public synchronized void onPerfumesChanged(PerfumesChanged event) {
+        catalog = null;
     }
 
     private Catalog catalog() {
@@ -314,12 +323,13 @@ public class ConsultService {
         Map<String, ConsultData.PoolEntry> pool = ConsultData.pool(poolPath);
         for (Perfume p : perfumes) {
             String key = ConsultData.key(p.getBrand().getName(), p.getName(), p.getConcentration());
-            ConsultData.PoolEntry entry = pool.getOrDefault(key, ConsultData.PoolEntry.NONE);
+            // CSV에 없으면(직접 추가한 향수) DB의 성별과 들어 있는 향을 쓴다
+            ConsultData.PoolEntry entry = pool.getOrDefault(key, new ConsultData.PoolEntry(target(p.getGender()), false, Set.of()));
             ids.add(p.getId());
             // 직접 고친 주된 향이 있으면 그것을 쓴다 (원본 데이터는 그대로)
             Set<String> character = entry.mainFeels().isEmpty() ? split(p.getCharacter()) : entry.mainFeels();
-            // 들어 있는 향이 없는 향수(나중에 더한 것)는 주된 향만으로 뺀다
-            Set<String> all = new HashSet<>(contains.getOrDefault(key, character));
+            // 어디에도 없으면 주된 향만으로 뺀다
+            Set<String> all = new HashSet<>(contains.getOrDefault(key, split(p.getContainedFeels())));
             all.addAll(character);
             candidates.add(new Candidate(character, split(p.getSeasons()), p.getBrand().getName(), entry.gender(), Set.copyOf(all),
                     entry.priority(), p.getFamily() == null ? "" : p.getFamily()));
@@ -328,6 +338,10 @@ public class ConsultService {
             names.add(p.getName());
         }
         return new Catalog(List.copyOf(ids), List.copyOf(candidates), ConsultPicker.popularOrder(ranks, brands, names));
+    }
+
+    private static Target target(Perfume.Gender gender) {
+        return gender == Perfume.Gender.FEMALE ? Target.FEMALE : gender == Perfume.Gender.MALE ? Target.MALE : Target.NONE;
     }
 
     private static Set<String> split(String joined) {

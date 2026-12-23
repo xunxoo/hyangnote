@@ -118,7 +118,9 @@ public class PerfumeCsvLoader implements ApplicationRunner {
             Perfume existing = perfumeRepository.findByBrandAndNameAndConcentration(brand, name, concentration)
                     .orElse(null);
             if (existing != null) {
-                updateProfile(existing, cols, lineNo);   // 값이 같으면 JPA가 UPDATE를 보내지 않는다
+                if (!existing.isAddedByAdmin()) {   // 관리자가 직접 추가한 향수는 나중에 CSV에 들어와도 덮어쓰지 않는다
+                    updateProfile(existing, cols, lineNo);   // 값이 같으면 JPA가 UPDATE를 보내지 않는다
+                }
                 continue;
             }
             Perfume perfume = perfumeRepository.save(
