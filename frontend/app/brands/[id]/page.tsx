@@ -1,10 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageNav } from "@/components/page-nav";
 import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
 import { getBrand, getPerfumes } from "@/lib/api";
+import { NOT_FOUND } from "@/lib/metadata";
 
 const PAGE_SIZE = 20;
+
+export async function generateMetadata({ params }: PageProps<"/brands/[id]">): Promise<Metadata> {
+  const id = Number((await params).id);
+  const brand = Number.isInteger(id) && id > 0 ? await getBrand(id) : null;
+  if (!brand) return NOT_FOUND;
+  const name = brand.nameKo ?? brand.name;
+  return { title: `${name} 향수`, description: `${name} 향수 ${brand.perfumeCount.toLocaleString()}개의 향과 재료를 볼 수 있어요.` };
+}
 
 export default async function BrandPage({ params, searchParams }: PageProps<"/brands/[id]">) {
   const id = Number((await params).id);

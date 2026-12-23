@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DraftNotice } from "@/components/draft-notice";
 
-export const metadata: Metadata = { title: "이용약관 (초안) | 향노트" };
+export const metadata: Metadata = { title: "이용약관 (초안)" };
 
 // 초안: 서비스 운영자가 검토하고 고칠 것. [ ]로 표시한 곳은 채워야 하는 값.
 export default function TermsPage() {
