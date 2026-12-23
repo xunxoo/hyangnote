@@ -55,7 +55,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * DB가 향수 데이터의 기준인지: 처음 채우기, 원래 향수 고치기와 삭제, 비슷한 향수 바로 계산, 서버 다시 켜기.
- * 원래 482개를 바꾸므로 다른 테스트와 다른 DB를 쓰고, 테스트마다 서버가 처음 채운 상태로 되돌린다.
+ * 원래 480개를 바꾸므로 다른 테스트와 다른 DB를 쓰고, 테스트마다 서버가 처음 채운 상태로 되돌린다.
  */
 @SpringBootTest(properties = "gemini.api-key=")
 @AutoConfigureMockMvc
@@ -138,14 +138,14 @@ class PerfumeDataTest {
     }
 
     @Test
-    void 빈_DB에는_CSV의_482개가_모든_값과_함께_들어간다() throws Exception {
-        assertThat(count("perfume")).isEqualTo(482);
+    void 빈_DB에는_CSV의_480개가_모든_값과_함께_들어간다() throws Exception {
+        assertThat(count("perfume")).isEqualTo(480);
         assertThat(count("note where material_family is null")).isZero();
         List<Map<String, Object>> rows = jdbc.queryForList("select b.name as brand, p.* from perfume p join brand b on b.id = p.brand_id order by p.id");
         List<Map<String, String>> perfumes = csv("perfumes.csv");
         List<Map<String, String>> pool = csv("consult_pool.csv");
         List<Map<String, String>> contains = csv("perfume_contains.csv");
-        for (int i = 0; i < 482; i++) {
+        for (int i = 0; i < 480; i++) {
             Map<String, Object> row = rows.get(i);
             assertThat(row.get("brand")).isEqualTo(perfumes.get(i).get("brand")).isEqualTo(pool.get(i).get("brand"));
             assertThat(row.get("name")).isEqualTo(perfumes.get(i).get("name")).isEqualTo(contains.get(i).get("name"));
@@ -166,6 +166,9 @@ class PerfumeDataTest {
     @Test
     void 이미_있는_브랜드에_채우는_주소는_CSV와_같다() throws Exception {
         String sql = new ClassPathResource("db/migration/V10__add_owned_perfume_and_official_url.sql").getContentAsString(StandardCharsets.UTF_8);
+        String goutal = new ClassPathResource("db/migration/V11__fix_goutal_official_url.sql").getContentAsString(StandardCharsets.UTF_8);
+        assertThat(goutal).contains("'https://www.annickgoutal.com/'", "'https://www.goutalparis.com/'");
+        sql = sql.replace("https://www.annickgoutal.com/", "https://www.goutalparis.com/");   // V11이 바꾼 값
         List<Map<String, String>> urls = csv("brand_urls.csv");
         assertThat(urls).extracting(r -> r.get("brand")).contains("Chanel").doesNotHaveDuplicates();
         assertThat(sql.lines().filter(l -> l.startsWith("    ('")).map(l -> l.replaceAll(",$", "")))
@@ -175,7 +178,7 @@ class PerfumeDataTest {
     @Test
     void 원래_향수를_열어서_그대로_저장하면_아무_값도_바뀌지_않는다() {
         List<?> before = snapshot();
-        for (long id = 1; id <= 482; id++) {
+        for (long id = 1; id <= 480; id++) {
             adminService.update(id, adminService.form(id));
         }
         assertThat(snapshot()).isEqualTo(before);
@@ -217,7 +220,7 @@ class PerfumeDataTest {
         try (ConfigurableApplicationContext restarted = new SpringApplicationBuilder(BackendApplication.class).run(
                 "--server.port=0", "--spring.datasource.url=" + DB.getJdbcUrl(), "--spring.datasource.username=" + DB.getUsername(),
                 "--spring.datasource.password=" + DB.getPassword(), "--gemini.api-key=")) {
-            assertThat(restarted.getBean(TasteService.class).catalog().perfumes()).hasSize(481);
+            assertThat(restarted.getBean(TasteService.class).catalog().perfumes()).hasSize(479);
             assertThat(snapshot()).isEqualTo(before);
             assertThat(jdbc.queryForList("select * from similar_perfume order by id")).isEqualTo(similar);
         }

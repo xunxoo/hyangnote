@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { FAMILIES } from "./labels";
 import NOTE_PHOTOS from "./note-photos.json";
 import { INGREDIENT_FEELS, noteIngredient } from "./note-images";
-import { FAMILY_SHAPES, perfumeImage } from "./perfume-image";
+import { FAMILY_SHAPES, breakable, perfumeImage } from "./perfume-image";
 
 const file = (src: string) => join(__dirname, "..", "public", src);
 const photo = (name: string, ingredient: string) => ({ name, src: `/images/ingredients/${ingredient}.jpg` });
@@ -84,7 +84,7 @@ describe("새 재료 사진", () => {
     expect(readdirSync(file("/images/ingredients"))).toHaveLength(217);
   });
 
-  it("482개 모두 병 모양과 색이 새 재료를 더하기 전과 같다", () => {
+  it("480개 모두 병 모양과 색이 새 재료를 더하기 전과 같다", () => {
     const expected: Record<string, string> = JSON.parse(readFileSync(join(__dirname, "fixtures/bottles.json"), "utf-8"));
     const [head, ...rows] = parseCsv(readFileSync(join(__dirname, "../../backend/src/main/resources/data/perfumes.csv"), "utf-8"));
     const col = (n: string) => head.indexOf(n);
@@ -93,7 +93,7 @@ describe("새 재료 사진", () => {
       const notes = ["top_notes", "middle_notes", "base_notes", "unstaged_notes"].flatMap((c) => r[col(c)].split(";").filter(Boolean));
       actual[`${r[col("brand")]} / ${r[col("name")]}`] = perfumeImage(r[col("family")], notes).bottle;
     }
-    expect(Object.keys(actual)).toHaveLength(482);
+    expect(Object.keys(actual)).toHaveLength(480);
     expect(actual).toEqual(expected);
   });
 });
@@ -132,6 +132,15 @@ describe("비슷한 향수: 겹치는 재료 먼저", () => {
     expect(perfumeImage(null, notes, [], ["부쿠", "터키쉬 로즈"]).notes.map((n) => n.name)).toEqual(["부쿠", "터키쉬 로즈", "베르가못"]);
     expect(perfumeImage(null, notes, [], ["감", "머스크"]).notes.map((n) => n.name)).toEqual(["머스크", "베르가못", "로즈"]);
     expect(perfumeImage(null, notes, [], ["부쿠"]).bottle).toBe(perfumeImage(null, notes).bottle);
+  });
+});
+
+describe("재료 이름 줄바꿈", () => {
+  it("한 글자만 떨어지는 곳에서는 나누지 않고, 네 글자까지는 나누지 않는다", () => {
+    expect(breakable("사이프러스")).toEqual(["사이", "프", "러스"]);
+    expect(breakable("아키갈라우드")).toEqual(["아키", "갈", "라", "우드"]);
+    expect(breakable("베르가못")).toEqual(["베르가못"]);
+    expect(breakable("재스민 삼박")).toEqual(["재스민 삼박"]);
   });
 });
 

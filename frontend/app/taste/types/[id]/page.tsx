@@ -5,16 +5,17 @@ import { PerfumeCard, perfumeGrid4 } from "@/components/perfume-card";
 import { TypeHero } from "@/components/taste-test";
 import { buttonVariants } from "@/components/ui/button";
 import { getTasteType } from "@/lib/api";
+import { NOT_FOUND } from "@/lib/metadata";
 import { typeShareImage } from "@/lib/type-look";
 import { pageBox } from "@/lib/utils";
 
 // 카톡 같은 곳에 링크를 보냈을 때 보이는 제목, 설명, 그림. openGraph는 layout의 것과 합쳐지지 않고 통째로 바뀐다.
 export async function generateMetadata({ params }: PageProps<"/taste/types/[id]">): Promise<Metadata> {
   const type = await getTasteType((await params).id);
-  if (!type) return {};
+  if (!type) return NOT_FOUND;
   const title = `${type.name} | 향노트`;
   return {
-    title,
+    title: type.name,
     description: type.description,
     openGraph: {
       type: "website",

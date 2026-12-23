@@ -7,61 +7,61 @@
         "rank": 1,
         "brand": "Frédéric Malle",
         "name": "Dans tes Bras",
-        "score": 0.5807693936744204
+        "score": 0.5804459784254433
       },
       {
         "rank": 2,
         "brand": "Marc Jacobs",
         "name": "Decadence",
-        "score": 0.55957844019312
+        "score": 0.5593026344050318
       },
       {
         "rank": 3,
         "brand": "Dior",
         "name": "Dior Homme Intense",
-        "score": 0.5421119809239333
+        "score": 0.5417201616919922
       },
       {
         "rank": 4,
         "brand": "Marc Jacobs",
         "name": "Daisy",
-        "score": 0.4957665347189947
+        "score": 0.49536581148668574
       },
       {
         "rank": 5,
         "brand": "Givenchy",
         "name": "Irresistible",
-        "score": 0.49444304548837953
+        "score": 0.4943146397459755
       },
       {
         "rank": 6,
         "brand": "Calvin Klein",
         "name": "CK One",
-        "score": 0.4832516279173258
+        "score": 0.48284575964431903
       },
       {
         "rank": 7,
         "brand": "Byredo",
         "name": "Blanche",
-        "score": 0.4787677981236262
+        "score": 0.47855035789480305
       },
       {
         "rank": 8,
         "brand": "Jean Paul Gaultier",
         "name": "Le Male Le Parfum",
-        "score": 0.47639459781733107
+        "score": 0.4760304911485002
       },
       {
         "rank": 9,
         "brand": "Narciso Rodriguez",
         "name": "Narciso Rouge",
-        "score": 0.46440070223974467
+        "score": 0.46398315378344995
       },
       {
         "rank": 10,
         "brand": "Escentric Molecules",
         "name": "Escentric 03",
-        "score": 0.45809085545447303
+        "score": 0.45769096431555795
       }
     ]
   },
@@ -73,61 +73,61 @@
         "rank": 1,
         "brand": "Byredo",
         "name": "Sundazed",
-        "score": 0.8123938822457761
+        "score": 0.8124617277821515
       },
       {
         "rank": 2,
         "brand": "Guerlain",
         "name": "Mon Guerlain",
-        "score": 0.7605838628662589
+        "score": 0.7604237950383674
       },
       {
         "rank": 3,
         "brand": "Prada",
         "name": "Infusion de Fleur d'Oranger",
-        "score": 0.6796305833434888
+        "score": 0.679240994095175
       },
       {
         "rank": 4,
         "brand": "Prada",
         "name": "Candy Kiss",
-        "score": 0.6596406449600651
+        "score": 0.6596849421657887
       },
       {
         "rank": 5,
         "brand": "Jo Malone London",
         "name": "Basil & Neroli",
-        "score": 0.6329540996067675
+        "score": 0.6331779123478869
       },
       {
         "rank": 6,
         "brand": "Tom Ford",
         "name": "Neroli Portofino",
-        "score": 0.6303404126010193
+        "score": 0.6301841061837357
       },
       {
         "rank": 7,
         "brand": "Dolce&Gabbana",
         "name": "Devotion",
-        "score": 0.6225737720389342
+        "score": 0.6222779617594894
       },
       {
         "rank": 8,
         "brand": "Memo Paris",
         "name": "Marfa",
-        "score": 0.6147709212134652
+        "score": 0.6146180851649947
       },
       {
         "rank": 9,
         "brand": "Guerlain",
         "name": "Aqua Allegoria Nerolia Vetiver",
-        "score": 0.6087696250331861
+        "score": 0.6082650266993521
       },
       {
         "rank": 10,
         "brand": "Le Labo",
         "name": "Néroli 36",
-        "score": 0.6065548014223309
+        "score": 0.606817151706249
       }
     ]
   },
@@ -139,61 +139,61 @@
         "rank": 1,
         "brand": "Memo Paris",
         "name": "African Leather",
-        "score": 0.7877438065224069
+        "score": 0.7882661840224116
       },
       {
         "rank": 2,
         "brand": "Initio Parfums Prives",
         "name": "Oud for Greatness",
-        "score": 0.6354180028305434
+        "score": 0.6352868842248363
       },
       {
         "rank": 3,
         "brand": "Parfums de Marly",
         "name": "Haltane",
-        "score": 0.5734698074172649
+        "score": 0.5739710347301334
       },
       {
         "rank": 4,
         "brand": "Comme des Garçons",
         "name": "Wonderwood",
-        "score": 0.5724569911012785
+        "score": 0.572389095139962
       },
       {
         "rank": 5,
         "brand": "Penhaligon's",
         "name": "Halfeti",
-        "score": 0.5681719852851577
+        "score": 0.5679518181724273
       },
       {
         "rank": 6,
         "brand": "Yves Saint Laurent",
         "name": "Tuxedo",
-        "score": 0.5655828110389955
+        "score": 0.5658144198895176
       },
       {
         "rank": 7,
         "brand": "Guerlain",
         "name": "Habit Rouge",
-        "score": 0.564420803766289
+        "score": 0.5640491483046357
       },
       {
         "rank": 8,
         "brand": "Tom Ford",
         "name": "Noir de Noir",
-        "score": 0.5488116837812724
+        "score": 0.5488605687025501
       },
       {
         "rank": 9,
         "brand": "Maison Francis Kurkdjian",
         "name": "Oud Satin Mood",
-        "score": 0.5054244725003427
+        "score": 0.5050367865634535
       },
       {
         "rank": 10,
         "brand": "Jo Malone London",
         "name": "Oud & Bergamot",
-        "score": 0.5003199163513908
+        "score": 0.4994678282485423
       }
     ]
   },
@@ -205,61 +205,61 @@
         "rank": 1,
         "brand": "Byredo",
         "name": "Blanche",
-        "score": 0.6954735602032835
+        "score": 0.6953734761654786
       },
       {
         "rank": 2,
         "brand": "Givenchy",
         "name": "Irresistible",
-        "score": 0.6556270879267815
+        "score": 0.6553843640474862
       },
       {
         "rank": 3,
         "brand": "Dior",
         "name": "Dior Homme Intense",
-        "score": 0.628258150830474
+        "score": 0.628237258561724
       },
       {
         "rank": 4,
         "brand": "Le Labo",
         "name": "Néroli 36",
-        "score": 0.579971733703788
+        "score": 0.5798210633128575
       },
       {
         "rank": 5,
         "brand": "Diptyque",
         "name": "Fleur de Peau",
-        "score": 0.5572625468239955
+        "score": 0.5573920390456294
       },
       {
         "rank": 6,
         "brand": "Frédéric Malle",
         "name": "Lipstick Rose",
-        "score": 0.5558137576556659
+        "score": 0.555683575813252
       },
       {
         "rank": 7,
         "brand": "Narciso Rodriguez",
         "name": "Narciso Rouge",
-        "score": 0.5409245507165236
+        "score": 0.5408401589266365
       },
       {
         "rank": 8,
         "brand": "Maison Margiela Fragrances",
         "name": "Replica Springtime in a Park",
-        "score": 0.5336132184995848
+        "score": 0.5336961960639406
       },
       {
         "rank": 9,
         "brand": "Annick Goutal",
         "name": "Rose Pompon",
-        "score": 0.5305304632732358
+        "score": 0.5306844789787942
       },
       {
         "rank": 10,
         "brand": "Juliette Has a Gun",
         "name": "Romantina",
-        "score": 0.5256014114021191
+        "score": 0.5256485739973795
       }
     ]
   },
@@ -271,61 +271,61 @@
         "rank": 1,
         "brand": "Valentino",
         "name": "Born In Roma Uomo",
-        "score": 0.6543884785611126
+        "score": 0.6552055868685139
       },
       {
         "rank": 2,
         "brand": "Giorgio Armani",
         "name": "Acqua di Giò",
-        "score": 0.6059053740798422
+        "score": 0.6062876071022818
       },
       {
         "rank": 3,
         "brand": "Burberry",
         "name": "Goddess",
-        "score": 0.44872663006571234
+        "score": 0.4492766557755286
       },
       {
         "rank": 4,
         "brand": "Michael Kors",
         "name": "Pour Homme",
-        "score": 0.4389750764528445
+        "score": 0.43950647428013445
       },
       {
         "rank": 5,
         "brand": "Davidoff",
         "name": "Cool Water",
-        "score": 0.41696908966963797
+        "score": 0.4177055153854485
       },
       {
         "rank": 6,
         "brand": "Giorgio Armani",
         "name": "Acqua Di Giò Profondo",
-        "score": 0.40283973678118207
+        "score": 0.4037627612845315
       },
       {
         "rank": 7,
         "brand": "Azzaro",
         "name": "Chrome Extreme",
-        "score": 0.3970830270798272
+        "score": 0.39808692183055616
       },
       {
         "rank": 8,
         "brand": "Gucci",
         "name": "Gucci Flora Gorgeous Orchid",
-        "score": 0.35581426775604236
+        "score": 0.3570689490670717
       },
       {
         "rank": 9,
         "brand": "Ralph Lauren",
         "name": "Polo Blue",
-        "score": 0.3418612966170732
+        "score": 0.342448284802763
       },
       {
         "rank": 10,
         "brand": "Maison Margiela Fragrances",
         "name": "Replica Sailing Day",
-        "score": 0.3247705832302103
+        "score": 0.32634764705163555
       }
     ]
   }

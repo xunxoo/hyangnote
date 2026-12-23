@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandSelect } from "@/components/brand-select";
 import { EmptyState } from "@/components/empty-state";
@@ -16,6 +17,8 @@ const PAGE_SIZE = 20;
 const MAIN_FAMILIES = ["Wood & Root", "Petal Garden", "Sunlit Citrus", "Green Leaf", "Spice Route", "Velvet Sweet"];
 const mainFamilies = MAIN_FAMILIES.map((code) => FAMILIES.find((f) => f.code === code)!);
 const moreFamilies = FAMILIES.filter((f) => !MAIN_FAMILIES.includes(f.code));
+
+export const metadata: Metadata = { title: "향수 찾기" };
 
 type Filters = { q?: string; family?: string; season?: string; gender?: string; brand?: number; page?: number };
 

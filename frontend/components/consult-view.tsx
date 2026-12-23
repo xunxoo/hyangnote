@@ -31,11 +31,11 @@ import { cn } from "@/lib/utils";
 
 const title = "text-balance break-keep text-[28px] leading-[1.35] sm:text-[38px]";
 const chip = "inline-flex min-h-11 items-center gap-1 border border-foreground py-1 pr-1 pl-3 text-[15px]";
-// PC는 세 칸 카드: 카드마다 사진, 이름, 브랜드, 이유, 재료를 같은 줄(subgrid)에 두어 재료 사진이 없는 카드도 옆 카드와 줄이 맞는다.
+// PC는 세 칸 카드 (줄 맞춤은 PerfumeCard의 subgrid).
 // 폰은 한 줄에 하나 (사진 왼쪽, 글 오른쪽). 재료는 추천 이유 아래로 보낸다.
 const card =
-  "flex flex-col [&>[data-notes]]:order-last sm:grid sm:row-span-5 sm:grid-rows-subgrid sm:gap-y-0 sm:content-start max-sm:grid max-sm:grid-cols-[132px_1fr] max-sm:content-start max-sm:gap-x-4 max-sm:text-left max-sm:[&>*]:col-start-2 max-sm:[&>div:first-child]:col-start-1 max-sm:[&>div:first-child]:row-span-5 max-sm:[&>div:first-child]:row-start-1 max-sm:[&>h3]:mt-0 max-sm:[&>ul]:justify-start";
-const cards = "mx-auto grid max-w-5xl gap-y-8 sm:grid-cols-3 sm:gap-x-[22px] sm:gap-y-10";
+  "[&>[data-notes]]:order-last max-sm:row-span-1 max-sm:grid-rows-none max-sm:grid-cols-[132px_1fr] max-sm:content-start max-sm:gap-x-4 max-sm:text-left max-sm:text-wrap max-sm:[&>*]:col-start-2 max-sm:[&>div:first-child]:col-start-1 max-sm:[&>div:first-child]:row-span-5 max-sm:[&>div:first-child]:row-start-1 max-sm:[&>h3]:mt-0 max-sm:[&>a]:justify-self-start max-sm:[&_li>div]:mx-0 max-sm:[&_ul]:justify-start";
+const cards = "mx-auto grid max-w-5xl gap-y-8 sm:grid-cols-3 sm:gap-x-[22px] sm:gap-y-0";
 
 /** 향 상담 화면: 처음 화면 → 결과. 결과는 탭 안(sessionStorage)에 두어 상세에 갔다 와도 남는다. */
 export function ConsultView() {

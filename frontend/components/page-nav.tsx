@@ -5,7 +5,7 @@ export function PageNav({ current, totalPages, href }: { current: number; totalP
   if (totalPages <= 1) return null;
   const item = "flex min-h-11 min-w-11 items-center justify-center px-2";
   return (
-    <nav aria-label="페이지" className="flex justify-center gap-1 pt-6 tabular-nums">
+    <nav aria-label="페이지" className="flex justify-center gap-1 pt-6 max-[374px]:gap-0 tabular-nums">
       {current > 1 && (
         <Link href={href(current - 1)} className={`${item} underline-offset-[6px] hover:underline`}>
           이전

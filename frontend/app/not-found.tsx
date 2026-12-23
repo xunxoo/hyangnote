@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { buttonVariants } from "@/components/ui/button";
+import { NOT_FOUND } from "@/lib/metadata";
+
+export const metadata = NOT_FOUND;
 
 export default function NotFound() {
   return (

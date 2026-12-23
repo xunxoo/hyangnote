@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
@@ -8,6 +9,7 @@ import { PerfumeImage } from "@/components/perfume-image";
 import { buttonVariants } from "@/components/ui/button";
 import { ViewRecorder } from "@/components/view-recorder";
 import { getPerfume, getSimilar } from "@/lib/api";
+import { NOT_FOUND } from "@/lib/metadata";
 import { concentrationLabel, genderLabel, seasonLabel, sortSeasons, timeLabel } from "@/lib/labels";
 import { noteImage } from "@/lib/note-images";
 import { NOTE_STORIES } from "@/lib/note-stories";
@@ -32,6 +34,17 @@ function Row({ label, values }: { label: string; values: string[] }) {
 
 // 재료 사진은 lib/note-images.ts에서만 정한다 (화면 컴포넌트는 받은 src만 쓴다).
 const noteItem = (name: string): NoteItem => ({ name, src: noteImage(name), story: NOTE_STORIES[name] });
+
+// 카톡 같은 곳에 링크를 보냈을 때의 제목과 설명도 이 값이다 (그림은 layout의 기본 그림).
+export async function generateMetadata({ params }: PageProps<"/perfumes/[id]">): Promise<Metadata> {
+  const id = Number((await params).id);
+  const perfume = Number.isInteger(id) && id > 0 ? await getPerfume(id) : null;
+  if (!perfume) return NOT_FOUND;
+  return {
+    title: `${perfume.nameKo ?? perfume.name}, ${perfume.brandKo ?? perfume.brand}`,
+    description: scentSummary(perfume).join(" ") || undefined,
+  };
+}
 
 export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes/[id]">) {
   const id = Number((await params).id);
@@ -75,7 +88,7 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
           />
           <div className="absolute top-2 right-2 z-10 flex gap-1">
             <OwnedButton perfumeId={perfume.id} name={name} />
-            <LikeButton perfumeId={perfume.id} name={name} className="relative" />
+            <LikeButton perfumeId={perfume.id} name={name} />
           </div>
         </div>
         <div className="text-center">
@@ -112,11 +125,11 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
       )}
 
       <section aria-labelledby="similar-title">
-        <h2 id="similar-title" className="text-center text-[28px] sm:text-[38px]">비슷한 향수</h2>
+        <h2 id="similar-title" className="mb-10 text-center text-[28px] sm:text-[38px]">비슷한 향수</h2>
         {!similar || similar.length === 0 ? (
-          <p className="mt-6 text-center text-muted-foreground">비슷한 향수를 찾고 있어요. 잠시 뒤 다시 봐 주세요.</p>
+          <p className="text-center text-muted-foreground">비슷한 향수를 찾고 있어요. 잠시 뒤 다시 봐 주세요.</p>
         ) : (
-          <div className={`mt-10 ${perfumeGrid}`}>
+          <div className={perfumeGrid}>
             {similar.map((s, i) => (
               <PerfumeCard key={s.id} perfume={s} from="similar" position={i + 1} firstNotes={s.overlapNotes}>
                 <p className="mt-2 text-sm text-muted-foreground">{s.reason}</p>

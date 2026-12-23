@@ -86,3 +86,6 @@ export function perfumeImage(
     notes: photos.length > 0 ? photos : notes.slice(0, 3).map((name) => ({ name, src: null })),
   };
 }
+
+/** 재료 이름을 줄을 바꿔도 되는 곳에서 나눈다. 다섯 글자부터, 앞뒤로 두 글자 이상 남는 곳만 ("사이프러/스"가 되지 않게). */
+export const breakable = (name: string) => name.split(/(?<=[^\s]{2})(?=[^\s]{2})(?:(?<=[^\s]{3})|(?=[^\s]{3}))/);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PerfumeRequestForm } from "@/components/perfume-request-form";
 
-export const metadata: Metadata = { title: "향수 추가 요청 | 향노트" };
+export const metadata: Metadata = { title: "향수 추가 요청" };
 
 // 향수 찾기의 "추가 요청하기". ?name= 은 찾던 검색어로, 이름 칸에 미리 넣는다.
 export default async function PerfumeRequestPage({ searchParams }: PageProps<"/perfumes/request">) {

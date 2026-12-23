@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { AdminPerfumeForm } from "@/components/admin-perfume-form";
+
+export const metadata: Metadata = { title: "향수 추가" };
 
 const text = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 

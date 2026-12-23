@@ -1,12 +1,12 @@
-# 서비스에서 쓰는 향수 482개를 원본 1,479개(analysis/data/perfumes_1479.csv)에서 고르고, 서버 데이터 파일을 만든다.
+# 서비스에서 쓰는 향수 480개를 원본 1,479개(analysis/data/perfumes_1479.csv)에서 고르고, 서버 데이터 파일을 만든다.
 # 고르지 않은 향수는 서버 데이터에서 빠지고, 서버가 켜질 때 DB에서도 지운다 (PerfumeCsvLoader).
 # - 고르는 향수: 인기 순위 상위 500개 + 한국에서 유명해서 직접 고른 것(KOREA) + 국내 인기 목록에 있는 것,
-#   그중 EXCLUDED 브랜드(상담에서 뺀 브랜드)와 UNKNOWN 브랜드(국내에서 잘 모르는 브랜드)는 뺀다
+#   그중 EXCLUDED 브랜드(상담에서 뺀 브랜드)와 UNKNOWN 브랜드(국내에서 잘 모르는 브랜드), 이름만 다르고 같은 향수(DUPLICATES)는 뺀다
 # - priority: 국내 인기 목록(hyangnote-popular-perfumes.csv)에 있으면 1 ("먼저 추천". 계절, want 겹침 다음에 본다)
 # - gender: 브랜드가 누구용으로 파는지. male / female / unisex, 확신 high / low, 근거 (low는 서버가 공용처럼 다룬다)
 # - main_feels: 상담에서 기존 태그 대신 쓸 주된 향 (직접 고친 것만. 원본 perfumes.csv는 그대로)
 # 입력: data/perfumes_1479.csv, data/notes_dictionary_420.csv, retag/gender_judgments.csv, 국내 인기 목록 CSV(저장소에 넣지 않는다)
-# 결과: backend/src/main/resources/data/의 perfumes.csv(원본 줄 그대로, 원본 순서), notes_dictionary.csv(쓰는 노트만),
+# 결과: backend/src/main/resources/data/의 perfumes.csv(원본 순서, 인기 순위 열만 뺌), notes_dictionary.csv(쓰는 노트만),
 #       consult_pool.csv(성별, 먼저 추천, 직접 고친 주된 향), analysis/popular/missing.csv(인기 목록 중 우리 데이터에 없는 향수)
 # 다음에 python retag/contains.py 로 들어 있는 향 파일을 맞춘다
 # 실행: analysis 폴더에서 python retag/consult_pool.py <인기 목록 CSV 경로>
@@ -39,6 +39,7 @@ GENDER_FIX = {  # 직접 확인해 고친 성별
     ('Calvin Klein', 'Obsession'): '여성용으로 판매 (남성용은 Obsession for Men)',
     ('Moschino', 'Toy 2'): '여성용으로 판매',
 }
+DUPLICATES = {('Le Labo', 'Noir 29'), ('Jean Paul Gaultier', 'Divine')}   # 같은 향수가 이름만 다르게 또 있어서 뺀다 (Thé Noir 29, Gaultier Divine만 남긴다)
 MAIN_FEELS = {('Mugler', 'Angel'): ['sweet', 'earthy', 'warm']}   # 기존 태그(citrusy, earthy, fresh, sweet)가 대표 인상과 달라 직접 고침
 
 rows = list(csv.DictReader(open(SOURCE, encoding='utf-8')))
@@ -62,11 +63,11 @@ for k in KOREA:
     assert len(hit) == 1, k
     korea.add(hit[0])
 prio = {i for i, r in enumerate(rows) if (r['brand'], r['name']) in pop_names}
-for k in list(GENDER_FIX) + list(MAIN_FEELS):
+for k in [*GENDER_FIX, *MAIN_FEELS, *DUPLICATES]:
     assert sum((r['brand'], r['name']) == k for r in rows) == 1, k
 out, kept = [], []
 for i, r in enumerate(rows):
-    if (i in top or i in korea or i in prio) and r['brand'] not in EXCLUDED | UNKNOWN:
+    if (i in top or i in korea or i in prio) and r['brand'] not in EXCLUDED | UNKNOWN and (r['brand'], r['name']) not in DUPLICATES:
         kept.append(i)
         g = dict(gender[(r['brand'], r['name'], r['concentration'])])
         if (r['brand'], r['name']) in GENDER_FIX:
@@ -80,7 +81,9 @@ with open(DATA + 'consult_pool.csv', 'w', encoding='utf-8', newline='') as f:
     w.writerow(['brand', 'name', 'concentration', 'reason', 'priority', 'gender', 'confidence', 'basis', 'main_feels'])
     w.writerows(out)
 with open(DATA + 'perfumes.csv', 'w', encoding='utf-8', newline='') as f:
-    f.write('\n'.join([lines[0]] + [lines[i + 1] for i in kept]) + '\n')
+    # 인기 순위(popularity_rank)는 고를 때만 쓰고 서비스 파일에는 넣지 않는다
+    w = csv.DictWriter(f, [c for c in rows[0] if c != 'popularity_rank'], extrasaction='ignore', lineterminator='\n')
+    w.writeheader(); w.writerows(rows[i] for i in kept)
 used = {n for i in kept for t in ['top_notes', 'middle_notes', 'base_notes', 'unstaged_notes'] for n in rows[i][t].split(';') if n}
 dict_lines = open('data/notes_dictionary_420.csv', encoding='utf-8').read().splitlines()
 dict_rows = list(csv.DictReader(dict_lines))

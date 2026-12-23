@@ -15,7 +15,7 @@ const batang = Gowun_Batang({ weight: "400", subsets: ["latin"], variable: "--fo
 export const metadata: Metadata = {
   // 공유 그림의 주소를 https://... 로 만들 때 쓰는 사이트 주소
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
-  title: "향노트",
+  title: { default: "Hyangnote 향노트", template: "%s | 향노트" },
   description: "취향 기반 향수 추천 서비스",
   // 제목과 설명은 적지 않으면 화면마다의 title, description을 따른다
   openGraph: {
@@ -49,8 +49,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <path d="m15.5 15.5 5 5" />
               </svg>
             </Link>
-            <Link href="/" className="font-heading text-[27px] leading-tight tracking-[0.02em] sm:text-[34px]">
-              향노트
+            {/* 360px보다 좁으면 조금 줄여 양옆 아이콘과 겹치지 않고 가운데에 온다 */}
+            <Link href="/" aria-label="Hyangnote 향노트 홈" className="font-heading text-[25px] leading-tight min-[360px]:text-[27px] sm:text-[34px]">
+              Hyangnote
             </Link>
             <HeaderIcons className="justify-self-end" />
           </div>

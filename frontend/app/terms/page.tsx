@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DraftNotice } from "@/components/draft-notice";
 
-export const metadata: Metadata = { title: "이용약관 (초안) | 향노트" };
+export const metadata: Metadata = { title: "이용약관 (초안)" };
 
 // 초안: 서비스 운영자가 검토하고 고칠 것. [ ]로 표시한 곳은 채워야 하는 값.
 export default function TermsPage() {
@@ -24,7 +24,7 @@ export default function TermsPage() {
       <p>서비스는 향수 정보 검색과 비슷한 향수 추천을 제공합니다. 향수 정보는 공개 데이터(Scento, CC BY 4.0)를 바탕으로 하며, 정확성을 보장하지 않습니다.</p>
 
       <h2>4. 회원 탈퇴</h2>
-      <p>회원은 언제든지 &quot;내 정보&quot; 화면에서 탈퇴할 수 있고, 탈퇴하면 회원 정보는 즉시 삭제됩니다.</p>
+      <p>회원은 언제든지 &quot;내 향노트&quot; 화면에서 탈퇴할 수 있고, 탈퇴하면 회원 정보는 즉시 삭제됩니다.</p>
 
       <h2>5. 서비스 변경과 중단</h2>
       <p>서비스는 운영상 필요에 따라 내용을 바꾸거나 중단할 수 있습니다.</p>

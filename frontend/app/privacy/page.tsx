@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DraftNotice } from "@/components/draft-notice";
 
-export const metadata: Metadata = { title: "개인정보처리방침 (초안) | 향노트" };
+export const metadata: Metadata = { title: "개인정보처리방침 (초안)" };
 
 // 초안: 서비스 운영자가 검토하고 고칠 것. [ ]로 표시한 곳은 채워야 하는 값.
 export default function PrivacyPage() {
@@ -91,7 +91,7 @@ export default function PrivacyPage() {
       <p>향 상담에 입력한 문장은 조건을 뽑는 처리를 위해 Google(Gemini API)로 보냅니다. 문장 외에 회원 정보는 보내지 않습니다.</p>
 
       <h2>5. 회원의 권리</h2>
-      <p>회원은 언제든지 &quot;내 정보&quot; 화면에서 자신의 정보를 확인하고 회원 탈퇴를 할 수 있습니다.</p>
+      <p>회원은 언제든지 &quot;내 향노트&quot; 화면에서 자신의 정보를 확인하고 회원 탈퇴를 할 수 있습니다.</p>
 
       <h2>6. 문의처</h2>
       <ul>

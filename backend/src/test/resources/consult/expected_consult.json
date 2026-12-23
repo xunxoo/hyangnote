@@ -20,9 +20,9 @@
         "concentration": "EDP"
       },
       {
-        "brand": "Dior",
-        "name": "Hypnotic Poison",
-        "concentration": "EDT"
+        "brand": "Yves Saint Laurent",
+        "name": "Libre Intense",
+        "concentration": "EDP"
       }
     ]
   },
@@ -69,6 +69,11 @@
     "target": "NONE",
     "perfumes": [
       {
+        "brand": "Acqua di Parma",
+        "name": "Colonia",
+        "concentration": "Cologne"
+      },
+      {
         "brand": "Giorgio Armani",
         "name": "Armani Code",
         "concentration": "EDP"
@@ -77,11 +82,6 @@
         "brand": "Creed",
         "name": "Silver Mountain Water",
         "concentration": "EDP"
-      },
-      {
-        "brand": "Bvlgari",
-        "name": "Eau Parfumée au Thé Vert",
-        "concentration": "EDT"
       }
     ]
   },
@@ -98,13 +98,13 @@
     "perfumes": [
       {
         "brand": "Burberry",
-        "name": "London",
+        "name": "My Burberry Blush",
         "concentration": "EDP"
       },
       {
-        "brand": "Byredo",
-        "name": "Sundazed",
-        "concentration": "EDP"
+        "brand": "Maison Margiela Fragrances",
+        "name": "Replica Bubble Bath",
+        "concentration": "EDT"
       },
       {
         "brand": "Narciso Rodriguez",
@@ -127,18 +127,18 @@
     "target": "NONE",
     "perfumes": [
       {
-        "brand": "Acqua di Parma",
-        "name": "Mandarino Di Sicilia",
-        "concentration": "EDT"
-      },
-      {
         "brand": "Burberry",
         "name": "Hero Eau de Toilette",
         "concentration": "EDT"
       },
       {
-        "brand": "Montblanc",
-        "name": "Legend Spirit",
+        "brand": "Giorgio Armani",
+        "name": "Acqua di Gio Parfum",
+        "concentration": "Parfum"
+      },
+      {
+        "brand": "Davidoff",
+        "name": "Cool Water",
         "concentration": "EDT"
       }
     ]
@@ -162,18 +162,18 @@
     "perfumes": [
       {
         "brand": "Burberry",
-        "name": "London",
+        "name": "My Burberry Blush",
         "concentration": "EDP"
       },
       {
-        "brand": "Byredo",
-        "name": "Sundazed",
-        "concentration": "EDP"
+        "brand": "Dior",
+        "name": "Miss Dior Rose N'Roses",
+        "concentration": "EDT"
       },
       {
-        "brand": "Clinique",
-        "name": "Happy",
-        "concentration": "EDP"
+        "brand": "Maison Margiela Fragrances",
+        "name": "Replica Lazy Sunday Morning",
+        "concentration": "EDT"
       }
     ]
   },
@@ -193,19 +193,19 @@
     "target": "NONE",
     "perfumes": [
       {
-        "brand": "Le Labo",
-        "name": "Rose 31",
-        "concentration": "EDP"
-      },
-      {
         "brand": "Maison Francis Kurkdjian",
         "name": "Grand Soir",
         "concentration": "EDP"
       },
       {
-        "brand": "Maison Margiela Fragrances",
-        "name": "Replica By the Fireplace",
-        "concentration": "EDT"
+        "brand": "Le Labo",
+        "name": "Rose 31",
+        "concentration": "EDP"
+      },
+      {
+        "brand": "Glossier",
+        "name": "You Doux",
+        "concentration": "EDP"
       }
     ]
   },
@@ -223,6 +223,11 @@
     "target": "MALE",
     "perfumes": [
       {
+        "brand": "Acqua di Parma",
+        "name": "Colonia",
+        "concentration": "Cologne"
+      },
+      {
         "brand": "Giorgio Armani",
         "name": "Armani Code",
         "concentration": "EDP"
@@ -231,11 +236,6 @@
         "brand": "Creed",
         "name": "Silver Mountain Water",
         "concentration": "EDP"
-      },
-      {
-        "brand": "Bvlgari",
-        "name": "Eau Parfumée au Thé Vert",
-        "concentration": "EDT"
       }
     ]
   },
@@ -259,8 +259,8 @@
         "concentration": "EDP"
       },
       {
-        "brand": "Dolce&Gabbana",
-        "name": "The Only One",
+        "brand": "Yves Saint Laurent",
+        "name": "Libre Intense",
         "concentration": "EDP"
       },
       {
@@ -289,9 +289,9 @@
         "concentration": "Extrait"
       },
       {
-        "brand": "Azzaro",
-        "name": "Chrome",
-        "concentration": "EDT"
+        "brand": "Acqua di Parma",
+        "name": "Colonia",
+        "concentration": "Cologne"
       },
       {
         "brand": "Giorgio Armani",

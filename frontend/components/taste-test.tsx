@@ -89,7 +89,7 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
         </div>
         <div className="px-[22px] pt-11 pb-[60px] text-center lg:absolute lg:top-1/2 lg:left-[9%] lg:w-[min(640px,40%)] lg:-translate-y-1/2 lg:p-0 lg:text-left">
           <h1 className="text-[28px] sm:text-[38px] lg:text-[clamp(44px,3.2vw,60px)]">나에게 맞는 향 찾기</h1>
-          <p className="mx-auto mt-4 max-w-[24em] font-light text-muted-foreground sm:text-[17px] lg:mx-0 lg:text-[19px]">
+          <p className="mx-auto mt-4 max-w-[24em] font-light text-muted-foreground sm:text-[17px] lg:mx-0 lg:text-[19px] lg:text-foreground">
             향수를 몰라도 괜찮아요. 질문 {questions.length}개에 답하면 나에게 맞는 향 유형과 향수를 알려 드려요.
           </p>
           <Button className="mt-7" onClick={() => setStep(GENDER)}>
@@ -105,63 +105,66 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
   const chosen = asking ? gender : answers[step];
   // 사진 없이 질문만: 어떤 답도 미리 떠올리게 하지 않는다. 진행은 검은 가는 선이 늘어나는 것으로.
   return (
-    <div className="mx-auto max-w-xl">
-      <div
-        role="progressbar"
-        aria-label="답한 질문"
-        aria-valuemin={0}
-        aria-valuemax={questions.length}
-        aria-valuenow={Math.max(step, 0)}
-        className="h-px bg-border"
-      >
+    // 넘어 들어오는 질문이 화면 밖으로 나간 만큼은 잘라 가로로 넘치지 않게 한다 (여백까지 넓혀 키보드 테두리는 잘리지 않게)
+    <div className="-mx-[18px] overflow-x-clip px-[18px]">
+      <div className="mx-auto max-w-xl">
         <div
-          className="h-px origin-left bg-foreground transition-[scale] duration-300 ease-(--ease-out) motion-reduce:transition-none"
-          style={{ scale: `${Math.max(step, 0) / questions.length} 1` }}
-        />
-      </div>
-      <p className="mt-3 text-center text-sm text-muted-foreground tabular-nums">
-        {asking ? "추천 향수를 고를 때만 써요" : `질문 ${step + 1} / ${questions.length}`}
-      </p>
-
-      {/* 질문이 바뀔 때마다 새 질문이 넘어 들어온다 (이전으로는 반대 방향) */}
-      <div
-        key={step}
-        className={cn("mt-10 space-y-8 motion-reduce:animate-none", back ? "animate-card-prev" : "animate-card-next")}
-      >
-        <h2 className="text-center text-[28px] sm:text-[38px]">{q.text}</h2>
-
-        <div className="space-y-3">
-          {q.answers.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              disabled={sending}
-              aria-pressed={chosen === a.id}
-              onClick={() => (asking ? chooseGender : choose)(a.id)}
-              className="min-h-14 w-full border border-border bg-white px-5 py-4 text-left transition-colors duration-200 hover:border-foreground active:bg-foreground active:text-white aria-pressed:border-foreground disabled:opacity-50 motion-reduce:transition-none sm:text-[17px]"
-            >
-              {a.text}
-            </button>
-          ))}
-        </div>
-
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
-        {sending && <p className="text-sm text-muted-foreground">결과를 계산하는 중…</p>}
-
-        <Button
-          variant="link"
-          disabled={sending}
-          onClick={() => {
-            setBack(true);
-            setStep(step - 1);
-          }}
+          role="progressbar"
+          aria-label="답한 질문"
+          aria-valuemin={0}
+          aria-valuemax={questions.length}
+          aria-valuenow={Math.max(step, 0)}
+          className="h-px bg-border"
         >
-          {asking ? "처음으로" : "이전으로"}
-        </Button>
+          <div
+            className="h-px origin-left bg-foreground transition-[scale] duration-300 ease-(--ease-out) motion-reduce:transition-none"
+            style={{ scale: `${Math.max(step, 0) / questions.length} 1` }}
+          />
+        </div>
+        <p className="mt-3 text-center text-sm text-muted-foreground tabular-nums">
+          {asking ? "추천 향수를 고를 때만 써요" : `질문 ${step + 1} / ${questions.length}`}
+        </p>
+
+        {/* 질문이 바뀔 때마다 새 질문이 넘어 들어온다 (이전으로는 반대 방향) */}
+        <div
+          key={step}
+          className={cn("mt-10 space-y-8 motion-reduce:animate-none", back ? "animate-card-prev" : "animate-card-next")}
+        >
+          <h2 className="text-center text-[28px] sm:text-[38px]">{q.text}</h2>
+
+          <div className="space-y-3">
+            {q.answers.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                disabled={sending}
+                aria-pressed={chosen === a.id}
+                onClick={() => (asking ? chooseGender : choose)(a.id)}
+                className="min-h-14 w-full border border-border bg-white px-5 py-4 text-left transition-colors duration-200 hover:border-foreground active:bg-foreground active:text-white aria-pressed:border-foreground disabled:opacity-50 motion-reduce:transition-none sm:text-[17px]"
+              >
+                {a.text}
+              </button>
+            ))}
+          </div>
+
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          {sending && <p className="text-sm text-muted-foreground">결과를 계산하는 중…</p>}
+
+          <Button
+            variant="link"
+            disabled={sending}
+            onClick={() => {
+              setBack(true);
+              setStep(step - 1);
+            }}
+          >
+            {asking ? "처음으로" : "이전으로"}
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { NotInterestedButton } from "@/components/my-perfume-buttons";
 import { PerfumeCard, perfumeRow, perfumeRowSizes } from "@/components/perfume-card";
 import { RecommendationFeedback } from "@/components/recommendation-feedback";
@@ -9,7 +9,7 @@ import { getRecommendations, useMyPerfumes, type Recommendations } from "@/lib/m
 
 // 나를 위한 추천. 로그인 안 했으면 아무것도 그리지 않는다. 하트나 ×를 누르면 다시 받는다.
 // 메인의 가로 줄. 메인(서버)이 로그인했고 취향 테스트 결과가 있는 사람에게만 그린다.
-// initial: 서버가 화면과 함께 받은 추천. 처음부터 그려서 아래 내용이 밀리지 않고, 첫 요청은 건너뛴다.
+// initial: 서버가 화면과 함께 받은 추천. 처음부터 그려서 아래 내용이 밀리지 않고, 바뀐 것이 없으면 다시 받지 않는다.
 export function MyRecommendations({
   limit,
   initial = null,
@@ -20,16 +20,13 @@ export function MyRecommendations({
   const mine = useMyPerfumes();
   const version = mine.status === "ready" ? mine.version : -1;
   const [result, setResult] = useState<Recommendations | null | undefined>(initial ?? undefined);
-  const skipFirst = useRef(initial !== null); // 서버가 준 추천이 있으면 첫 요청은 같은 결과라 건너뛴다
   const [error, setError] = useState(false);
   const [hidden, setHidden] = useState<ReadonlySet<number>>(new Set()); // × 눌러서 바로 뺀 향수
 
   useEffect(() => {
     if (version < 0) return; // 로그인 여부를 아직 모르거나 로그인 안 함
-    if (skipFirst.current) {
-      skipFirst.current = false;
-      return;
-    }
+    // 페이지를 연 뒤 바뀐 것이 없으면 서버가 준 추천과 같다. 있으면 뒤로 가기로 온 화면이 예전 추천일 수 있어 다시 받는다
+    if (initial && version === 0) return;
     getRecommendations(limit).then(
       (r) => {
         setResult(r);
@@ -37,7 +34,7 @@ export function MyRecommendations({
       },
       () => setError(true),
     );
-  }, [limit, version]);
+  }, [initial, limit, version]);
 
   if (mine.status === "anonymous" || result === null) return null;
 
