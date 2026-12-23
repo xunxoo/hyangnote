@@ -1,7 +1,5 @@
 package com.hyangnote.backend.myperfume;
 
-import java.util.List;
-
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.http.HttpStatus;
@@ -23,7 +21,6 @@ import com.hyangnote.backend.myperfume.MyPerfumeService.MyPerfumes;
 import com.hyangnote.backend.myperfume.MyPerfumeService.Recommendations;
 import com.hyangnote.backend.myperfume.PerfumeReaction.Reaction;
 import com.hyangnote.backend.myperfume.PerfumeView.Source;
-import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
 import com.hyangnote.backend.user.LoginUserService;
 import com.hyangnote.backend.user.Visitor;
 
@@ -34,7 +31,6 @@ import com.hyangnote.backend.user.Visitor;
  * DELETE /api/me/reactions/{perfumeId}       반응 취소. 204
  * PUT, DELETE /api/me/owned/{perfumeId}      가지고 있는 향수에 넣기, 빼기 (찜과 별개). 204
  * GET    /api/me/recommendations?limit=10    나를 위한 추천
- * GET    /api/me/recent-views?limit=10       최근 본 향수
  * 로그인 없이도:
  * POST   /api/perfumes/{id}/views            {"source": "SEARCH" | ..., "position": 3} 본 향수 기록. 204.
  *        로그인 안 했으면 익명 번호 쿠키(hn_vid)를 쓰고, 없으면 새로 준다.
@@ -94,12 +90,6 @@ public class MyPerfumeController {
     public Recommendations recommendations(@RequestParam(defaultValue = "10") int limit,
             @AuthenticationPrincipal OAuth2User principal) {
         return service.recommend(userId(principal), checkLimit(limit));
-    }
-
-    @GetMapping("/api/me/recent-views")
-    public List<PerfumeSummary> recentViews(@RequestParam(defaultValue = "10") int limit,
-            @AuthenticationPrincipal OAuth2User principal) {
-        return service.recentViews(userId(principal), checkLimit(limit));
     }
 
     /** principal: 로그인 안 했으면 null. 위치가 이상하면(1~10000 밖) 버린다. */

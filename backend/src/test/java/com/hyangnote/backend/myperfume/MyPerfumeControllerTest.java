@@ -63,7 +63,6 @@ class MyPerfumeControllerTest {
         String like = "{\"reaction\": \"LIKE\"}";
         mockMvc.perform(get("/api/me/perfumes")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/me/recommendations")).andExpect(status().isUnauthorized());
-        mockMvc.perform(get("/api/me/recent-views")).andExpect(status().isUnauthorized());
         mockMvc.perform(put("/api/me/reactions/1").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(like))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(delete("/api/me/reactions/1").with(csrf())).andExpect(status().isUnauthorized());

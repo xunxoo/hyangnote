@@ -259,7 +259,6 @@ class PerfumeDataTest {
         assertThat(representatives("woody")).hasSize(4).doesNotContain(santal);
         assertThat(tasteService.catalog().indexById()).doesNotContainKey(santal);
         admin(get("/api/me/perfumes")).andExpect(status().isOk()).andExpect(jsonPath("$.liked", hasSize(0)));
-        admin(get("/api/me/recent-views")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
         admin(get("/api/me/recommendations?limit=10")).andExpect(status().isOk());
         Set<Long> seen = new java.util.HashSet<>();
         for (int i = 0; i < 10; i++) {

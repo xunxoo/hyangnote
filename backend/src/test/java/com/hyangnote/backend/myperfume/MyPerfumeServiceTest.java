@@ -2,6 +2,7 @@ package com.hyangnote.backend.myperfume;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -195,16 +196,14 @@ class MyPerfumeServiceTest {
     }
 
     @Test
-    void 최근_본_향수는_같은_향수를_한_번만_최근_것부터() {
-        service.recordView(user, null, id.get("Lemon 1"), Source.SEARCH, 1);
-        service.recordView(user, null, id.get("Wood 1"), Source.HOME, 3);
-        service.recordView(user, null, id.get("Lemon 1"), null, null);
-        service.recordView(null, UUID.randomUUID(), id.get("Wood 2"), Source.SIMILAR, 2);   // 익명은 내 기록이 아니다
+    void 본_향수_기록은_회원_번호나_익명_번호_하나만_남긴다() {
+        UUID visitor = UUID.randomUUID();
+        service.recordView(user, visitor, id.get("Lemon 1"), Source.SEARCH, 1);
+        service.recordView(null, visitor, id.get("Wood 2"), Source.SIMILAR, 2);
 
         em.flush();
-        assertThat(names(service.recentViews(user, 10))).containsExactly("Lemon 1", "Wood 1");
-        assertThat(viewRepository.findAll()).filteredOn(v -> v.getUserId() != null)
-                .allMatch(v -> v.getAnonymousId() == null);
+        assertThat(viewRepository.findAll()).extracting(PerfumeView::getPerfumeId, PerfumeView::getUserId, PerfumeView::getAnonymousId)
+                .containsExactlyInAnyOrder(tuple(id.get("Lemon 1"), user, null), tuple(id.get("Wood 2"), null, visitor));
     }
 
     @Test

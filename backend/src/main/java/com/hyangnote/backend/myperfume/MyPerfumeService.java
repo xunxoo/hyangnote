@@ -113,12 +113,6 @@ public class MyPerfumeService {
         return new MyPerfumes(liked, disliked, ownedRepository.findPerfumeIds(userId).stream().map(id -> summary(c, id)).toList());
     }
 
-    @Transactional(readOnly = true)
-    public List<PerfumeSummary> recentViews(Long userId, int limit) {
-        Catalog c = tasteService.catalog();
-        return viewRepository.findRecentPerfumeIds(userId, limit).stream().map(id -> summary(c, id)).toList();
-    }
-
     /**
      * 나를 위한 추천: 취향 테스트 + 좋아하거나 가진 향수는 가깝게, 싫어한 향수는 멀게 (PersonalProfile).
      * 이미 반응한 향수, 가진 향수, 찾는 향수(PreferredGender)에 맞지 않는 향수는 빼고, 같은 브랜드는 최대 brand_cap개.
