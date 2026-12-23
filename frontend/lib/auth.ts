@@ -27,12 +27,20 @@ export async function ensureCsrfToken(): Promise<string> {
   return csrfToken();
 }
 
-/** 상태를 바꾸는 요청. body가 있으면 JSON으로 보낸다. 실패하면 상태 코드를 담은 오류. */
+/** text: 서버가 준 안내 문장 (없으면 undefined) */
+export class ApiError extends Error {
+  constructor(public status: number, path: string, public text?: string) {
+    super(`API 오류 ${status}: ${path}`);
+  }
+}
+
+/** 상태를 바꾸는 요청. body가 있으면 JSON으로 보낸다. 실패하면 ApiError. */
 export async function send(method: "POST" | "PUT" | "DELETE", path: string, body?: unknown) {
   const headers: Record<string, string> = { "X-XSRF-TOKEN": await ensureCsrfToken() };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-  if (!res.ok) throw new Error(`API 오류 ${res.status}: ${path}`);
+  if (!res.ok) throw new ApiError(res.status, path, ((await res.json().catch(() => null)) as { text?: string } | null)?.text);
+  return res;
 }
 
 export const logout = () => send("POST", "/api/logout");

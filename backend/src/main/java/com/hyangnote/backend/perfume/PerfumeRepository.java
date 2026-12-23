@@ -19,6 +19,9 @@ public interface PerfumeRepository extends JpaRepository<Perfume, Long>, JpaSpec
     @EntityGraph(attributePaths = "brand")
     List<Perfume> findAllByOrderByIdAsc();
 
+    @EntityGraph(attributePaths = "brand")
+    List<Perfume> findByAddedByAdminTrueOrderByIdDesc();
+
     // 목록 검색: 조건(Specification)과 페이지로 찾고, 브랜드도 같이 가져온다.
     @Override
     @EntityGraph(attributePaths = "brand")

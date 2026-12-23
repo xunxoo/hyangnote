@@ -1,13 +1,10 @@
 package com.hyangnote.backend.myperfume;
 
-import java.time.Duration;
 import java.util.List;
-import java.util.UUID;
 
-import org.springframework.http.HttpHeaders;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -28,6 +25,7 @@ import com.hyangnote.backend.myperfume.PerfumeReaction.Reaction;
 import com.hyangnote.backend.myperfume.PerfumeView.Source;
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
 import com.hyangnote.backend.user.LoginUserService;
+import com.hyangnote.backend.user.Visitor;
 
 /**
  * 로그인 필요 (SecurityConfig):
@@ -44,8 +42,6 @@ import com.hyangnote.backend.user.LoginUserService;
 @RestController
 public class MyPerfumeController {
 
-    public static final String ANONYMOUS_COOKIE = "hn_vid";
-    static final Duration ANONYMOUS_COOKIE_AGE = Duration.ofDays(365);
     static final int MAX_POSITION = 10_000;
 
     public record ReactionRequest(Reaction reaction) {
@@ -95,29 +91,15 @@ public class MyPerfumeController {
 
     /** principal: 로그인 안 했으면 null. 위치가 이상하면(1~10000 밖) 버린다. */
     @PostMapping("/api/perfumes/{id}/views")
-    public ResponseEntity<Void> view(@PathVariable Long id, @RequestBody(required = false) ViewRequest request,
-            @CookieValue(name = ANONYMOUS_COOKIE, required = false) String anonymousCookie,
-            @AuthenticationPrincipal OAuth2User principal) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void view(@PathVariable Long id, @RequestBody(required = false) ViewRequest request,
+            @CookieValue(name = Visitor.COOKIE, required = false) String anonymousCookie,
+            @AuthenticationPrincipal OAuth2User principal, HttpServletResponse response) {
         Source source = request == null ? null : request.source();
         Integer position = request == null || request.position() == null || request.position() < 1
                 || request.position() > MAX_POSITION ? null : request.position();
-        if (principal != null) {
-            service.recordView(userId(principal), null, id, source, position);
-            return ResponseEntity.noContent().build();
-        }
-        UUID anonymousId = parse(anonymousCookie);
-        boolean fresh = anonymousId == null;
-        if (fresh) {
-            anonymousId = UUID.randomUUID();
-        }
-        service.recordView(null, anonymousId, id, source, position);
-        ResponseEntity.HeadersBuilder<?> response = ResponseEntity.noContent();
-        if (fresh) {
-            // 무작위 번호만 담는다. 자바스크립트로 읽을 필요가 없어서 HttpOnly
-            response.header(HttpHeaders.SET_COOKIE, ResponseCookie.from(ANONYMOUS_COOKIE, anonymousId.toString())
-                    .httpOnly(true).sameSite("Lax").path("/").maxAge(ANONYMOUS_COOKIE_AGE).build().toString());
-        }
-        return response.build();
+        Visitor visitor = Visitor.of(principal, anonymousCookie, response);
+        service.recordView(visitor.userId(), visitor.anonymousId(), id, source, position);
     }
 
     private int checkLimit(int limit) {
@@ -129,13 +111,5 @@ public class MyPerfumeController {
 
     private static Long userId(OAuth2User principal) {
         return principal.getAttribute(LoginUserService.USER_ID);
-    }
-
-    private static UUID parse(String value) {
-        try {
-            return value == null ? null : UUID.fromString(value);
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
     }
 }

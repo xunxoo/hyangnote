@@ -60,7 +60,7 @@ JPA는 엔티티와 테이블이 맞는지 검사만 하므로(`ddl-auto: valida
 - 로그인 상태는 세션(HttpOnly 쿠키 `JSESSIONID`)으로 유지합니다. 세션은 서버 메모리에 있어서 백엔드를 다시 켜면 다시 로그인해야 합니다.
 - 로그아웃·탈퇴처럼 상태를 바꾸는 요청은 CSRF 토큰이 필요합니다. 서버가 준 `XSRF-TOKEN` 쿠키 값을 `X-XSRF-TOKEN` 헤더로 보냅니다 (`frontend/lib/auth.ts`).
 - 탈퇴할 때 카카오·구글 연결 끊기는 로그인 때 받은 토큰이 서버 메모리에 있을 때만 됩니다. 백엔드를 다시 켠 뒤에 탈퇴하면 연결 끊기는 건너뛰고 회원 정보만 지웁니다.
-- 관리자 권한(ADMIN)은 화면이 없어서 DB에서 직접 바꿉니다: `update users set role = 'ADMIN' where id = ...;`
+- 관리자 권한(ADMIN)은 주는 화면이나 API가 없어서 DB에서 직접 바꿉니다: `update users set role = 'ADMIN' where id = ...;` 요청마다 DB의 role을 보므로 바꾸면 다시 로그인하지 않아도 바로 적용됩니다.
 
 ## 프론트엔드 실행
 
@@ -78,6 +78,8 @@ npm run dev                      # http://localhost:3000
 | 메인 (취향 테스트·향 상담 버튼, 지금 많이 찾는 향수 10개: Scento 인기 순위 순, 시간에 따른 향) | `/` |
 | 향수 목록 (검색, 계열·계절 필터, 페이지) | `/perfumes?q=santal&family=Wood+%26+Root&season=autumn&page=2` |
 | 향수 상세 (노트, 계열, 계절, 향 느낌, 비슷한 향수 10개) | `/perfumes/{id}` |
+| 향수 추가 요청 (로그인 없이) | `/perfumes/request` |
+| 관리자: 요청 목록, 향수 추가와 고치기 | `/admin` |
 
 - 브라우저에서 `/api/...`로 보낸 요청은 Next.js가 `BACKEND_URL`(기본 `http://localhost:8080`)로 넘깁니다(`next.config.ts`의 rewrites). 같은 주소라서 CORS 설정이 필요 없습니다.
 - 화면은 서버 컴포넌트에서 백엔드를 직접 불러 그립니다. 검색·필터·페이지는 주소(쿼리)로 바뀌어서 새로고침하거나 링크를 공유해도 같은 화면이 나옵니다.
@@ -111,6 +113,13 @@ Attribution: Scento — https://www.scento.com/perfume-database
 - **성별과 먼저 추천** (`data/consult_pool.csv`, 향수 482개 전부): 국내 목록에 있는 239개는 "먼저 추천"(`priority`)으로 표시해, 향 상담에서 계절과 원하는 느낌이 같으면 인기순보다 먼저 고릅니다. Mugler Angel은 상담에서 주된 향을 sweet, earthy, warm으로 직접 고친 값(`main_feels`)으로 씁니다(원본 `perfumes.csv`는 그대로). 성별(`male`, `female`, `unisex`)은 향의 느낌이 아니라 **브랜드가 누구용으로 파는지**입니다. 이름에 성별 단어(Homme, Femme, Her, Man 등)가 있으면 그것을 쓰고, 나머지는 브랜드 라인을 보고 정한 뒤 확신이 낮은 것은 판매처·브랜드 페이지를 웹에서 검색해 확인했습니다. 근거와 확신(`high` 440개 / `low` 42개, 확신 높음 기준 남성용 120, 여성용 176, 공용 144)을 함께 적었습니다 (판단 기록 `analysis/retag/gender_judgments.csv`). 확신이 낮은 성별은 공용처럼 다뤄 추천에서 빼지 않습니다.
 - 한글 이름 열(`brand_ko, name_ko`)은 Scento에 없어서 직접 넣은 값입니다 (예: Le Labo → 르라보, Santal 33 → 상탈 33). 국내에서 흔히 부르는 이름이 있으면 그것을 썼고, 없으면 발음대로 옮겼습니다. Oud는 '우드'로 통일했습니다(톰 포드만 국내 공식 표기 '오드'). `import-scento.mjs`로 다시 받으면 기존 CSV에서 브랜드·이름이 같은 행의 한글 이름을 이어받고, 없는 향수는 개수를 알려 줍니다.
 
+### 향수 추가 요청과 관리자 화면
+
+- **추가 요청**: 브랜드와 이름만 받습니다. 이미 있는 향수면(영어·한글, 띄어쓰기와 대소문자 무시) 저장하지 않고 링크를 보여줍니다. 같은 요청은 한 줄(`perfume_request`)로 합치고 횟수만 셉니다. 한 사람 하루 5개, 서버 전체 하루 200개까지이고(`app.perfume-request`), 하루 횟수는 메모리에만 두어 누가 요청했는지 DB에 남지 않습니다. 사람은 회원 번호, 로그인 안 했으면 무작위 번호 쿠키(`hn_vid`)로 구분합니다. 향수 상세, 향 상담, 추가 요청 중 처음 쓰는 곳에서 쿠키를 주고 첫 요청부터 그 번호로 셉니다(`user/Visitor.java`).
+- **향수 추가** (`/admin`): 재료는 규칙표(`data/note_feel_rules.csv`, `analysis/retag/note_feel_rules.csv`의 복사본)에 있는 것만 고릅니다. 향 느낌은 규칙표로, 계열과 계절은 재료가 많이 겹치는 향수 20개를 보고 미리 채웁니다. 제안이라 저장하기 전에 확인합니다(원래 482개로 재 보니 계열은 43%만 맞았습니다).
+- 직접 추가한 향수는 `perfume.added_by_admin`이 true이고, 성별(`gender`)과 들어 있는 향(`contained_feels`)을 DB에 둡니다. 원래 482개는 지금처럼 CSV 값을 쓰고 관리자 화면에서 고칠 수 없습니다.
+- 저장하면 검색, 향 상담, 취향 테스트, 나를 위한 추천에 바로 나옵니다. 비슷한 향수는 새벽 3시에 계산합니다.
+
 ### ERD
 
 ```mermaid
@@ -125,6 +134,7 @@ erDiagram
     users |o--o{ perfume_view : "본다"
     PERFUME ||--o{ perfume_reaction : ""
     PERFUME ||--o{ perfume_view : ""
+    PERFUME |o--o{ perfume_request : "요청으로 추가됨"
 
     BRAND {
         bigint id PK
@@ -146,6 +156,9 @@ erDiagram
         varchar description
         int popularity_rank "Scento 인기 순위, 1이 가장 유명 (없으면 null)"
         varchar name_ko "한글 이름 (예: 상탈 33)"
+        boolean added_by_admin "관리자가 직접 추가"
+        varchar gender "FEMALE, MALE, UNISEX (직접 추가한 향수만)"
+        varchar contained_feels "들어 있는 향, ; 구분 (직접 추가한 향수만)"
     }
     NOTE {
         bigint id PK
@@ -188,6 +201,16 @@ erDiagram
         varchar reaction "LIKE, DISLIKE"
         timestamptz created_at
     }
+    perfume_request {
+        bigint id PK
+        varchar request_key UK "브랜드와 이름 (띄어쓰기 없이 소문자)"
+        varchar brand
+        varchar name
+        int request_count
+        boolean rejected
+        bigint perfume_id FK "추가한 향수 (아직이면 null)"
+        timestamptz created_at
+    }
     perfume_view {
         bigint id PK
         bigint user_id FK "회원이면 (탈퇴하면 함께 삭제)"
@@ -222,7 +245,7 @@ erDiagram
 | `GET /api/me/recommendations?limit=10` | 나를 위한 추천 `perfumes`와 근거 `basis`(`TASTE_TEST`, `PERSONAL`, `POPULAR`). 아래 참고. `limit`은 1~config의 `max_limit` |
 | `GET /api/me/recent-views?limit=10` | 최근 본 향수 (같은 향수는 한 번). 지금은 화면에서 쓰지 않음 |
 | `POST /api/perfumes/{id}/views` | `{"source": "SEARCH", "position": 3}` 본 향수 기록. 로그인 안 했으면 무작위 번호 쿠키(`hn_vid`, HttpOnly, 1년)로 남기고 없으면 새로 줌. 위치가 1~10000 밖이면 비움. 기록은 90일 보관(`app.view-retention-days`), 매일 새벽 4시에 지난 기록 삭제. 204 |
-| `POST /api/consult` | 향 상담. `{"message": "엄마 줄 봄 향수, 너무 달지 않게"}` (앞뒤 공백을 빼고 1~200자, 아니면 400). Gemini는 문장에서 조건만 뽑고 향수는 서버가 고름(`analysis/05_gift_search.ipynb`의 방식 E, 3개, 같은 브랜드 1개, 피할 향이 "들어 있는 향"에 있는 향수는 넣지 않음, 후보는 서비스 향수 482개, 계절 → 원하는 느낌 겹치는 수 → 주 계열이 원하는 느낌과 맞는 것 → 먼저 추천 → 인기순). 응답: `type`(`RECOMMEND`, `VAGUE`, `PERFUME_NAME`, `HEALTH`, `OFF_TOPIC`), `text`(서버가 만든 문장), `conditions`(`want`, `avoid`, `seasons`), `perfumes`(`perfume`: 목록과 같은 요약, `reason`: 겹친 향 느낌 문장; `RECOMMEND`일 때만. 들어 있는 재료 문장은 화면이 카드 재료 사진과 같은 재료로 붙임. 카드 재료는 찾는 향 느낌과 맞는 재료부터), `notices`(가격·지속력·파는 곳은 아직 정보가 없다는 안내, 계절을 풀었다는 안내). 받는 사람이 여자면(엄마 등) 남성용, 남자면(아빠 등) 여성용 향수를 뺌(공용과 확신 낮은 성별은 남김). 받는 사람의 성별은 성별이 분명한 말일 때만 정하고, 동생·친구·부모님·선생님·상사·애인처럼 알 수 없으면 보지 않음. Gemini는 문장에 실제로 나온 단서(`clues`: 받는 사람, 나이, 상황·장소·계절·날씨, 원하는 느낌, 싫은 향)도 돌려주고, `RECOMMEND`인데 단서가 하나도 없으면("좋은 향수 추천해줘") 서버가 `VAGUE`로 바꿔 되물음. 반대로 Gemini가 단서를 찾고도 `VAGUE`라고 하면 변환표로 한 번 더 보고, 변환표가 고르면 그 결과로 추천함(기록의 방식은 `RULE`, 이 답은 저장하지 않음). 503처럼 바로 실패하면 0.5초 뒤 한 번만 다시 부름(합쳐서 8초 안, 429는 다시 안 부름). Gemini를 못 쓰면(키 없음, 실패, 8초 초과, 429 뒤 10분, 서버 하루 450번 초과) 변환표와 낱말 규칙(건강 질문, 가격·지속력·파는 곳, 받는 사람, 싫은 향 표현)으로 고름. 프롬프트와 답 형식은 `backend/src/main/resources/consult/`의 `prompt.txt`, `schema.json`. 같은 문장의 Gemini 답은 30일 재사용. 방문자 한 명당 하루 20번, 넘으면 429와 `text`. **결과 화면에서 조건 바꾸기**: `message` 대신 `conditions`(`want`, `avoid`, `seasons`), `target`(`NONE`, `FEMALE`, `MALE`), `excludeIds`(이미 본 향수 id, 30개까지)를 보내면 Gemini 없이 그 조건으로 다시 고름(✕로 조건 빼기, 느낌 버튼, 다른 향수 보기. 기록하지 않음, 하루 20번과 따로 방문자당 하루 200번). `message`와 `conditions`는 둘 중 하나만 보내야 함(둘 다 또는 둘 다 없으면 400). 본 향수를 빼고 3개가 안 되면 남은 것과 "더 보여 드릴 향수가 없어요." 목록에 없는 값, `want` 5개 이상, `want`와 `avoid` 겹침은 400. 응답에 `target`도 있음. 화면은 `/consult`(문장은 주소에 넣지 않고, 결과는 탭 안 sessionStorage에 둠). 로그인 없이 가능, CSRF 토큰 필요. 기록(문장, 조건, 방식, 고른 향수, 걸린 시간)은 회원·방문자 번호 없이 90일 보관. 설정은 `application.yml`의 `app.consult`, 키는 `gemini.api-key`(배포 때는 환경변수 `GEMINI_API_KEY`) |
+| `POST /api/consult` | 향 상담. `{"message": "엄마 줄 봄 향수, 너무 달지 않게"}` (앞뒤 공백을 빼고 1~200자, 아니면 400). Gemini는 문장에서 조건만 뽑고 향수는 서버가 고름(`analysis/05_gift_search.ipynb`의 방식 E, 3개, 같은 브랜드 1개, 피할 향이 "들어 있는 향"에 있는 향수는 넣지 않음, 후보는 서비스 향수 482개, 계절 → 원하는 느낌 겹치는 수 → 주 계열이 원하는 느낌과 맞는 것 → 먼저 추천 → 인기순). 응답: `type`(`RECOMMEND`, `VAGUE`, `PERFUME_NAME`, `HEALTH`, `OFF_TOPIC`), `text`(서버가 만든 문장), `conditions`(`want`, `avoid`, `seasons`), `perfumes`(`perfume`: 목록과 같은 요약, `reason`: 겹친 향 느낌 문장; `RECOMMEND`일 때만. 들어 있는 재료 문장은 화면이 카드 재료 사진과 같은 재료로 붙임. 카드 재료는 찾는 향 느낌과 맞는 재료부터), `notices`(가격·지속력·파는 곳은 아직 정보가 없다는 안내, 계절을 풀었다는 안내). 받는 사람이 여자면(엄마 등) 남성용, 남자면(아빠 등) 여성용 향수를 뺌(공용과 확신 낮은 성별은 남김). 받는 사람의 성별은 성별이 분명한 말일 때만 정하고, 동생·친구·부모님·선생님·상사·애인처럼 알 수 없으면 보지 않음. Gemini는 문장에 실제로 나온 단서(`clues`: 받는 사람, 나이, 상황·장소·계절·날씨, 원하는 느낌, 싫은 향)도 돌려주고, `RECOMMEND`인데 단서가 하나도 없으면("좋은 향수 추천해줘") 서버가 `VAGUE`로 바꿔 되물음. 반대로 Gemini가 단서를 찾고도 `VAGUE`라고 하면 변환표로 한 번 더 보고, 변환표가 고르면 그 결과로 추천함(기록의 방식은 `RULE`, 이 답은 저장하지 않음). 503처럼 바로 실패하면 0.5초 뒤 한 번만 다시 부름(합쳐서 8초 안, 429는 다시 안 부름). Gemini를 못 쓰면(키 없음, 실패, 8초 초과, 429 뒤 10분, 서버 하루 450번 초과) 변환표와 낱말 규칙(건강 질문, 가격·지속력·파는 곳, 받는 사람, 싫은 향 표현)으로 고름. 프롬프트와 답 형식은 `backend/src/main/resources/consult/`의 `prompt.txt`, `schema.json`. 같은 문장의 Gemini 답은 30일 재사용. 방문자 한 명당(회원 번호, 로그인 안 했으면 `hn_vid` 쿠키이고 없으면 새로 줌) 하루 20번, 넘으면 429와 `text`. **결과 화면에서 조건 바꾸기**: `message` 대신 `conditions`(`want`, `avoid`, `seasons`), `target`(`NONE`, `FEMALE`, `MALE`), `excludeIds`(이미 본 향수 id, 30개까지)를 보내면 Gemini 없이 그 조건으로 다시 고름(✕로 조건 빼기, 느낌 버튼, 다른 향수 보기. 기록하지 않음, 하루 20번과 따로 방문자당 하루 200번). `message`와 `conditions`는 둘 중 하나만 보내야 함(둘 다 또는 둘 다 없으면 400). 본 향수를 빼고 3개가 안 되면 남은 것과 "더 보여 드릴 향수가 없어요." 목록에 없는 값, `want` 5개 이상, `want`와 `avoid` 겹침은 400. 응답에 `target`도 있음. 화면은 `/consult`(문장은 주소에 넣지 않고, 결과는 탭 안 sessionStorage에 둠). 로그인 없이 가능, CSRF 토큰 필요. 기록(문장, 조건, 방식, 고른 향수, 걸린 시간)은 회원·방문자 번호 없이 90일 보관. 설정은 `application.yml`의 `app.consult`, 키는 `gemini.api-key`(배포 때는 환경변수 `GEMINI_API_KEY`) |
 
 향수 조회, 취향 테스트, 본 향수 기록 API는 로그인 없이 쓸 수 있고, 나머지는 로그인해야 합니다(아니면 401). 상태를 바꾸는 요청(PUT, POST, DELETE)은 모두 CSRF 토큰이 필요하고, 없는 향수면 404입니다.
 향수 화면 링크에 `?from=search&pos=3`처럼 붙이면 상세 화면이 본 향수로 기록하고 주소에서 지웁니다.

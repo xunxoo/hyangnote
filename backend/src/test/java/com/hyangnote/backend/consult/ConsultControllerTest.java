@@ -1,5 +1,8 @@
 package com.hyangnote.backend.consult;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
+import static org.mockito.Mockito.times;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -14,6 +17,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 import java.util.Set;
 
+import jakarta.servlet.http.Cookie;
+
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -27,6 +33,7 @@ import com.hyangnote.backend.consult.ConsultRules.Conditions;
 import com.hyangnote.backend.consult.ConsultRules.Target;
 import com.hyangnote.backend.consult.ConsultService.ConsultResponse;
 import com.hyangnote.backend.user.LoginUserService;
+import com.hyangnote.backend.user.Visitor;
 
 /** 실제 보안 설정으로 로그인 없이 쓰기, CSRF, 글자 수, 조건 검사, 방문자 한도를 확인한다. */
 @WebMvcTest(ConsultController.class)
@@ -85,6 +92,20 @@ class ConsultControllerTest {
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.text").value(ConsultController.LIMIT_TEXT));
         verifyNoConsult();
+    }
+
+    @Test
+    void 쿠키가_없는_두_사람은_따로_세고_받은_쿠키로_보내면_이어서_센다() throws Exception {
+        given(service.allowVisit(anyString())).willReturn(true);
+        given(service.consult(any())).willReturn(VAGUE);
+        MockHttpServletRequestBuilder ask = post("/api/consult").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(body("봄 향수"));
+        Cookie one = mockMvc.perform(ask).andExpect(status().isOk()).andReturn().getResponse().getCookie(Visitor.COOKIE);
+        Cookie two = mockMvc.perform(ask).andExpect(status().isOk()).andReturn().getResponse().getCookie(Visitor.COOKIE);
+        assertThat(one.getValue()).isNotEqualTo(two.getValue());
+        mockMvc.perform(ask.cookie(one)).andExpect(status().isOk()).andExpect(cookie().doesNotExist(Visitor.COOKIE));
+        verify(service, times(2)).allowVisit("v:" + one.getValue());   // 첫 요청부터 같은 번호
+        verify(service).allowVisit("v:" + two.getValue());
     }
 
     @Test

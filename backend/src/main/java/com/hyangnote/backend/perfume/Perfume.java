@@ -2,6 +2,8 @@ package com.hyangnote.backend.perfume;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -20,6 +22,8 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Perfume {
+
+    public enum Gender { FEMALE, MALE, UNISEX }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -59,6 +63,16 @@ public class Perfume {
     /** 한글 이름 (예: 상탈 33). 국내에서 흔히 부르는 이름이 있으면 그것. 없으면 null. */
     private String nameKo;
 
+    /** 관리자가 직접 추가한 향수. 이것만 관리자 화면에서 고칠 수 있고, perfumes.csv로 덮어쓰지 않는다. */
+    private boolean addedByAdmin;
+
+    /** 브랜드가 정한 성별. 직접 추가한 향수만 있고, 원래 향수는 null (consult_pool.csv에 있다). */
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
+
+    /** 들어 있는 향, ';' 구분. 직접 추가한 향수만 있고, 원래 향수는 null (perfume_contains.csv에 있다). */
+    private String containedFeels;
+
     public Perfume(Brand brand, String name, String concentration, Integer releaseYear, String sourceUrl) {
         this.brand = brand;
         this.name = name;
@@ -77,6 +91,21 @@ public class Perfume {
         this.timesOfDay = timesOfDay;
         this.description = description;
         this.popularityRank = popularityRank;
+    }
+
+    /** 관리자 화면에서 추가하거나 고친 값으로 바꾼다. */
+    public void fillByAdmin(Brand brand, String name, String nameKo, String concentration, Gender gender, String family,
+            String character, String seasons, String containedFeels) {
+        this.addedByAdmin = true;
+        this.brand = brand;
+        this.name = name;
+        this.nameKo = nameKo;
+        this.concentration = concentration;
+        this.gender = gender;
+        this.family = family;
+        this.character = character;
+        this.seasons = seasons;
+        this.containedFeels = containedFeels;
     }
 
     public void changeNameKo(String nameKo) {

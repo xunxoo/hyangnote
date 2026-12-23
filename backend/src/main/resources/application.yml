@@ -69,6 +69,10 @@ app:
     cache-days: 30                            # 같은 문장의 Gemini 답을 다시 쓰는 기간
     log-retention-days: 90                    # 상담 기록 보관 기간. 매일 새벽 4시 10분에 지난 기록 삭제 (ConsultCleanup)
     pool: data/consult_pool.csv               # 향수마다 성별, 먼저 추천 표시, 직접 고친 주된 향
+  # 향수 추가 요청(POST /api/perfume-requests). 넘으면 429
+  perfume-request:
+    visitor-daily-limit: 5                    # 한 사람 하루 요청 수. 사람 구분은 향 상담과 같다
+    daily-limit: 200                          # 서버 전체 하루 요청 수
 
 # 향 상담의 Gemini API 키. application-secret.yml의 gemini.api-key 또는 환경변수 GEMINI_API_KEY.
 # 비어 있어도 서버는 켜지고, 변환표(analysis/gift_scent_map.json 복사본)로만 고른다

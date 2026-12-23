@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { LikeButton } from "@/components/my-perfume-buttons";
 import { NoteColumns, type NoteItem } from "@/components/note-columns";
 import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
@@ -15,7 +16,15 @@ function Row({ label, values }: { label: string; values: string[] }) {
   return (
     <div className="flex gap-4 py-3.5">
       <dt className="w-20 shrink-0 text-muted-foreground">{label}</dt>
-      <dd>{values.join(", ")}</dd>
+      <dd>
+        {/* 줄은 쉼표 뒤에서만 바꾼다 ("허브 향이 / 나는"처럼 끊기지 않게) */}
+        {values.map((v, i) => (
+          <Fragment key={v}>
+            {i > 0 && " "}
+            <span className="whitespace-nowrap">{i < values.length - 1 ? `${v},` : v}</span>
+          </Fragment>
+        ))}
+      </dd>
     </div>
   );
 }
@@ -95,7 +104,7 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
       <section aria-labelledby="similar-title">
         <h2 id="similar-title" className="text-center text-[28px] sm:text-[38px]">비슷한 향수</h2>
         {!similar || similar.length === 0 ? (
-          <p className="mt-6 text-center text-muted-foreground">아직 비슷한 향수를 고르지 않았어요.</p>
+          <p className="mt-6 text-center text-muted-foreground">새로 들어온 향수예요. 비슷한 향수는 내일부터 볼 수 있어요.</p>
         ) : (
           <div className={`mt-10 ${perfumeGrid}`}>
             {similar.map((s, i) => (

@@ -14,7 +14,7 @@ import { useMyPerfumes } from "@/lib/my-perfumes";
 import { getMyTasteResult, type TasteResult } from "@/lib/taste";
 import { typeImage } from "@/lib/type-look";
 
-// 내 정보와 로그아웃, 나의 향(취향 유형), 찜한 향수, 나를 위한 추천, 맨 아래 회원 탈퇴. 로그인 안 했으면 로그인 화면으로 보낸다.
+// 내 정보와 로그아웃(관리자면 관리자 화면 링크도), 나의 향(취향 유형), 찜한 향수, 나를 위한 추천, 맨 아래 회원 탈퇴. 로그인 안 했으면 로그인 화면으로 보낸다.
 export default function MePage() {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
@@ -66,9 +66,16 @@ export default function MePage() {
         <p className="mt-3 text-muted-foreground">
           {PROVIDER_LABELS[me.provider]}로 로그인했어요. {new Date(me.createdAt).toLocaleDateString("ko-KR")} 가입
         </p>
-        <Button variant="link" onClick={onLogout} className="mt-1">
-          로그아웃
-        </Button>
+        <div className="mt-1 flex justify-center gap-6">
+          {me.role === "ADMIN" && (
+            <Link href="/admin" className={buttonVariants({ variant: "link" })}>
+              관리자 화면
+            </Link>
+          )}
+          <Button variant="link" onClick={onLogout}>
+            로그아웃
+          </Button>
+        </div>
       </section>
 
       <MyTaste />

@@ -21,6 +21,7 @@ const FEELS: Record<string, [string, string]> = {
   amber: ["은은하게 달고", "은은하게 단"], smoky: ["스모키하고", "스모키한"], clean: ["깨끗하고", "깨끗한"],
   salty: ["짭짤하고", "짭짤한"], leathery: ["가죽 향이 나고", "가죽 향이 나는"], rich: ["진하고", "진한"],
 };
+export const FEEL_CODES = Object.keys(FEELS);
 /** 향 느낌을 꾸미는 말 (예: fresh → 산뜻한). 모르는 값은 그대로 */
 export const feelWord = (code: string) => FEELS[code]?.[1] ?? code;
 const SEASON: Record<string, string> = { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };

@@ -36,7 +36,7 @@ public class SimilarPerfumeService {
     public static final int STORED = 20;
 
     /** 추천 이유에 쓰는 향 계열 이름 (Scento 계열 → 한글). 없는 계열은 원래 이름을 쓴다. */
-    static final Map<String, String> FAMILY_KO = Map.ofEntries(
+    public static final Map<String, String> FAMILY_KO = Map.ofEntries(
             Map.entry("White Bloom", "화이트 플로럴"), Map.entry("Petal Garden", "플로럴"),
             Map.entry("Spice Route", "스파이시"), Map.entry("Orchard Fruit", "프루티"),
             Map.entry("Wood & Root", "우디"), Map.entry("Green Leaf", "그린"),

@@ -18,6 +18,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.hyangnote.backend.perfume.Perfume;
@@ -26,6 +27,7 @@ import com.hyangnote.backend.perfume.PerfumeNoteRepository;
 import com.hyangnote.backend.perfume.PerfumeRepository;
 import com.hyangnote.backend.perfume.PerfumeService;
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
+import com.hyangnote.backend.perfume.PerfumesChanged;
 import com.hyangnote.backend.taste.TasteCalculator.Pick;
 import com.hyangnote.backend.taste.TasteConfig.PerfumeRef;
 import com.hyangnote.backend.taste.TasteConfig.Type;
@@ -69,7 +71,7 @@ public class TasteService {
     private final PerfumeNoteRepository perfumeNoteRepository;
     private final TasteResultRepository tasteResultRepository;
     private final UserRepository userRepository;
-    // 향수 데이터는 서버를 켤 때만 바뀌므로(PerfumeCsvLoader) 첫 요청 때 한 번 만들어 둔다
+    // 첫 요청 때 한 번 만들어 두고, 관리자가 향수를 추가하거나 고치면 비워서 다시 만든다
     private volatile Catalog catalog;
 
     public TasteService(PerfumeRepository perfumeRepository, PerfumeNoteRepository perfumeNoteRepository,
@@ -161,6 +163,12 @@ public class TasteService {
                 return Optional.empty();
             }
         });
+    }
+
+    /** 커밋 뒤에 불린다. synchronized: 읽던 중인 옛 목록이 나중에 다시 들어오지 않게 다 읽은 다음 비운다 */
+    @TransactionalEventListener
+    public synchronized void onPerfumesChanged(PerfumesChanged event) {
+        catalog = null;
     }
 
     public Catalog catalog() {

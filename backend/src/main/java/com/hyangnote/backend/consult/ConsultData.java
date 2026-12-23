@@ -32,8 +32,9 @@ final class ConsultData {
     private ConsultData() {
     }
 
+    /** 종류가 없는 향수는 DB에 null, CSV에 빈 칸이라 같게 본다. */
     static String key(String brand, String name, String concentration) {
-        return brand + "\t" + name + "\t" + concentration;
+        return brand + "\t" + name + "\t" + (concentration == null ? "" : concentration);
     }
 
     /** 브랜드 + 이름 + 농도 → 들어 있는 향 */
@@ -45,8 +46,6 @@ final class ConsultData {
 
     /** 향수 하나: 성별(공용이거나 확신이 낮으면 NONE), 먼저 추천, 직접 고친 주된 향(없으면 빈 집합) */
     record PoolEntry(Target gender, boolean priority, Set<String> mainFeels) {
-        /** 파일에 없는 향수 (나중에 더한 것): 공용, 먼저 추천 아님 */
-        static final PoolEntry NONE = new PoolEntry(Target.NONE, false, Set.of());
     }
 
     /** 브랜드 + 이름 + 농도 → PoolEntry */

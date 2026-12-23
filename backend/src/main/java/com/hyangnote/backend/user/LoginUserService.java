@@ -42,6 +42,11 @@ public class LoginUserService implements OAuth2UserService<OAuth2UserRequest, OA
                 Map.of(USER_ID, user.getId()), USER_ID);
     }
 
+    /** 지금 DB에서 관리자인지. 세션에 남은 권한은 로그인할 때 값이라 관리자 요청마다 이것으로 다시 본다. */
+    public boolean isAdmin(Long userId) {
+        return userRepository.existsByIdAndRole(userId, User.Role.ADMIN);
+    }
+
     /** 같은 서비스 + 같은 회원 번호면 같은 사람. 닉네임은 로그인할 때마다 최신 값으로 바꾼다. */
     @Transactional
     public User saveOrUpdate(User.Provider provider, String providerId, String nickname) {
