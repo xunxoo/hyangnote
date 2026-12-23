@@ -1,4 +1,4 @@
-// 내 향수(좋아요 = 하트, 관심 없음 = 추천의 ×)와 본 향수 기록. 브라우저에서만 쓴다.
+// 내 향수(좋아요 = 하트, 관심 없음 = 추천의 ×, 가지고 있어요)와 본 향수 기록. 브라우저에서만 쓴다.
 // 내 향수 목록은 한 번 받아서 페이지의 모든 버튼이 같이 쓰고, 버튼을 누르면 다시 받는다.
 import { useEffect, useSyncExternalStore } from "react";
 import { VIEW_SOURCES, type PerfumeSummary, type ViewSource } from "@/lib/api";
@@ -9,6 +9,7 @@ export type Reaction = "LIKE" | "DISLIKE";
 export type MyPerfumes = {
   liked: PerfumeSummary[];
   disliked: PerfumeSummary[];
+  owned: PerfumeSummary[]; // 가지고 있는 향수 (찜과 별개)
 };
 
 // version: 내 향수가 바뀔 때마다 1씩 늘어난다 (추천을 다시 받는 신호)
@@ -72,6 +73,10 @@ export async function setReaction(perfumeId: number, reaction: Reaction | null) 
   await load();
 }
 
+export async function setOwned(perfumeId: number, owned: boolean) {
+  await send(owned ? "PUT" : "DELETE", `/api/me/owned/${perfumeId}`);
+  await load();
+}
 
 /** 본 향수 기록. 실패해도 화면에는 영향을 주지 않는다. */
 export async function recordView(perfumeId: number, from: string | null, pos: string | null) {

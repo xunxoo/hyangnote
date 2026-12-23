@@ -23,6 +23,7 @@ export type Brand = {
   name: string;
   nameKo: string | null;
   perfumeCount: number;
+  officialUrl: string | null; // 공식 사이트 (https)
 };
 
 export type Page<T> = {
@@ -53,6 +54,7 @@ export type PerfumeDetail = {
   nameKo: string | null;
   brandId: number;
   gender: "FEMALE" | "MALE" | "UNISEX";
+  officialUrl: string | null; // 공식 사이트의 향수 주소, 없으면 브랜드 주소
 };
 
 export type SimilarPerfume = {

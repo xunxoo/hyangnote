@@ -59,6 +59,8 @@ function emptyForm(request: Request, brands: Brand[]): PerfumeForm {
     timesOfDay: [],
     priority: false,
     requestId: request.id,
+    officialUrl: null,
+    brandOfficialUrl: brand?.officialUrl ?? null,
   };
 }
 
@@ -185,8 +187,13 @@ function Fields({ id, brands, notes, form: initial }: { id: number | null; brand
           onChange={(e) =>
             change(
               e.target.value === NEW_BRAND
-                ? { brandId: null, brandName: "", brandNameKo: null }
-                : { brandId: Number(e.target.value), brandName: null, brandNameKo: null },
+                ? { brandId: null, brandName: "", brandNameKo: null, brandOfficialUrl: null }
+                : {
+                    brandId: Number(e.target.value),
+                    brandName: null,
+                    brandNameKo: null,
+                    brandOfficialUrl: brands.find((b) => b.id === Number(e.target.value))?.officialUrl ?? null,
+                  },
             )
           }
         >
@@ -211,6 +218,11 @@ function Fields({ id, brands, notes, form: initial }: { id: number | null; brand
           </Field>
         </div>
       )}
+      {(newBrand || form.brandId !== null) && (
+        <Field label="브랜드 공식 사이트 (이 브랜드의 모든 향수에 쓰여요. 없으면 비워 두기)">
+          <UrlInput value={form.brandOfficialUrl} onChange={(v) => change({ brandOfficialUrl: v })} />
+        </Field>
+      )}
       <div className="grid gap-8 sm:grid-cols-2 sm:gap-6">
         <Field label="영어 이름">
           <Input required maxLength={MAX_TEXT} value={form.name} onChange={(e) => change({ name: e.target.value })} />
@@ -228,6 +240,10 @@ function Fields({ id, brands, notes, form: initial }: { id: number | null; brand
             </option>
           ))}
         </select>
+      </Field>
+
+      <Field label="이 향수의 공식 사이트 주소 (없으면 브랜드 주소로 열려요)">
+        <UrlInput value={form.officialUrl} onChange={(v) => change({ officialUrl: v })} />
       </Field>
 
       <Group title="재료" hint="한글이나 영어로 찾아서 골라 주세요. 순서대로 화면에 나와요.">
@@ -287,6 +303,14 @@ function Fields({ id, brands, notes, form: initial }: { id: number | null; brand
         </Button>
       </div>
     </form>
+  );
+}
+
+// 공식 사이트 주소. https만 받는다 (서버도 확인한다).
+function UrlInput({ value, onChange }: { value: string | null; onChange: (value: string) => void }) {
+  return (
+    <Input type="url" pattern="https://.+" title="https://로 시작하는 주소를 적어 주세요" maxLength={500} placeholder="https://"
+      value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
   );
 }
 
