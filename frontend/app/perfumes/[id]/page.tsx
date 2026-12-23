@@ -88,7 +88,7 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
           />
           <div className="absolute top-2 right-2 z-10 flex gap-1">
             <OwnedButton perfumeId={perfume.id} name={name} />
-            <LikeButton perfumeId={perfume.id} name={name} className="relative" />
+            <LikeButton perfumeId={perfume.id} name={name} />
           </div>
         </div>
         <div className="text-center">

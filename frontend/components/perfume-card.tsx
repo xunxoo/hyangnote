@@ -61,7 +61,7 @@ export function PerfumeCard({
     <article className={cn("group relative row-span-6 grid grid-cols-1 grid-rows-subgrid text-center", className)}>
       <div className="relative">
         <PerfumeImage name={name} familyCode={perfume.familyCode} notes={perfume.notes} sizes={sizes} />
-        <LikeButton perfumeId={perfume.id} name={name} className="absolute top-1 right-1" />
+        <LikeButton perfumeId={perfume.id} name={name} card />
       </div>
       <h3 className="mt-2 text-[19px] sm:text-[22px]">
         <Link
