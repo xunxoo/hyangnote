@@ -38,6 +38,7 @@ import com.hyangnote.backend.myperfume.MyPerfumeService.Recommendations;
 import com.hyangnote.backend.myperfume.PerfumeReaction.Reaction;
 import com.hyangnote.backend.myperfume.PerfumeView.Source;
 import com.hyangnote.backend.user.LoginUserService;
+import com.hyangnote.backend.user.Visitor;
 
 /** 실제 보안 설정으로 로그인 안 한 요청 거부, CSRF, 본 향수 기록의 익명 쿠키를 확인한다. */
 @WebMvcTest(MyPerfumeController.class)
@@ -102,16 +103,16 @@ class MyPerfumeControllerTest {
         String body = "{\"source\": \"SEARCH\", \"position\": 3}";
         mockMvc.perform(post("/api/perfumes/5/views").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isNoContent())
-                .andExpect(cookie().exists(MyPerfumeController.ANONYMOUS_COOKIE))
-                .andExpect(cookie().httpOnly(MyPerfumeController.ANONYMOUS_COOKIE, true));
+                .andExpect(cookie().exists(Visitor.COOKIE))
+                .andExpect(cookie().httpOnly(Visitor.COOKIE, true));
         verify(service).recordView(isNull(), any(UUID.class), eq(5L), eq(Source.SEARCH), eq(3));
 
         UUID known = UUID.randomUUID();
         mockMvc.perform(post("/api/perfumes/6/views").with(csrf())
-                .cookie(new Cookie(MyPerfumeController.ANONYMOUS_COOKIE, known.toString()))
+                .cookie(new Cookie(Visitor.COOKIE, known.toString()))
                 .contentType(MediaType.APPLICATION_JSON).content("{\"position\": 0}"))
                 .andExpect(status().isNoContent())
-                .andExpect(cookie().doesNotExist(MyPerfumeController.ANONYMOUS_COOKIE));
+                .andExpect(cookie().doesNotExist(Visitor.COOKIE));
         verify(service).recordView(null, known, 6L, null, null);   // 이상한 위치는 버린다
     }
 
@@ -120,7 +121,7 @@ class MyPerfumeControllerTest {
         mockMvc.perform(post("/api/perfumes/5/views").with(loggedIn()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"source\": \"HOME\"}"))
                 .andExpect(status().isNoContent())
-                .andExpect(cookie().doesNotExist(MyPerfumeController.ANONYMOUS_COOKIE));
+                .andExpect(cookie().doesNotExist(Visitor.COOKIE));
         verify(service).recordView(7L, null, 5L, Source.HOME, null);
         verify(service, never()).recordView(isNull(), any(), anyLong(), any(), anyInt());
     }

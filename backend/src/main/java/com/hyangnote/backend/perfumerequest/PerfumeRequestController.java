@@ -2,7 +2,7 @@ package com.hyangnote.backend.perfumerequest;
 
 import java.util.List;
 
-import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.hyangnote.backend.myperfume.MyPerfumeController;
 import com.hyangnote.backend.perfume.PerfumeNames;
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
 import com.hyangnote.backend.user.Visitor;
@@ -43,14 +42,14 @@ public class PerfumeRequestController {
 
     @PostMapping("/api/perfume-requests")
     public PerfumeRequestResponse request(@RequestBody PerfumeRequestBody body,
-            @CookieValue(name = MyPerfumeController.ANONYMOUS_COOKIE, required = false) String anonymousCookie,
-            @AuthenticationPrincipal OAuth2User principal, HttpServletRequest http) {
+            @CookieValue(name = Visitor.COOKIE, required = false) String anonymousCookie,
+            @AuthenticationPrincipal OAuth2User principal, HttpServletResponse response) {
         String brand = PerfumeNames.clean(body.brand());
         String name = PerfumeNames.clean(body.name());
         if (brand.isEmpty() || brand.length() > MAX_BRAND || name.isEmpty() || name.length() > MAX_NAME) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "brand는 1~" + MAX_BRAND + "자, name은 1~" + MAX_NAME + "자여야 합니다.");
         }
-        return new PerfumeRequestResponse(service.submit(brand, name, Visitor.key(principal, anonymousCookie, http)));
+        return new PerfumeRequestResponse(service.submit(brand, name, Visitor.of(principal, anonymousCookie, response).key()));
     }
 }

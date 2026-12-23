@@ -3,7 +3,7 @@ package com.hyangnote.backend.consult;
 import java.util.HashSet;
 import java.util.List;
 
-import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.hyangnote.backend.consult.ConsultRules.Conditions;
 import com.hyangnote.backend.consult.ConsultRules.Target;
-import com.hyangnote.backend.myperfume.MyPerfumeController;
 import com.hyangnote.backend.user.Visitor;
 
 /**
@@ -49,8 +48,8 @@ public class ConsultController {
 
     @PostMapping("/api/consult")
     public ResponseEntity<?> consult(@RequestBody(required = false) ConsultRequest request,
-            @CookieValue(name = MyPerfumeController.ANONYMOUS_COOKIE, required = false) String anonymousCookie,
-            @AuthenticationPrincipal OAuth2User principal, HttpServletRequest http) {
+            @CookieValue(name = Visitor.COOKIE, required = false) String anonymousCookie,
+            @AuthenticationPrincipal OAuth2User principal, HttpServletResponse response) {
         if (request == null || (request.message() == null) == (request.conditions() == null)) {
             throw badRequest("message와 conditions 중 하나만 보내야 합니다.");
         }
@@ -74,7 +73,7 @@ public class ConsultController {
         if (exclude.size() > MAX_EXCLUDE || exclude.stream().anyMatch(id -> id == null)) {   // List.of().contains(null)은 예외라서
             throw badRequest("excludeIds는 " + MAX_EXCLUDE + "개까지입니다.");
         }
-        String visitor = Visitor.key(principal, anonymousCookie, http);
+        String visitor = Visitor.of(principal, anonymousCookie, response).key();
         if (message == null ? !service.allowRepick(visitor) : !service.allowVisit(visitor)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(new LimitResponse(LIMIT_TEXT));
         }

@@ -106,7 +106,7 @@ public class ConsultService {
         this.poolPath = poolPath;
     }
 
-    /** 방문자 한 명의 오늘 횟수를 하나 올리고, 한도 안이면 true. visitorKey: 회원 번호, 익명 쿠키, IP 중 하나 (DB에는 남기지 않는다). */
+    /** 방문자 한 명의 오늘 횟수를 하나 올리고, 한도 안이면 true. visitorKey: Visitor.key() (DB에는 남기지 않는다). */
     public synchronized boolean allowVisit(String visitorKey) {
         rollDay();
         return visits.merge(visitorKey, 1, Integer::sum) <= visitorDailyLimit;

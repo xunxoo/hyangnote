@@ -11,6 +11,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -50,7 +51,6 @@ import com.hyangnote.backend.BackendApplication;
 import com.hyangnote.backend.consult.ConsultRules.Conditions;
 import com.hyangnote.backend.consult.ConsultRules.Target;
 import com.hyangnote.backend.consult.ConsultService;
-import com.hyangnote.backend.myperfume.MyPerfumeController;
 import com.hyangnote.backend.perfume.PerfumeService;
 import com.hyangnote.backend.perfume.SimilarPerfumeService;
 import com.hyangnote.backend.perfumerequest.PerfumeRequestRepository;
@@ -58,6 +58,7 @@ import com.hyangnote.backend.perfumerequest.PerfumeRequestService;
 import com.hyangnote.backend.taste.TasteService;
 import com.hyangnote.backend.user.LoginUserService;
 import com.hyangnote.backend.user.User;
+import com.hyangnote.backend.user.Visitor;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -119,7 +120,7 @@ class PerfumeRequestAndAdminTest {
 
     private ResultActions ask(UUID visitor, String brand, String name) throws Exception {
         return mockMvc.perform(post("/api/perfume-requests").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                .cookie(new Cookie(MyPerfumeController.ANONYMOUS_COOKIE, visitor.toString()))
+                .cookie(new Cookie(Visitor.COOKIE, visitor.toString()))
                 .content(JsonMapper.shared().writeValueAsString(Map.of("brand", brand, "name", name))));
     }
 
@@ -175,6 +176,25 @@ class PerfumeRequestAndAdminTest {
         }
         mockMvc.perform(post("/api/perfume-requests").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"brand\": \"a\", \"name\": \"b\"}")).andExpect(status().isForbidden());   // CSRF
+    }
+
+    private ResultActions askWithoutCookie(String name) throws Exception {
+        return mockMvc.perform(post("/api/perfume-requests").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(JsonMapper.shared().writeValueAsString(Map.of("brand", "Unknown House", "name", name))));
+    }
+
+    @Test
+    void 쿠키가_없는_두_사람은_따로_세고_받은_쿠키로_보내면_이어서_센다() throws Exception {
+        UUID one = UUID.fromString(askWithoutCookie("Moon 1").andExpect(status().isOk()).andReturn().getResponse()
+                .getCookie(Visitor.COOKIE).getValue());
+        askWithoutCookie("Moon 1").andExpect(status().isOk());   // 다른 사람이라 횟수가 올라간다
+        ask(one, "Unknown House", "Moon 1").andExpect(status().isOk()).andExpect(cookie().doesNotExist(Visitor.COOKIE));
+        assertThat(jdbc.queryForObject("select request_count from perfume_request", Integer.class)).isEqualTo(2);
+        for (int i = 2; i <= 5; i++) {   // 첫 요청부터 세었으니 네 번 더
+            ask(one, "Unknown House", "Moon " + i).andExpect(status().isOk());
+        }
+        ask(one, "Unknown House", "Moon 6").andExpect(status().isTooManyRequests());
+        askWithoutCookie("Moon 6").andExpect(status().isOk());
     }
 
     @Test
