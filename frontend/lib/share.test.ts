@@ -4,7 +4,8 @@ import { shareLink } from "./share";
 const URL = "http://localhost:3000/taste/types/spicy";
 const error = (name: string) => Object.assign(new Error(name), { name });
 const writeText = vi.fn();
-const run = (share?: () => Promise<void>) => {
+const run = (share?: () => Promise<void>, coarse = true) => {
+  vi.stubGlobal("window", { matchMedia: (query: string) => ({ matches: query === "(pointer: coarse)" && coarse }) });
   vi.stubGlobal("navigator", { share, clipboard: { writeText } });
   return shareLink("향신료 시장 산책형", URL);
 };
@@ -15,11 +16,18 @@ afterEach(() => {
 });
 
 describe("공유하기", () => {
-  it("공유 창을 쓸 수 있으면 열고 복사하지 않는다", async () => {
+  it("휴대폰과 태블릿은 공유 창을 열고 복사하지 않는다", async () => {
     const share = vi.fn(async () => {});
     expect(await run(share)).toBe("shared");
     expect(share).toHaveBeenCalledWith({ title: "향신료 시장 산책형", url: URL });
     expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it("PC는 공유 창이 있어도 열지 않고 바로 복사한다", async () => {
+    const share = vi.fn(async () => {});
+    expect(await run(share, false)).toBe("copied");
+    expect(share).not.toHaveBeenCalled();
+    expect(writeText).toHaveBeenCalledWith(URL);
   });
 
   it("취소는 오류도 복사도 아니다", async () => {

@@ -87,7 +87,7 @@ npm run dev                      # http://localhost:3000
 
 - 브라우저에서 `/api/...`로 보낸 요청은 Next.js가 `BACKEND_URL`(기본 `http://localhost:8080`)로 넘깁니다(`next.config.ts`의 rewrites). 같은 주소라서 CORS 설정이 필요 없습니다.
 - 화면은 서버 컴포넌트에서 백엔드를 직접 불러 그립니다. 검색·필터·페이지는 주소(쿼리)로 바뀌어서 새로고침하거나 링크를 공유해도 같은 화면이 나옵니다.
-- 공유: 결과 화면의 "공유하기"는 공유 창을 열고, 쓸 수 없으면 링크를 복사합니다(`frontend/lib/share.ts`). 링크를 보낼 때 나오는 그림(1200x630)은 `public/images/og`에 유형마다 한 장, 나머지 화면은 `default.jpg`입니다. 유형 이름이나 사진을 바꾸면 그림도 다시 만들어야 합니다. 그림 주소는 `SITE_URL`(빌드와 실행 때 모두 필요, 없으면 `http://localhost:3000`)로 만듭니다.
+- 공유: 결과 화면의 "공유하기"는 휴대폰과 태블릿에서 공유 창을 열고, PC이거나 공유 창을 쓸 수 없으면 링크를 복사합니다(`frontend/lib/share.ts`). 링크를 보낼 때 나오는 그림(1200x630)은 `public/images/og`에 유형마다 한 장, 나머지 화면은 `default.jpg`입니다. 유형 이름이나 사진을 바꾸면 그림도 다시 만들어야 합니다. 그림 주소는 `SITE_URL`(빌드와 실행 때 모두 필요, 없으면 `http://localhost:3000`)로 만듭니다.
 - 디자인: 흰 바탕에 검정 글씨, 직각 모서리, 본문 Pretendard와 제목 Gowun Batang (`frontend/app/globals.css`).
   향수 사진은 계열(병 모양)과 첫 재료(액체 색)로 고른 병 사진이고(`frontend/lib/perfume-image.ts`), 계절·시간대·향 느낌은 한글로 보여줍니다.
   재료 사진은 217장입니다(노트 → 사진: `frontend/lib/note-images.ts`의 처음 27개와 `note-photos.json`의 299개). 서비스 노트 331개 중 사진이 없는 것은 감, 히아신스뿐입니다. 카드에는 익숙한 재료(`common`)를 먼저 고르고, 병 액체 색은 처음 27개 재료로만 정합니다(`perfume-image.test.ts`가 480개 병이 그대로인지 확인).
