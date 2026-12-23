@@ -88,6 +88,8 @@ server:
   port: 8080
   servlet:
     session:
+      timeout: 14d # 마지막으로 쓴 뒤 이만큼 지나면 로그인이 풀린다
       cookie:
+        max-age: 14d # 브라우저를 닫아도 남는다. 로그인할 때 한 번 정해지고 늘어나지 않는다
         http-only: true # 자바스크립트로 세션 쿠키를 못 읽게
         same-site: lax # 다른 사이트에서 보낸 POST에는 쿠키를 안 붙인다 (CSRF 토큰과 함께 이중 방어)
