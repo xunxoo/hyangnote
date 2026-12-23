@@ -1,15 +1,16 @@
 package com.hyangnote.backend.consult;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.slf4j.Logger;
@@ -50,7 +51,6 @@ public class ConsultService {
     static final Duration RETRY_WAIT = Duration.ofMillis(500);
     /** 다시 부를 때 이만큼은 남아 있어야 한다 (너무 짧으면 어차피 시간 초과라 한도만 쓴다) */
     static final Duration RETRY_MIN_TIME = Duration.ofSeconds(1);
-    private static final ZoneId ZONE = ZoneId.of("Asia/Seoul");
 
     public record ConsultPerfume(PerfumeSummary perfume, String reason) {
     }
@@ -63,8 +63,8 @@ public class ConsultService {
             List<String> notices, Target target) {
     }
 
-    /** 향수 고르기용: ids와 candidates는 같은 순서 */
-    private record Catalog(List<Long> ids, List<Candidate> candidates) {
+    /** 향수 고르기용: ids와 candidates는 같은 순서. indexById: 향수 id → 번호 */
+    private record Catalog(List<Long> ids, Map<Long, Integer> indexById, List<Candidate> candidates) {
     }
 
     private final GeminiClient gemini;
@@ -74,6 +74,7 @@ public class ConsultService {
     private final TasteService tasteService;
     private final PerfumeOrder perfumeOrder;
     private final UserRepository userRepository;
+    private final Clock clock;
     private final ScentMapRules scentMap = new ScentMapRules();
     private final int visitorDailyLimit;
     private final int repickDailyLimit;
@@ -91,7 +92,7 @@ public class ConsultService {
 
     public ConsultService(GeminiClient gemini, ConsultCacheRepository cacheRepository, ConsultLogRepository logRepository,
             PerfumeRepository perfumeRepository, TasteService tasteService, PerfumeOrder perfumeOrder,
-            UserRepository userRepository,
+            UserRepository userRepository, Clock clock,
             @Value("${app.consult.visitor-daily-limit}") int visitorDailyLimit,
             @Value("${app.consult.repick-daily-limit}") int repickDailyLimit,
             @Value("${app.consult.gemini-daily-limit}") int geminiDailyLimit,
@@ -104,6 +105,7 @@ public class ConsultService {
         this.tasteService = tasteService;
         this.perfumeOrder = perfumeOrder;
         this.userRepository = userRepository;
+        this.clock = clock;
         this.visitorDailyLimit = visitorDailyLimit;
         this.repickDailyLimit = repickDailyLimit;
         this.geminiDailyLimit = geminiDailyLimit;
@@ -194,14 +196,14 @@ public class ConsultService {
         return message.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 
+    private record GeminiAnswer(Extraction extraction, boolean clues) {
+    }
+
     /**
      * Gemini 답. 부를 수 없거나 실패하면 null.
      * 503처럼 바로 실패하면 RETRY_WAIT 쉬고 한 번만 다시 부른다. 두 번 합쳐 app.consult.timeout을 넘기지 않고,
      * 다시 부른 것도 하루 한도에 센다. 429는 다시 부르지 않고 잠시 쉰다.
      */
-    private record GeminiAnswer(Extraction extraction, boolean clues) {
-    }
-
     private GeminiAnswer callGemini(String message) {
         if (!gemini.enabled() || !reserveGeminiCall()) {
             return null;
@@ -256,7 +258,7 @@ public class ConsultService {
     }
 
     private void rollDay() {
-        LocalDate today = LocalDate.now(ZONE);
+        LocalDate today = LocalDate.now(clock);
         if (!today.equals(day)) {
             day = today;
             visits.clear();
@@ -292,7 +294,7 @@ public class ConsultService {
                 excluded.add(i);
             }
         }
-        List<Integer> order = perfumeOrder.now().stream().map(r -> c.ids().indexOf(r.id())).filter(i -> i >= 0).toList();
+        List<Integer> order = perfumeOrder.now().stream().map(r -> c.indexById().get(r.id())).filter(Objects::nonNull).toList();
         Picked picked = ConsultPicker.pick(c.candidates(), order, e.conditions(), e.target(), COUNT, BRAND_CAP, excluded);
         if (picked.indices().isEmpty() && excludeIds.isEmpty()) {
             return new ConsultResponse(Type.VAGUE.name(), ConsultRules.TEXT_VAGUE, Conditions.EMPTY, List.of(), List.of(),
@@ -333,8 +335,10 @@ public class ConsultService {
 
     private Catalog loadCatalog() {
         List<Long> ids = new ArrayList<>();
+        Map<Long, Integer> indexById = new HashMap<>();
         List<Candidate> candidates = new ArrayList<>();
         for (Perfume p : perfumeRepository.findAllByOrderByBrandNameAscNameAscConcentrationAsc()) {
+            indexById.put(p.getId(), ids.size());
             ids.add(p.getId());
             Set<String> character = split(p.getMainFeels() == null ? p.getCharacter() : p.getMainFeels());
             Set<String> contains = new HashSet<>(split(p.getContainedFeels()));
@@ -342,7 +346,7 @@ public class ConsultService {
             candidates.add(new Candidate(character, split(p.getSeasons()), p.getBrand().getName(), target(p.getGender()),
                     Set.copyOf(contains), p.getFamily() == null ? "" : p.getFamily()));
         }
-        return new Catalog(List.copyOf(ids), List.copyOf(candidates));
+        return new Catalog(List.copyOf(ids), Map.copyOf(indexById), List.copyOf(candidates));
     }
 
     private static Target target(Perfume.Gender gender) {

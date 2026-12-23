@@ -19,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -201,7 +202,7 @@ class PerfumeRequestAndAdminTest {
 
     @Test
     void 서버_전체_하루_한도를_넘으면_다른_사람도_막는다() {
-        PerfumeRequestService small = new PerfumeRequestService(requestRepository, tasteService, 5, 2);
+        PerfumeRequestService small = new PerfumeRequestService(requestRepository, tasteService, Clock.systemUTC(), 5, 2);
         small.submit("Unknown House", "Moon 1", "v:1");
         small.submit("Unknown House", "Moon 2", "v:2");
         assertThatThrownBy(() -> small.submit("Unknown House", "Moon 3", "v:3")).isInstanceOfSatisfying(
