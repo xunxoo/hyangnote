@@ -32,8 +32,8 @@ import com.hyangnote.backend.perfume.PerfumeService.PageResponse;
  * GET  /api/admin/notes                 고를 수 있는 재료
  * GET  /api/admin/suggestions?notes=로즈&notes=머스크  재료로 만든 향 느낌, 계열, 계절, 시간대 제안
  * GET  /api/admin/perfumes?q=&page=0    모든 향수 (찜 수, 먼저 추천 포함)
- * GET  /api/admin/perfumes/{id}         고치기 화면에 채울 값
- * POST /api/admin/perfumes              추가. PUT /api/admin/perfumes/{id} 고치기. DELETE 삭제 (되돌릴 수 없음)
+ * GET  /api/admin/perfumes/{id}         수정 화면에 채울 값
+ * POST /api/admin/perfumes              추가. PUT /api/admin/perfumes/{id} 수정. DELETE 삭제 (되돌릴 수 없음)
  * 저장할 수 없으면 {"text": 이유}
  */
 @RestController

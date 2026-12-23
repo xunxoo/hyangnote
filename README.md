@@ -82,7 +82,7 @@ npm run dev                      # http://localhost:3000
 | 취향 유형 소개 (결과의 "공유하기"로 보내는 화면. 주소에는 유형만) | `/taste/types/{유형 id}` |
 | 내 향노트 (내 정보, 나의 향, 찜한 향수, 가지고 있는 향수, 회원 탈퇴) | `/me` |
 | 향수 추가 요청 (로그인 없이) | `/perfumes/request` |
-| 관리자: 추가 요청, 모든 향수 검색·추가·고치기·삭제 | `/admin` |
+| 관리자: 추가 요청, 모든 향수 검색·추가·수정·삭제 | `/admin` |
 | 관리자: 추천 만족도 | `/admin/feedback` |
 
 - 브라우저에서 `/api/...`로 보낸 요청은 Next.js가 `BACKEND_URL`(기본 `http://localhost:8080`)로 넘깁니다(`next.config.ts`의 rewrites). 같은 주소라서 CORS 설정이 필요 없습니다.
@@ -103,7 +103,7 @@ Attribution: Scento — https://www.scento.com/perfume-database
 - **원본과 서비스 데이터**: 받은 원본 1,479개는 `analysis/data/perfumes_1479.csv`(노트 사전 `notes_dictionary_420.csv`)에 두고, 실험 노트북(01~05)은 이 원본을 읽습니다. 서버의 `backend/src/main/resources/data/`에는 480개(노트 331개)만 있습니다. 원본을 다시 받으려면 `node scripts/import-scento.mjs`, 서비스 파일을 다시 만들려면 `analysis`에서 `python retag/consult_pool.py <국내 목록 CSV>` 다음 `python retag/contains.py`.
 - **480개 고르는 방법**: 인기 순위가 있는 613개 중 상위 500개(순위 880까지) + 순위 밖이지만 한국에서 유명해서 직접 고른 것(Dior Sauvage, Diptyque Do Son, CK One 등, `consult_pool.py`의 `KOREA`) + 국내에서 잘 알려진 향수 목록에 있는 239개를 모으고, 두 묶음의 브랜드를 뺐습니다. 중동 계열 등 상담에서 뺀 20개(Armaf·Afnan·Lattafa·Ajmal·Rasasi·Al Haramain·Swiss Arabian·Arabian Oud·Orientica·Rayhaan·Khadlaj·Nabeel·French Avenue·Kajal·Widian·Gisada·Montale·Mancera·Kenneth Cole·Trussardi)와 국내에서 잘 모르는 23개(Tiziana Terenzi·Floris London·Zoologist Perfumes·Kayali·Roberto Cavalli·James Heeley·Jovoy Paris·Roja Parfums·Orto Parisi·Ormonde Jayne·Profumum Roma·Dsquared2·Nicolaï·Tauer Perfumes·Caron·Parfums Dusita·Carner Barcelona·Boucheron·Matière Première·Houbigant·Lalique·Rochas·Billie Eilish)입니다. 이름만 다르고 같은 향수 2개(Le Labo Noir 29 = Thé Noir 29, Jean Paul Gaultier Divine = Gaultier Divine)도 뺐습니다(`DUPLICATES`, 이미 있는 DB는 V12가 합칩니다). 국내 목록 308개 중 우리 데이터에 없는 69개(Chanel, Aesop, Tamburins, Clean 등)는 추가하지 않고 `analysis/popular/missing.csv`에 적었습니다(국내 목록 원본 파일은 저장소에 넣지 않습니다).
 
-**향수 데이터의 기준은 DB입니다.** CSV는 DB에 향수가 하나도 없을 때 한 번만 읽습니다(`PerfumeCsvLoader`). 향수가 하나라도 있으면 아무것도 추가하거나 고치거나 지우지 않으므로, CSV를 고쳐도 이미 있는 DB에는 반영되지 않습니다. 향수는 관리자 화면에서 고칩니다.
+**향수 데이터의 기준은 DB입니다.** CSV는 DB에 향수가 하나도 없을 때 한 번만 읽습니다(`PerfumeCsvLoader`). 향수가 하나라도 있으면 아무것도 추가하거나 고치거나 지우지 않으므로, CSV를 고쳐도 이미 있는 DB에는 반영되지 않습니다. 향수는 관리자 화면에서 수정합니다.
 처음 채울 때 읽는 파일: `perfumes.csv`(향수와 노트), `notes_dictionary.csv`(노트 묶음 `material_family`, 예: Wood, Floral), `consult_pool.csv`(성별, 먼저 추천, 직접 고친 주된 향), `perfume_contains.csv`(들어 있는 향), `brand_urls.csv`(브랜드 공식 사이트).
 처음 들어온 480개와 관리자가 추가한 향수는 구분하지 않고 똑같이 다룹니다.
 
@@ -132,7 +132,7 @@ Attribution: Scento — https://www.scento.com/perfume-database
 - **추가 요청**: 브랜드와 이름만 받습니다. 이미 있는 향수면(영어·한글, 띄어쓰기와 대소문자 무시) 저장하지 않고 링크를 보여줍니다. 같은 요청은 한 줄(`perfume_request`)로 합치고 횟수만 셉니다. 한 사람 하루 5개, 서버 전체 하루 200개까지이고(`app.perfume-request`), 하루 횟수는 메모리에만 두어 누가 요청했는지 DB에 남지 않습니다. 사람은 회원 번호, 로그인 안 했으면 무작위 번호 쿠키(`hn_vid`)로 구분합니다. 향수 상세, 향 상담, 추가 요청 중 처음 쓰는 곳에서 쿠키를 주고 첫 요청부터 그 번호로 셉니다(`user/Visitor.java`).
 - **향수 추가** (`/admin`): 재료는 규칙표(`data/note_feel_rules.csv`, `analysis/retag/note_feel_rules.csv`의 복사본)에 있는 것만 고릅니다. 향 느낌은 규칙표로, 계열, 계절, 시간대는 재료가 많이 겹치는 향수 20개를 보고 미리 채웁니다. 제안이라 저장하기 전에 확인합니다(원래 482개로 재 보니 계열은 43%만 맞았습니다).
 - **공식 사이트 주소**: 같은 화면에서 브랜드와 향수의 주소를 넣고 바꿉니다. `https://` 주소만 받습니다. 브랜드 주소는 그 브랜드의 모든 향수에 쓰입니다.
-- **고치기**: 모든 향수를 고칠 수 있습니다. 재료와 향 느낌이 그대로면 들어 있는 향은 다시 계산하지 않고, 화면에 없는 값(설명 등)은 그대로 둡니다.
+- **수정**: 모든 향수를 수정할 수 있습니다. 재료와 향 느낌이 그대로면 들어 있는 향은 다시 계산하지 않고, 화면에 없는 값(설명 등)은 그대로 둡니다.
 - **삭제**: DB에서 지웁니다. 노트 연결, 비슷한 향수, 찜, 가지고 있는 향수, 본 기록도 함께 지워지고 되돌릴 수 없습니다. 그 향수로 끝났던 추가 요청은 다시 목록에 나옵니다. 취향 유형의 대표 향수는 브랜드·이름·농도로 찾으므로, 지우거나 이름을 고치면 대표에서 빠집니다.
 - 거절한 요청은 따로 보고 되돌릴 수 있습니다.
 - 바꾼 내용은 모든 화면에 바로 반영됩니다. 비슷한 향수는 저장이 끝난 뒤 뒤에서 다시 계산합니다.
@@ -306,7 +306,7 @@ erDiagram
 | `POST /api/feedback` | 추천이 마음에 드는지. `{"feature": "TASTE" \| "CONSULT" \| "HOME", "good": true, "perfumeIds": [1, 2]}`에 TASTE는 `typeId`, CONSULT는 `conditions`와 `target`을 더함. 로그인 없이 가능(HOME은 로그인 필요), CSRF 토큰 필요. 같은 결과에 다시 보내면 처음 답만 남음. 204, 하루 한도를 넘으면 429 |
 | `GET /api/admin/feedback` | 관리자: 기능마다 최근 30일과 전체의 답한 수와 만족도(`scores`), 최근 "별로예요" 20개(`recentBad`) |
 | `GET /api/admin/requests?rejected=false` | 관리자: 추가 요청 (많이 요청된 순). `POST /api/admin/requests/{id}/reject` 거절, `/restore` 되돌리기 (204) |
-| `GET /api/admin/perfumes?q=&page=0` | 관리자: 모든 향수 20개씩 (`perfume`, `priority`, `likes`). `POST` 추가(201), `GET`·`PUT`·`DELETE /api/admin/perfumes/{id}` 고칠 값·고치기·삭제 |
+| `GET /api/admin/perfumes?q=&page=0` | 관리자: 모든 향수 20개씩 (`perfume`, `priority`, `likes`). `POST` 추가(201), `GET`·`PUT`·`DELETE /api/admin/perfumes/{id}` 수정할 값·수정·삭제 |
 
 관리자 API는 요청마다 DB의 `role`을 확인하고, 관리자가 아니면 403입니다.
 향수 조회, 취향 테스트, 본 향수 기록 API는 로그인 없이 쓸 수 있고, 나머지는 로그인해야 합니다(아니면 401). 상태를 바꾸는 요청(PUT, POST, DELETE)은 모두 CSRF 토큰이 필요하고, 없는 향수면 404입니다.

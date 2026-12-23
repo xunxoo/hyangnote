@@ -64,7 +64,7 @@ function emptyForm(request: Request, brands: Brand[]): PerfumeForm {
   };
 }
 
-/** 향수 추가(id가 null)와 고치기 */
+/** 향수 추가(id가 null)와 수정 */
 export function AdminPerfumeForm({ id, request = { id: null, brand: "", name: "" } }: { id: number | null; request?: Request }) {
   const [data, setData] = useState<{ brands: Brand[]; notes: NoteOption[]; form: PerfumeForm } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export function AdminPerfumeForm({ id, request = { id: null, brand: "", name: ""
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-center text-[28px] sm:text-[38px]">{id === null ? "향수 추가" : "향수 고치기"}</h1>
+      <h1 className="text-center text-[28px] sm:text-[38px]">{id === null ? "향수 추가" : "향수 수정"}</h1>
       {error ? (
         <div className="mt-10 text-center">
           <p role="alert" className="text-destructive">
@@ -106,8 +106,8 @@ export function AdminPerfumeForm({ id, request = { id: null, brand: "", name: ""
 function Fields({ id, brands, notes, form: initial }: { id: number | null; brands: Brand[]; notes: NoteOption[]; form: PerfumeForm }) {
   const router = useRouter();
   const [form, setForm] = useState(initial);
-  // 직접 고른 칸은 제안으로 덮어쓰지 않는다. 고치기 화면은 저장한 값을 모두 직접 고른 것으로 본다.
-  // 시간대가 비어 있는 향수(이 칸이 생기기 전에 추가한 것)는 고치기 화면을 열 때 제안으로 채운다.
+  // 직접 고른 칸은 제안으로 덮어쓰지 않는다. 수정 화면은 저장한 값을 모두 직접 고른 것으로 본다.
+  // 시간대가 비어 있는 향수(이 칸이 생기기 전에 추가한 것)는 수정 화면을 열 때 제안으로 채운다.
   const [touched, setTouched] = useState({
     character: id !== null,
     family: id !== null,
@@ -255,7 +255,7 @@ function Fields({ id, brands, notes, form: initial }: { id: number | null; brand
       </Group>
 
       <div className="border border-border px-5 py-4">
-        <p>향 느낌, 계열, 계절, 시간대는 재료를 보고 미리 채운 제안이에요. 맞는지 보고 고쳐 주세요.</p>
+        <p>향 느낌, 계열, 계절, 시간대는 재료를 보고 미리 채운 제안이에요. 맞는지 보고 수정해 주세요.</p>
         <Button
           variant="link"
           disabled={allNotes(form.notes).length === 0}
@@ -299,7 +299,7 @@ function Fields({ id, brands, notes, form: initial }: { id: number | null; brand
           </p>
         )}
         <Button type="submit" disabled={busy}>
-          {id === null ? "향수 추가하기" : "고친 내용 저장하기"}
+          {id === null ? "향수 추가하기" : "수정 내용 저장하기"}
         </Button>
       </div>
     </form>
