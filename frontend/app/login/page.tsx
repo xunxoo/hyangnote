@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "로그인" };
 // 간편 로그인. 버튼은 일반 링크로 백엔드의 /oauth2/authorization/{kakao|google}에 보낸다 (Next.js가 백엔드로 넘김).
 // 버튼 모양은 각 회사 가이드를 따른다:
 // - 카카오: 배경 #FEE500, 말풍선 심볼 #000000, 글자 #000000 85%, 모서리 12px
-// - 구글: 흰 배경, 테두리 #747775, 글자 #1F1F1F, 4색 G 로고, 서비스 이름은 "Google"로 표기
+// - 구글: 흰 배경, 테두리 #747775, 글자 #1F1F1F, 4색 G 로고, 서비스 이름은 "Google"로 표기, 모서리는 카카오와 같게
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
 
@@ -35,7 +35,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </a>
         <a
           href="/oauth2/authorization/google"
-          className="flex h-12 w-full items-center justify-center gap-2.5 rounded-[4px] border border-[#747775] bg-white text-[15px] font-medium text-[#1F1F1F]"
+          className="flex h-12 w-full items-center justify-center gap-2.5 rounded-[12px] border border-[#747775] bg-white text-[15px] font-medium text-[#1F1F1F]"
         >
           <GoogleLogo />
           Google로 시작하기
