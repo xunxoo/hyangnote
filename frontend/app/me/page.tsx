@@ -10,7 +10,8 @@ import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { PerfumeSummary } from "@/lib/api";
 import { getMe, logout, PROVIDER_LABELS, withdraw, type Me } from "@/lib/auth";
-import { useMyPerfumes } from "@/lib/my-perfumes";
+import { refreshMyPerfumes, useMyPerfumes } from "@/lib/my-perfumes";
+import { PREFERRED_GENDERS, savePreferredGender, type PreferredGender } from "@/lib/preferred-gender";
 import { getMyTasteResult, type TasteResult } from "@/lib/taste";
 import { typeImage } from "@/lib/type-look";
 
@@ -78,7 +79,7 @@ export default function MePage() {
         </div>
       </section>
 
-      <MyTaste />
+      <MyTaste preferredGender={me.preferredGender} />
       <LikedPerfumes />
       <MyRecommendations limit={8} />
 
@@ -139,8 +140,50 @@ function LikedPerfumes() {
   );
 }
 
+// 찾는 향수 바꾸기. 바꾸면 아래 "나를 위한 추천"도 다시 받는다.
+function PreferredGenderPicker({ initial }: { initial: PreferredGender | null }) {
+  const [gender, setGender] = useState(initial);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function choose(next: PreferredGender) {
+    if (next === gender || saving) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      await savePreferredGender(next);
+      setGender(next);
+      await refreshMyPerfumes();
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div role="group" aria-labelledby="preferred-gender" className="mt-5">
+      <p id="preferred-gender" className="text-sm text-muted-foreground">추천받을 향수</p>
+      <div className="flex justify-center gap-6">
+        {PREFERRED_GENDERS.map((g) => (
+          <button
+            key={g.code}
+            type="button"
+            aria-pressed={gender === g.code}
+            onClick={() => choose(g.code)}
+            className="min-h-11 min-w-11 text-muted-foreground underline-offset-[6px] hover:text-foreground aria-pressed:text-foreground aria-pressed:underline"
+          >
+            {g.label}
+          </button>
+        ))}
+      </div>
+      {failed && <p role="alert" className="text-sm text-destructive">바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요.</p>}
+    </div>
+  );
+}
+
 // 나의 향: 저장된 내 취향 유형. 없으면 테스트하러 가기.
-function MyTaste() {
+function MyTaste({ preferredGender }: { preferredGender: PreferredGender | null }) {
   const [result, setResult] = useState<TasteResult | null | undefined>(
     undefined,
   ); // undefined: 불러오는 중
@@ -164,9 +207,12 @@ function MyTaste() {
           title="아직 내 취향 유형이 없어요"
           description="질문 몇 개에 답하면 나에게 맞는 향 유형과 향수를 알려드려요."
           action={
-            <Link href="/taste" className={buttonVariants()}>
-              취향 테스트 하기
-            </Link>
+            <>
+              <Link href="/taste" className={buttonVariants()}>
+                취향 테스트 하기
+              </Link>
+              <PreferredGenderPicker initial={preferredGender} />
+            </>
           }
         />
       ) : (
@@ -186,6 +232,7 @@ function MyTaste() {
             <Link href="/taste" className={buttonVariants({ variant: "link" })}>
               다시 테스트하기
             </Link>
+            <PreferredGenderPicker initial={preferredGender} />
           </div>
         </div>
       )}

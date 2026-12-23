@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ConsultForm } from "@/components/consult-form";
 import { PerfumeCard } from "@/components/perfume-card";
+import { RecommendationFeedback } from "@/components/recommendation-feedback";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   addSeen,
   addWant,
   allowAgain,
+  CONSULT_TARGETS,
   loadState,
   removeSeason,
   removeWant,
@@ -19,8 +21,10 @@ import {
   type ConsultRequest,
   type ConsultResult,
   type Conditions,
+  type Target,
 } from "@/lib/consult";
 import { seasonLabel, sortSeasons } from "@/lib/labels";
+import { browserPreferredGender } from "@/lib/preferred-gender";
 import { perfumeImage } from "@/lib/perfume-image";
 import { feelWord, ingredientSentence } from "@/lib/scent-summary";
 import { cn } from "@/lib/utils";
@@ -81,6 +85,8 @@ export function ConsultView() {
   }, [ready, message, result, seen]);
 
   const recondition = (conditions: Conditions) => run({ conditions, target: result?.target });
+  // 로그인했으면 서버가 회원이 저장한 값을 쓴다
+  const ask = (m: string) => run({ message: m, preferredGender: browserPreferredGender() });
   const status = loading ? (slow ? "조금만 기다려 주세요." : "향을 고르고 있어요…") : (error ?? "");
   const started = loading || result || error;
 
@@ -97,7 +103,7 @@ export function ConsultView() {
         <section className="mx-auto flex min-h-[52vh] max-w-xl flex-col justify-center text-center">
           <h1 className={title}>어떤 향을 찾으세요?</h1>
           <p className="mt-3 mb-10 font-light text-balance break-keep text-muted-foreground">떠오르는 대로 말해 주세요. 선물할 사람 이야기도 좋아요.</p>
-          <ConsultForm value={message} onChange={setMessage} onSubmit={(m) => run({ message: m })} examples />
+          <ConsultForm value={message} onChange={setMessage} onSubmit={ask} examples />
           <p className="mt-10 text-sm text-balance break-keep text-muted-foreground">
             이름이나 연락처는 쓰지 마세요. 아직 잘 모르겠다면{" "}
             <Link href="/taste" className="text-foreground underline underline-offset-4">
@@ -110,7 +116,7 @@ export function ConsultView() {
         <>
           <h1 className="sr-only">향 상담</h1>
           {/* 방금 쓴 문장이 남아 있고, 고쳐서 찾으면 처음부터 새로 찾는다 */}
-          <ConsultForm value={message} onChange={setMessage} onSubmit={(m) => run({ message: m })} busy={loading} />
+          <ConsultForm value={message} onChange={setMessage} onSubmit={ask} busy={loading} />
 
           {loading ? (
             <section aria-busy className="mt-12 text-center">
@@ -130,7 +136,7 @@ export function ConsultView() {
           ) : (
             <>
               {error && <p className="mt-12 text-center text-destructive">{error}</p>}
-              {result && <Result result={result} onConditions={recondition} onMore={() => run({ conditions: result.conditions, target: result.target, excludeIds: seen }, true)} />}
+              {result && <Result result={result} onConditions={recondition} onTarget={(target) => run({ conditions: result.conditions, target })} onMore={() => run({ conditions: result.conditions, target: result.target, excludeIds: seen }, true)} />}
             </>
           )}
         </>
@@ -142,10 +148,12 @@ export function ConsultView() {
 function Result({
   result,
   onConditions,
+  onTarget,
   onMore,
 }: {
   result: ConsultResult;
   onConditions: (c: Conditions) => void;
+  onTarget: (t: Target) => void;
   onMore: () => void;
 }) {
   const c = result.conditions;
@@ -191,6 +199,23 @@ function Result({
         </ul>
       )}
 
+      {/* 이번 결과에만 쓰고 저장하지 않는다 */}
+      {recommend && (
+        <div role="group" aria-label="성별" className="mt-2 flex justify-center gap-5 text-sm">
+          {CONSULT_TARGETS.map((t) => (
+            <button
+              key={t.code}
+              type="button"
+              aria-pressed={result.target === t.code}
+              onClick={() => result.target !== t.code && onTarget(t.code)}
+              className="min-h-11 min-w-11 text-muted-foreground underline-offset-[6px] hover:text-foreground aria-pressed:text-foreground aria-pressed:underline"
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {result.perfumes.length > 0 && (
         <div className={cn(cards, "mt-10 sm:mt-14")}>
           {result.perfumes.map(({ perfume, reason }) => (
@@ -215,6 +240,12 @@ function Result({
         <div className="mt-12 flex justify-center sm:mt-14">
           <Button onClick={onMore}>다른 향수 보기</Button>
         </div>
+      )}
+      {result.perfumes.length > 0 && (
+        <RecommendationFeedback
+          className="mt-8"
+          shown={{ feature: "CONSULT", conditions: c, target: result.target, perfumeIds: result.perfumes.map((p) => p.perfume.id) }}
+        />
       )}
 
       {result.type === "VAGUE" && (

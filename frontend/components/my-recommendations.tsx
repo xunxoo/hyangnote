@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { NotInterestedButton } from "@/components/my-perfume-buttons";
 import { PerfumeCard, perfumeGrid, perfumeRow, perfumeRowSizes } from "@/components/perfume-card";
+import { RecommendationFeedback } from "@/components/recommendation-feedback";
 import { ScrollRow } from "@/components/scroll-row";
 import { getRecommendations, useMyPerfumes, type Recommendations } from "@/lib/my-perfumes";
 
@@ -74,7 +75,12 @@ export function MyRecommendations({
         {error || mine.status === "error" ? (
           <p role="alert" className="pr-[18px] text-center text-destructive sm:pr-11">추천을 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>
         ) : (
-          <ScrollRow className={perfumeRow}>{cards}</ScrollRow>
+          <>
+            <ScrollRow className={perfumeRow}>{cards}</ScrollRow>
+            {result && result.perfumes.length > 0 && (
+              <RecommendationFeedback className="mt-6 pr-[18px] sm:pr-11" shown={{ feature: "HOME", perfumeIds: result.perfumes.map((p) => p.id) }} />
+            )}
+          </>
         )}
       </ShelfFrame>
     );

@@ -5,6 +5,7 @@ export type Me = {
   nickname: string;
   role: "USER" | "ADMIN";
   createdAt: string; // ISO 시각
+  preferredGender: "FEMALE" | "MALE" | "ANY" | null; // 찾는 향수, 고른 적 없으면 null
 };
 
 /** 로그인 안 했으면 null. */
