@@ -47,4 +47,5 @@ const CONCENTRATIONS: Record<string, string> = {
   Cologne: "오 드 코롱",
   Elixir: "엘릭서",
 };
+export const CONCENTRATION_CODES = Object.keys(CONCENTRATIONS);
 export const concentrationLabel = (code: string) => CONCENTRATIONS[code] ?? code;

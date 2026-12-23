@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 export type BrandOption = { id: number; name: string; nameKo: string | null; perfumeCount: number; href: string };
 
 // 공백을 빼고 소문자로 (백엔드 검색과 같은 규칙: 르라보 = 르 라보)
-const squash = (s: string) => s.replace(/\s+/g, "").toLowerCase();
+export const squash = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 
 // 펼치면 검색칸과 브랜드 목록. 한글·영어 이름 어느 쪽으로도 찾는다. 고르면 주소가 바뀐다.
 export function BrandSelect({ options, selectedId, allHref }: { options: BrandOption[]; selectedId?: number; allHref: string }) {
