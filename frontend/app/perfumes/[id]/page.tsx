@@ -7,7 +7,7 @@ import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
 import { PerfumeImage } from "@/components/perfume-image";
 import { ViewRecorder } from "@/components/view-recorder";
 import { getPerfume, getSimilar } from "@/lib/api";
-import { concentrationLabel, seasonLabel, sortSeasons, timeLabel } from "@/lib/labels";
+import { concentrationLabel, genderLabel, seasonLabel, sortSeasons, timeLabel } from "@/lib/labels";
 import { noteImage } from "@/lib/note-images";
 import { NOTE_STORIES } from "@/lib/note-stories";
 import { feelWord, scentSummary } from "@/lib/scent-summary";
@@ -48,10 +48,11 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
   ].filter((s) => s.values.length > 0);
   // 재료, 느낌, 계절, 시간대로만 만든 소개 문장 (영어 원문 설명은 화면에 쓰지 않는다)
   const summary = scentSummary({ notes, character: perfume.character, seasons: perfume.seasons, timesOfDay: perfume.timesOfDay });
-  // 정보 표: 계열, 종류, 계절, 시간대, 향 느낌. 값이 없는 줄은 뺀다.
+  // 정보 표: 계열, 종류, 성별, 계절, 시간대, 향 느낌. 값이 없는 줄은 뺀다.
   const facts = [
     { label: "계열", values: [...new Set([perfume.family, perfume.secondaryFamily])].filter((v): v is string => !!v) },
     { label: "종류", values: perfume.concentration ? [concentrationLabel(perfume.concentration)] : [] },
+    { label: "성별", values: [genderLabel(perfume.gender)] },
     { label: "계절", values: sortSeasons(perfume.seasons).map(seasonLabel) },
     { label: "시간대", values: perfume.timesOfDay.map(timeLabel) },
     { label: "향 느낌", values: perfume.character.map(feelWord) }, // 향 상담 조건 칩과 같은 말 (예: 꽃향기가 나는)
