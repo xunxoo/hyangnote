@@ -2,7 +2,6 @@ package com.hyangnote.backend.consult;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.UUID;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -19,7 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.hyangnote.backend.consult.ConsultRules.Conditions;
 import com.hyangnote.backend.consult.ConsultRules.Target;
 import com.hyangnote.backend.myperfume.MyPerfumeController;
-import com.hyangnote.backend.user.LoginUserService;
+import com.hyangnote.backend.user.Visitor;
 
 /**
  * POST /api/consult  향 상담. 로그인 없이 쓸 수 있고, CSRF 토큰은 필요하다.
@@ -75,7 +74,7 @@ public class ConsultController {
         if (exclude.size() > MAX_EXCLUDE || exclude.stream().anyMatch(id -> id == null)) {   // List.of().contains(null)은 예외라서
             throw badRequest("excludeIds는 " + MAX_EXCLUDE + "개까지입니다.");
         }
-        String visitor = visitorKey(principal, anonymousCookie, http);
+        String visitor = Visitor.key(principal, anonymousCookie, http);
         if (message == null ? !service.allowRepick(visitor) : !service.allowVisit(visitor)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(new LimitResponse(LIMIT_TEXT));
         }
@@ -84,20 +83,5 @@ public class ConsultController {
 
     private static ResponseStatusException badRequest(String reason) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, reason);
-    }
-
-    /** 회원이면 회원 번호, 아니면 익명 번호 쿠키(hn_vid), 그것도 없으면 IP. 하루 횟수를 셀 때만 쓰고 저장하지 않는다. */
-    private static String visitorKey(OAuth2User principal, String anonymousCookie, HttpServletRequest http) {
-        if (principal != null) {
-            return "u:" + principal.getAttribute(LoginUserService.USER_ID);
-        }
-        try {
-            if (anonymousCookie != null) {
-                return "v:" + UUID.fromString(anonymousCookie);
-            }
-        } catch (IllegalArgumentException e) {
-            // 이상한 쿠키는 없는 것으로 본다
-        }
-        return "ip:" + http.getRemoteAddr();
     }
 }
