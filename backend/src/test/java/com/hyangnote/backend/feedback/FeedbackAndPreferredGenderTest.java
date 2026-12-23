@@ -114,7 +114,7 @@ class FeedbackAndPreferredGenderTest {
     }
 
     @Test
-    void 취향_테스트_추천은_찾는_향수와_공용만_나오고_유형은_바뀌지_않는다() throws Exception {
+    void 취향_테스트의_대표와_추천은_찾는_향수와_공용만_나오고_유형은_바뀌지_않는다() throws Exception {
         Set<String> female = new HashSet<>();
         Set<String> male = new HashSet<>();
         for (List<String> example : examples()) {
@@ -122,7 +122,19 @@ class FeedbackAndPreferredGenderTest {
             JsonNode f = json(send(post("/api/taste-test/result"), answers(example, "FEMALE")));
             JsonNode m = json(send(post("/api/taste-test/result"), answers(example, "MALE")));
             assertThat(json(send(post("/api/taste-test/result"), answers(example, "ANY")))).isEqualTo(plain);
-            assertThat(f.get("type")).isEqualTo(plain.get("type")).isEqualTo(m.get("type"));
+            assertThat(f.at("/type/id")).isEqualTo(plain.at("/type/id")).isEqualTo(m.at("/type/id"));
+            // 고르지 않았으면 대표 향수는 누구나 보는 유형 소개와 같다
+            assertThat(plain.get("type")).isEqualTo(json(send(get("/api/taste-test/types/" + plain.at("/type/id").asString()), "")));
+            List<Long> all = ids(plain.at("/type/representatives"));
+            for (JsonNode chosen : List.of(f, m)) {
+                List<Long> representatives = ids(chosen.at("/type/representatives"));
+                String other = chosen == f ? "MALE" : "FEMALE";
+                List<Long> kept = all.stream().filter(id -> !genders(List.of(id)).contains(other)).toList();
+                assertThat(genders(representatives)).doesNotContain(other);
+                assertThat(representatives.subList(0, kept.size())).isEqualTo(kept);
+                assertThat(representatives).hasSize(Math.max(4, kept.size())).doesNotHaveDuplicates()
+                        .doesNotContainAnyElementsOf(ids(chosen.get("recommendations")));
+            }
             assertThat(f.get("recommendations")).hasSize(10);
             female.addAll(genders(ids(f.get("recommendations"))));
             male.addAll(genders(ids(m.get("recommendations"))));

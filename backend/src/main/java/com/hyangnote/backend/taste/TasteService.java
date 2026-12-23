@@ -43,6 +43,9 @@ public class TasteService {
     /** analysis/taste_config.json의 복사본. 테스트가 원본과 같은지 확인한다. */
     static final String CONFIG_PATH = "taste/taste_config.json";
 
+    /** 결과 화면에 보이는 대표 향수 수. 찾는 향수로 거른 뒤 이보다 적으면 채운다. */
+    static final int REPRESENTATIVES = 4;
+
     public record AnswerResponse(String id, String text) {
     }
 
@@ -106,12 +109,13 @@ public class TasteService {
 
     @Transactional(readOnly = true)
     public TypeResponse type(String id) {
-        return config.types().stream().filter(t -> t.id().equals(id)).findFirst().map(this::typeResponse)
+        return config.types().stream().filter(t -> t.id().equals(id)).findFirst()
+                .map(t -> typeResponse(t, catalog().representatives().get(id)))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "없는 유형입니다: " + id));
     }
 
     /** 답으로 유형과 추천을 계산한다. userId가 있으면(로그인) 결과를 저장한다. 답이 잘못됐으면 400.
-     * preferred: 찾는 향수. 추천 향수에만 쓰고 유형 계산에는 쓰지 않는다. null이면 회원이 저장한 값 */
+     * preferred: 찾는 향수. 대표 향수와 추천 향수에 쓰고 유형 계산에는 쓰지 않는다. null이면 회원이 저장한 값 */
     @Transactional
     public ResultResponse result(List<String> answerIds, PreferredGender preferred, Long userId) {
         if (answerIds == null) {
@@ -149,22 +153,46 @@ public class TasteService {
 
     private ResultResponse compute(List<String> answerIds, PreferredGender preferred) {
         double[] user = calculator.userFeatures(answerIds);
-        Type type = config.types().get(calculator.typeIndex(user));
+        int typeIndex = calculator.typeIndex(user);
+        Type type = config.types().get(typeIndex);
         Catalog c = catalog();
         Set<Integer> exclude = c.excluded(preferred);
-        exclude.addAll(c.representatives().get(type.id()));
+        List<Integer> representatives = representatives(c, typeIndex, preferred, exclude);
+        exclude.addAll(representatives);
         // 결과 화면에 대표 향수가 따로 나오므로 추천에서는 뺀다
         List<Pick> top = TasteCalculator.recommend(user, c.features(),
                 c.perfumes().stream().map(PerfumeSummary::brand).toList(), exclude,
                 config.recommend().count(), config.recommend().brandCap());
-        return new ResultResponse(typeResponse(type), top.stream().map(p -> c.perfumes().get(p.index())).toList(),
+        return new ResultResponse(typeResponse(type, representatives), top.stream().map(p -> c.perfumes().get(p.index())).toList(),
                 calculator.sorted(answerIds), false, null);
     }
 
-    private TypeResponse typeResponse(Type t) {
-        Catalog c = catalog();
+    /** 유형의 대표 향수 중 찾는 향수에 맞는 것. 모자라면 유형 중심에 가까운 순으로 채운다(대표 향수처럼 브랜드마다 하나). */
+    private List<Integer> representatives(Catalog c, int typeIndex, PreferredGender preferred, Set<Integer> excluded) {
+        List<Integer> all = c.representatives().get(config.types().get(typeIndex).id());
+        if (preferred == null || preferred == PreferredGender.ANY) {
+            return all;
+        }
+        List<Integer> out = new ArrayList<>(all);
+        out.removeAll(excluded);
+        if (out.size() < REPRESENTATIVES) {
+            List<String> brands = c.perfumes().stream().map(PerfumeSummary::brand).toList();
+            Set<String> used = new HashSet<>(out.stream().map(brands::get).toList());
+            Set<Integer> skip = new HashSet<>(excluded);
+            for (int i = 0; i < brands.size(); i++) {
+                if (used.contains(brands.get(i))) {
+                    skip.add(i);
+                }
+            }
+            TasteCalculator.recommend(calculator.centroid(typeIndex), c.features(), brands, skip, REPRESENTATIVES - out.size(), 1)
+                    .forEach(p -> out.add(p.index()));
+        }
+        return out;
+    }
+
+    private TypeResponse typeResponse(Type t, List<Integer> representatives) {
         return new TypeResponse(t.id(), t.name(), t.description(),
-                c.representatives().get(t.id()).stream().map(c.perfumes()::get).toList());
+                representatives.stream().map(catalog().perfumes()::get).toList());
     }
 
     /** 유형 이름. 없는 유형이면 빈 값 */
