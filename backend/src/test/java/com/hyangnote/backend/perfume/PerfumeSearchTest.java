@@ -53,7 +53,7 @@ class PerfumeSearchTest {
 
     @Test
     void 조건이_없으면_전체를_돌려준다() {
-        PageResponse<PerfumeSummary> page = service.search(null, null, null, null, 0, 20);
+        PageResponse<PerfumeSummary> page = service.search(null, null, null, null, null, 0, 20);
         assertThat(names(page)).containsExactlyInAnyOrder("Santal Alpha", "Beta", "Gamma", "Delta 100%", "Epsilon_X");
         assertThat(page.totalElements()).isEqualTo(5);
         assertThat(page.content()).filteredOn(p -> p.name().equals("Beta")).singleElement()
@@ -70,7 +70,7 @@ class PerfumeSearchTest {
                 Note House,Unstaged,EDP,,,,,우드;가죽,,,,,,,,,
                 """));
 
-        List<PerfumeSummary> found = service.search("Note House", null, null, null, 0, 20).content();
+        List<PerfumeSummary> found = service.search("Note House", null, null, null, null, 0, 20).content();
 
         // 탑 → 미들 → 베이스, 각 단계 안에서는 CSV에 적힌 순서. 탑과 베이스에 같은 노트가 있으면 한 번만. 단계 없는 노트도 그대로
         assertThat(found).extracting(PerfumeSummary::notes).containsExactlyInAnyOrder(
@@ -78,61 +78,61 @@ class PerfumeSearchTest {
                 List.of("바닐라", "앰버"),
                 List.of("우드", "가죽"));
         // 원래 데이터(노트 하나)도 그대로
-        assertThat(service.search("Santal Alpha", null, null, null, 0, 20).content().get(0).notes())
+        assertThat(service.search("Santal Alpha", null, null, null, null, 0, 20).content().get(0).notes())
                 .containsExactly("로즈");
     }
 
     @Test
     void 검색어는_이름과_브랜드에서_대소문자_없이_찾는다() {
         // "santal": 이름(Santal Alpha)과 브랜드(Santal Works) 둘 다
-        assertThat(names(service.search("SANTAL", null, null, null, 0, 20))).containsExactlyInAnyOrder("Santal Alpha", "Gamma");
-        assertThat(names(service.search("  other  ", null, null, null, 0, 20))).containsExactlyInAnyOrder("Beta", "Delta 100%", "Epsilon_X");
+        assertThat(names(service.search("SANTAL", null, null, null, null, 0, 20))).containsExactlyInAnyOrder("Santal Alpha", "Gamma");
+        assertThat(names(service.search("  other  ", null, null, null, null, 0, 20))).containsExactlyInAnyOrder("Beta", "Delta 100%", "Epsilon_X");
     }
 
     @Test
     void 한글_이름과_한글_브랜드로도_찾고_목록에_한글_이름이_나온다() {
-        assertThat(names(service.search("상탈", null, null, null, 0, 20))).containsExactlyInAnyOrder("Santal Alpha");
-        assertThat(names(service.search("아더 하우스", null, null, null, 0, 20))).containsExactlyInAnyOrder("Beta", "Delta 100%", "Epsilon_X");
-        PerfumeSummary first = service.search("상탈", null, null, null, 0, 20).content().get(0);
+        assertThat(names(service.search("상탈", null, null, null, null, 0, 20))).containsExactlyInAnyOrder("Santal Alpha");
+        assertThat(names(service.search("아더 하우스", null, null, null, null, 0, 20))).containsExactlyInAnyOrder("Beta", "Delta 100%", "Epsilon_X");
+        PerfumeSummary first = service.search("상탈", null, null, null, null, 0, 20).content().get(0);
         assertThat(first.nameKo()).isEqualTo("상탈 알파");
         assertThat(first.brandKo()).isEqualTo("르 테스트");
     }
 
     @Test
     void 띄어쓰기가_달라도_찾는다() {
-        assertThat(names(service.search("르테스트", null, null, null, 0, 20))).containsExactlyInAnyOrder("Santal Alpha"); // 저장: 르 테스트
-        assertThat(names(service.search("상 탈알파", null, null, null, 0, 20))).containsExactlyInAnyOrder("Santal Alpha");
-        assertThat(names(service.search("santalalpha", null, null, null, 0, 20))).containsExactlyInAnyOrder("Santal Alpha");
+        assertThat(names(service.search("르테스트", null, null, null, null, 0, 20))).containsExactlyInAnyOrder("Santal Alpha"); // 저장: 르 테스트
+        assertThat(names(service.search("상 탈알파", null, null, null, null, 0, 20))).containsExactlyInAnyOrder("Santal Alpha");
+        assertThat(names(service.search("santalalpha", null, null, null, null, 0, 20))).containsExactlyInAnyOrder("Santal Alpha");
     }
 
     @Test
     void 검색어의_퍼센트와_밑줄은_글자_그대로_찾는다() {
-        assertThat(names(service.search("%", null, null, null, 0, 20))).containsExactlyInAnyOrder("Delta 100%");
-        assertThat(names(service.search("_", null, null, null, 0, 20))).containsExactlyInAnyOrder("Epsilon_X");
+        assertThat(names(service.search("%", null, null, null, null, 0, 20))).containsExactlyInAnyOrder("Delta 100%");
+        assertThat(names(service.search("_", null, null, null, null, 0, 20))).containsExactlyInAnyOrder("Epsilon_X");
     }
 
     @Test
     void 계열과_계절로_거르고_함께_쓸_수_있다() {
-        assertThat(names(service.search(null, "Wood & Root", null, null, 0, 20))).containsExactlyInAnyOrder("Santal Alpha", "Beta");
-        assertThat(names(service.search(null, null, "summer", null, 0, 20))).containsExactlyInAnyOrder("Beta", "Gamma");
-        assertThat(names(service.search(null, "Sunlit Citrus", "spring", null, 0, 20))).containsExactlyInAnyOrder("Delta 100%");
-        assertThat(names(service.search("other", "Wood & Root", "spring", null, 0, 20))).containsExactlyInAnyOrder("Beta");
+        assertThat(names(service.search(null, "Wood & Root", null, null, null, 0, 20))).containsExactlyInAnyOrder("Santal Alpha", "Beta");
+        assertThat(names(service.search(null, null, "summer", null, null, 0, 20))).containsExactlyInAnyOrder("Beta", "Gamma");
+        assertThat(names(service.search(null, "Sunlit Citrus", "spring", null, null, 0, 20))).containsExactlyInAnyOrder("Delta 100%");
+        assertThat(names(service.search("other", "Wood & Root", "spring", null, null, 0, 20))).containsExactlyInAnyOrder("Beta");
     }
 
     @Test
     void 계절은_단어_단위로만_찾는다() {
-        assertThat(names(service.search(null, null, "sum", null, 0, 20))).isEmpty();
+        assertThat(names(service.search(null, null, "sum", null, null, 0, 20))).isEmpty();
     }
 
     @Test
     void 페이지를_나눠서_돌려준다() {
-        PageResponse<PerfumeSummary> second = service.search(null, null, null, null, 1, 2);
-        assertThat(names(second)).hasSize(2).doesNotContainAnyElementsOf(names(service.search(null, null, null, null, 0, 2)));
+        PageResponse<PerfumeSummary> second = service.search(null, null, null, null, null, 1, 2);
+        assertThat(names(second)).hasSize(2).doesNotContainAnyElementsOf(names(service.search(null, null, null, null, null, 0, 2)));
         assertThat(second.page()).isEqualTo(1);
         assertThat(second.size()).isEqualTo(2);
         assertThat(second.totalElements()).isEqualTo(5);
         assertThat(second.totalPages()).isEqualTo(3);
-        assertThat(service.search(null, null, null, null, 9, 2).content()).isEmpty();
+        assertThat(service.search(null, null, null, null, null, 9, 2).content()).isEmpty();
     }
 
     private Long brandId(String name) {
@@ -142,11 +142,11 @@ class PerfumeSearchTest {
     @Test
     void 브랜드로_거르고_다른_조건과_함께_쓸_수_있다() {
         Long other = brandId("Other House");
-        assertThat(names(service.search(null, null, null, other, 0, 20))).containsExactlyInAnyOrder("Beta", "Delta 100%", "Epsilon_X");
-        assertThat(names(service.search(null, "Sunlit Citrus", null, other, 0, 20))).containsExactlyInAnyOrder("Delta 100%");
-        assertThat(names(service.search("santal", null, null, other, 0, 20))).isEmpty();
-        assertThat(service.search(null, null, null, other, 0, 20).content().get(0).brandId()).isEqualTo(other);
-        assertThat(service.search(null, null, null, 999_999L, 0, 20).content()).isEmpty();
+        assertThat(names(service.search(null, null, null, other, null, 0, 20))).containsExactlyInAnyOrder("Beta", "Delta 100%", "Epsilon_X");
+        assertThat(names(service.search(null, "Sunlit Citrus", null, other, null, 0, 20))).containsExactlyInAnyOrder("Delta 100%");
+        assertThat(names(service.search("santal", null, null, other, null, 0, 20))).isEmpty();
+        assertThat(service.search(null, null, null, other, null, 0, 20).content().get(0).brandId()).isEqualTo(other);
+        assertThat(service.search(null, null, null, 999_999L, null, 0, 20).content()).isEmpty();
     }
 
     @Test

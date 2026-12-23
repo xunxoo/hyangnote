@@ -57,32 +57,32 @@ class TasteTestControllerTest {
 
     @Test
     void 로그인_안_해도_결과를_받고_저장은_하지_않는다() throws Exception {
-        given(tasteService.result(any(), isNull())).willReturn(new ResultResponse(TYPE, List.of(), List.of(), false, null));
+        given(tasteService.result(any(), isNull(), isNull())).willReturn(new ResultResponse(TYPE, List.of(), List.of(), false, null));
 
         mockMvc.perform(post("/api/taste-test/result").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.type.id").value("woody"))
                 .andExpect(jsonPath("$.saved").value(false));
-        verify(tasteService).result(List.of("q1a1", "q2a1"), null);
+        verify(tasteService).result(List.of("q1a1", "q2a1"), null, null);
     }
 
     @Test
     void 로그인했으면_회원_id로_저장한다() throws Exception {
-        given(tasteService.result(any(), any())).willReturn(
+        given(tasteService.result(any(), any(), any())).willReturn(
                 new ResultResponse(TYPE, List.of(), List.of(), true, Instant.parse("2026-12-19T00:00:00Z")));
 
         mockMvc.perform(post("/api/taste-test/result").with(oauth2Login().attributes(a -> a.put(LoginUserService.USER_ID, 7L)))
                 .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.saved").value(true));
-        verify(tasteService).result(List.of("q1a1", "q2a1"), 7L);
+        verify(tasteService).result(List.of("q1a1", "q2a1"), null, 7L);
     }
 
     @Test
     void CSRF_토큰_없는_결과_요청은_거부한다() throws Exception {
         mockMvc.perform(post("/api/taste-test/result").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isForbidden());
-        verify(tasteService, never()).result(any(), any());
+        verify(tasteService, never()).result(any(), any(), any());
     }
 
     @Test

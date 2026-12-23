@@ -60,7 +60,7 @@ class PerfumeOrderTest {
     }
 
     private PageResponse<PerfumeSummary> page(int page, int size) {
-        return service.search(null, null, null, null, page, size);
+        return service.search(null, null, null, null, null, page, size);
     }
 
     private List<String> names() {
@@ -93,7 +93,7 @@ class PerfumeOrderTest {
         assertThat(after.subList(2, 4)).isEqualTo(before.subList(0, 2));
         assertThat(page(0, 2).popular()).isTrue();    // 나온 향수가 모두 찜 5개 이상
         assertThat(page(0, 3).popular()).isFalse();
-        assertThat(service.search("없는 향수", null, null, null, 0, 10).popular()).isFalse();
+        assertThat(service.search("없는 향수", null, null, null, null, 0, 10).popular()).isFalse();
     }
 
     @Test
