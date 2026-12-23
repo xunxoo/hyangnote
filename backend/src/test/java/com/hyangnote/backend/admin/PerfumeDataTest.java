@@ -54,7 +54,7 @@ import com.hyangnote.backend.user.User;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * DB가 향수 데이터의 기준인지: 처음 채우기, 원래 향수 고치기와 삭제, 비슷한 향수 바로 계산, 서버 다시 켜기.
+ * DB가 향수 데이터의 기준인지: 처음 채우기, 원래 향수 수정과 삭제, 비슷한 향수 바로 계산, 서버 다시 켜기.
  * 원래 480개를 바꾸므로 다른 테스트와 다른 DB를 쓰고, 테스트마다 서버가 처음 채운 상태로 되돌린다.
  */
 @SpringBootTest(properties = "gemini.api-key=")

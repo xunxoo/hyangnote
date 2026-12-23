@@ -226,8 +226,8 @@ function Perfumes() {
                       </p>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Link href={`/admin/perfumes/${p.id}`} aria-label={`${name} 고치기`} className={buttonVariants({ variant: "link" })}>
-                        고치기
+                      <Link href={`/admin/perfumes/${p.id}`} aria-label={`${name} 수정`} className={buttonVariants({ variant: "link" })}>
+                        수정
                       </Link>
                       <Button variant="link" onClick={() => onDelete(item)} aria-label={`${name} 삭제`}>
                         삭제
