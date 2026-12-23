@@ -291,6 +291,30 @@ class PerfumeRequestAndAdminTest {
     }
 
     @Test
+    void 공식_주소는_향수_다음_브랜드_순서이고_https만_받는다() throws Exception {
+        Long id = create(FORM.replace("\"priority\"", "\"brandOfficialUrl\": \"https://test.example/ko\", \"priority\""));
+        mockMvc.perform(get("/api/perfumes/" + id)).andExpect(jsonPath("$.officialUrl").value("https://test.example/ko"));
+        String form = admin(get("/api/admin/perfumes/" + id)).andExpect(jsonPath("$.officialUrl").isEmpty()).andReturn().getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        String none = "\"officialUrl\":null";
+        assertThat(form).contains(none, "\"brandOfficialUrl\":\"https://test.example/ko\"");
+        for (String bad : List.of("http://test.example", "javascript:alert(1)", "https://", "https://a b.example", "https://user@test.example",
+                "//test.example", "https://test.example/" + "a".repeat(500))) {
+            admin(put("/api/admin/perfumes/" + id).content(form.replace(none, "\"officialUrl\":\"" + bad + "\"")))
+                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.text").isNotEmpty());
+            admin(put("/api/admin/perfumes/" + id).content(form.replace("https://test.example/ko", bad))).andExpect(status().isBadRequest());
+        }
+        admin(put("/api/admin/perfumes/" + id).content(form.replace(none, "\"officialUrl\":\" https://test.example/green \"")))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/perfumes/" + id)).andExpect(jsonPath("$.officialUrl").value("https://test.example/green"));
+        // 브랜드 주소를 보내지 않으면 그대로 두고, 빈칸으로 보내면 지운다
+        create(FORM.replace("\"EDP\"", "\"EDT\""));
+        assertThat(jdbc.queryForObject("select official_url from brand where name = 'Test House'", String.class)).isEqualTo("https://test.example/ko");
+        admin(put("/api/admin/perfumes/" + id).content(form.replace("https://test.example/ko", ""))).andExpect(status().isNoContent());
+        assertThat(perfumeService.findById(id).officialUrl()).isNull();
+    }
+
+    @Test
     void 추가한_향수를_고칠_수_있고_같은_향수는_막는다() throws Exception {
         Long id = create(FORM);
         String form = admin(get("/api/admin/perfumes/" + id)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();

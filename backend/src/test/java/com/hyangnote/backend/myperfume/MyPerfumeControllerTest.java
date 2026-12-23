@@ -67,7 +67,10 @@ class MyPerfumeControllerTest {
         mockMvc.perform(put("/api/me/reactions/1").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(like))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(delete("/api/me/reactions/1").with(csrf())).andExpect(status().isUnauthorized());
+        mockMvc.perform(put("/api/me/owned/1").with(csrf())).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/me/owned/1").with(csrf())).andExpect(status().isUnauthorized());
         verify(service, never()).react(any(), any(), any());
+        verify(service, never()).own(any(), any());
     }
 
     @Test
@@ -77,6 +80,10 @@ class MyPerfumeControllerTest {
         mockMvc.perform(delete("/api/me/reactions/3").with(loggedIn()).with(csrf())).andExpect(status().isNoContent());
         verify(service).react(7L, 3L, Reaction.DISLIKE);
         verify(service).unreact(7L, 3L);
+        mockMvc.perform(put("/api/me/owned/3").with(loggedIn()).with(csrf())).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/me/owned/3").with(loggedIn()).with(csrf())).andExpect(status().isNoContent());
+        verify(service).own(7L, 3L);
+        verify(service).unown(7L, 3L);
     }
 
     @Test

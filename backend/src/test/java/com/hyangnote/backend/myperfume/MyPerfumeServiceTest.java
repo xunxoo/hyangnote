@@ -72,6 +72,7 @@ class MyPerfumeServiceTest {
     @Autowired UserRepository userRepository;
     @Autowired TasteResultRepository tasteResultRepository;
     @Autowired PerfumeReactionRepository reactionRepository;
+    @Autowired OwnedPerfumeRepository ownedRepository;
     @Autowired PerfumeViewRepository viewRepository;
     @Autowired EntityManager em;
     @Autowired PerfumeViewCleanup cleanup;
@@ -162,6 +163,38 @@ class MyPerfumeServiceTest {
     }
 
     @Test
+    void 가진_향수는_찜과_따로_켜고_끄고_추천에서_빠지며_좋아하는_취향으로_쓴다() {
+        Recommendations none = service.recommend(user, 10);
+        service.own(user, id.get("Wood 1"));
+        service.own(user, id.get("Wood 1"));   // 두 번 눌러도 하나
+        MyPerfumes mine = service.myPerfumes(user);
+        assertThat(names(mine.owned())).containsExactly("Wood 1");
+        assertThat(mine.liked()).isEmpty();
+
+        Recommendations owned = service.recommend(user, 10);
+        assertThat(owned.basis()).isEqualTo("PERSONAL");
+        assertThat(names(owned.perfumes())).doesNotContain("Wood 1");
+        service.react(user, id.get("Wood 1"), Reaction.LIKE);   // 찜도 하면 한 번만 센다
+        assertThat(service.recommend(user, 10)).isEqualTo(owned);
+        service.unown(user, id.get("Wood 1"));
+        assertThat(service.recommend(user, 10)).isEqualTo(owned);   // 찜한 것과 같은 취향으로 쓴다
+        assertThat(names(service.myPerfumes(user).liked())).containsExactly("Wood 1");
+
+        service.unreact(user, id.get("Wood 1"));
+        assertThat(service.recommend(user, 10)).isEqualTo(none);
+    }
+
+    @Test
+    void 가진_향수에_관심_없음을_눌렀으면_관심_없음이_먼저다() {
+        service.react(user, id.get("Lemon 1"), Reaction.LIKE);
+        service.react(user, id.get("Wood 1"), Reaction.DISLIKE);
+        Recommendations disliked = service.recommend(user, 10);
+        service.own(user, id.get("Wood 1"));
+        assertThat(service.recommend(user, 10)).isEqualTo(disliked);
+        assertThat(names(service.myPerfumes(user).owned())).containsExactly("Wood 1");
+    }
+
+    @Test
     void 최근_본_향수는_같은_향수를_한_번만_최근_것부터() {
         service.recordView(user, null, id.get("Lemon 1"), Source.SEARCH, 1);
         service.recordView(user, null, id.get("Wood 1"), Source.HOME, 3);
@@ -195,14 +228,16 @@ class MyPerfumeServiceTest {
     void 없는_향수는_404() {
         assertThatThrownBy(() -> service.react(user, 999_999L, Reaction.LIKE)).isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("404");
+        assertThatThrownBy(() -> service.own(user, 999_999L)).isInstanceOf(ResponseStatusException.class).hasMessageContaining("404");
         assertThatThrownBy(() -> service.recordView(null, UUID.randomUUID(), 999_999L, null, null))
                 .isInstanceOf(ResponseStatusException.class).hasMessageContaining("404");
     }
 
     @Test
-    void 탈퇴하면_반응과_본_기록을_모두_지운다() {
+    void 탈퇴하면_반응과_가진_향수와_본_기록을_모두_지운다() {
         service.react(user, id.get("Lemon 1"), Reaction.LIKE);
         service.react(user, id.get("Wood 1"), Reaction.DISLIKE);
+        service.own(user, id.get("Wood 1"));
         service.recordView(user, null, id.get("Wood 2"), Source.SEARCH, 1);
         service.recordView(null, UUID.randomUUID(), id.get("Wood 2"), Source.SEARCH, 1);
 
@@ -211,6 +246,7 @@ class MyPerfumeServiceTest {
         em.flush();
         em.clear();
         assertThat(reactionRepository.count()).isZero();
+        assertThat(ownedRepository.count()).isZero();
         assertThat(viewRepository.findAll()).hasSize(1).allMatch(v -> v.getUserId() == null);   // 익명 기록만 남는다
     }
 

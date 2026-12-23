@@ -1,5 +1,7 @@
 package com.hyangnote.backend.admin;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -48,6 +50,7 @@ import com.hyangnote.backend.perfumerequest.PerfumeRequestRepository;
 public class AdminPerfumeService {
 
     private static final int MAX_TEXT = 100;
+    private static final int MAX_URL = 500;
     private static final int MAX_NOTES = 60;
     private static final Set<String> CONCENTRATIONS = Set.of("EDP", "EDT", "Parfum", "Extrait", "Cologne", "Elixir");
     private static final List<String> SEASONS = List.of("spring", "summer", "autumn", "winter");
@@ -58,10 +61,12 @@ public class AdminPerfumeService {
     /**
      * 추가 화면의 값. 저장할 때 받고, 고칠 때 그대로 돌려준다.
      * brandId가 없으면 brandName(과 brandNameKo)으로 새 브랜드를 만든다. concentration은 모르면 null. requestId는 요청에서 왔을 때만.
+     * officialUrl(향수), brandOfficialUrl(브랜드): 공식 사이트 https 주소, 비우면 지운다. brandOfficialUrl이 null이면 브랜드 주소를 그대로 둔다.
      */
     public record PerfumeForm(Long brandId, String brandName, String brandNameKo, String name, String nameKo,
             String concentration, Notes notes, Gender gender, String family, List<String> character, List<String> seasons,
-            List<String> timesOfDay, boolean priority, Long requestId) {
+            List<String> timesOfDay, boolean priority, Long requestId,
+            String officialUrl, String brandOfficialUrl) {
     }
 
     public record RequestRow(Long id, String brand, String name, int count) {
@@ -123,7 +128,8 @@ public class AdminPerfumeService {
         Perfume p = find(id);
         PerfumeDetail d = perfumeService.findById(id);
         return new PerfumeForm(d.brandId(), null, null, d.name(), d.nameKo(), d.concentration(), d.notes(), p.getGender(),
-                d.familyCode(), d.character(), d.seasons(), d.timesOfDay(), p.isPriority(), null);
+                d.familyCode(), d.character(), d.seasons(), d.timesOfDay(), p.isPriority(), null,
+                p.getOfficialUrl(), p.getBrand().getOfficialUrl());
     }
 
     /** 향 느낌은 규칙표로, 계열과 계절과 시간대는 재료가 많이 겹치는 향수들이 많이 고른 것으로. notes: 탑 → 미들 → 베이스 → 구분 없음 순 */
@@ -206,6 +212,9 @@ public class AdminPerfumeService {
         require(filled(f.seasons()) && SEASONS.containsAll(f.seasons()), "계절을 하나 이상 골라 주세요.");
         require(filled(f.timesOfDay()) && TIMES.containsAll(f.timesOfDay()), "시간대를 하나 이상 골라 주세요.");
 
+        String officialUrl = url(f.officialUrl(), "향수 공식 주소");
+        String brandOfficialUrl = url(f.brandOfficialUrl(), "브랜드 공식 주소");
+
         Brand brand = brand(f);
         Long id = perfume == null ? null : perfume.getId();
         if (perfumeRepository.findAllByOrderByBrandNameAscNameAscConcentrationAsc().stream().anyMatch(p -> !p.getId().equals(id)
@@ -215,6 +224,9 @@ public class AdminPerfumeService {
             throw error(HttpStatus.CONFLICT, "같은 브랜드, 이름, 종류의 향수가 이미 있어요.");
         }
 
+        if (f.brandOfficialUrl() != null) {
+            brand.changeOfficialUrl(brandOfficialUrl);
+        }
         Set<String> character = new LinkedHashSet<>(f.character());
         Perfume target = perfume == null ? new Perfume(brand, name, concentration, null, null) : perfume;
         Notes before = perfume == null ? new Notes(List.of(), List.of(), List.of(), List.of()) : perfumeService.findById(id).notes();
@@ -231,7 +243,7 @@ public class AdminPerfumeService {
         target.edit(brand, name, nameKo, concentration, f.gender(), f.family(), String.join(";", character),
                 String.join(";", new LinkedHashSet<>(f.seasons())),
                 String.join(";", TIMES.stream().filter(f.timesOfDay()::contains).toList()), f.priority(), contained,
-                sameFeels ? target.getMainFeels() : null);
+                sameFeels ? target.getMainFeels() : null, officialUrl);
         Perfume saved = perfumeRepository.saveAndFlush(target);
         if (!before.equals(n)) {
             perfumeNoteRepository.deleteByPerfumeId(saved.getId());
@@ -305,6 +317,22 @@ public class AdminPerfumeService {
         String s = PerfumeNames.clean(raw);
         require(s.length() <= MAX_TEXT, label + "은(는) " + MAX_TEXT + "자까지 적을 수 있어요.");
         return s.isEmpty() ? null : s;
+    }
+
+    /** 비어 있으면 null. https 주소만 받는다. */
+    private static String url(String raw, String label) {
+        String s = raw == null ? "" : raw.strip();
+        if (s.isEmpty()) {
+            return null;
+        }
+        require(s.length() <= MAX_URL, label + "는 " + MAX_URL + "자까지 적을 수 있어요.");
+        try {
+            URI uri = new URI(s);
+            require(s.startsWith("https://") && uri.getHost() != null && uri.getUserInfo() == null, label + "는 https://로 시작하는 주소만 적을 수 있어요.");
+        } catch (URISyntaxException e) {
+            throw error(HttpStatus.BAD_REQUEST, label + "를 다시 확인해 주세요.");
+        }
+        return s;
     }
 
     private static void require(boolean ok, String message) {

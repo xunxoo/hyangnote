@@ -73,6 +73,9 @@ public class Perfume {
     /** 향 상담에서 character 대신 쓰는 주된 향, ';' 구분. 직접 고친 향수만 있고 나머지는 null. */
     private String mainFeels;
 
+    /** 공식 사이트의 이 향수 주소 (https). 없으면 null이고 브랜드 주소를 쓴다. sourceUrl(Scento)과 다르다. */
+    private String officialUrl;
+
     public Perfume(Brand brand, String name, String concentration, Integer releaseYear, String sourceUrl) {
         this.brand = brand;
         this.name = name;
@@ -105,7 +108,8 @@ public class Perfume {
 
     /** 관리자 화면의 값으로 바꾼다. 화면에 없는 값(설명, 보조 계열, 출시 연도, 출처)은 그대로 둔다. */
     public void edit(Brand brand, String name, String nameKo, String concentration, Gender gender, String family,
-            String character, String seasons, String timesOfDay, boolean priority, String containedFeels, String mainFeels) {
+            String character, String seasons, String timesOfDay, boolean priority, String containedFeels, String mainFeels,
+            String officialUrl) {
         this.brand = brand;
         this.name = name;
         this.nameKo = nameKo;
@@ -118,6 +122,7 @@ public class Perfume {
         this.priority = priority;
         this.containedFeels = containedFeels;
         this.mainFeels = mainFeels;
+        this.officialUrl = officialUrl;
     }
 
     public void changeNameKo(String nameKo) {
