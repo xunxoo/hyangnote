@@ -16,7 +16,7 @@ import com.hyangnote.backend.user.LoginUserService;
 
 /**
  * 로그인·권한 설정.
- * - 향수 조회(GET /api/perfumes/**), 취향 테스트(/api/taste-test/**), 향 상담(POST /api/consult), 향수 추가 요청(POST /api/perfume-requests)과 상태 확인은 로그인 없이, 나머지는 로그인해야 한다.
+ * - 향수 조회(GET /api/perfumes/**), 취향 테스트(/api/taste-test/**), 향 상담(POST /api/consult), 향수 추가 요청(POST /api/perfume-requests), 추천 평가(POST /api/feedback)와 상태 확인은 로그인 없이, 나머지는 로그인해야 한다.
  *   로그인 안 했으면 401. 관리자 API(/api/admin/**)는 관리자가 아니면 403.
  * - 로그인 상태는 세션(HttpOnly 쿠키 JSESSIONID)으로 유지한다.
  * - 상태를 바꾸는 요청(POST, DELETE 등)은 CSRF 토큰이 있어야 한다. 토큰은 XSRF-TOKEN 쿠키로 주고,
@@ -44,6 +44,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/consult").permitAll()
                 // 향수 추가 요청도 로그인 없이 (CSRF 검사는 그대로)
                 .requestMatchers(HttpMethod.POST, "/api/perfume-requests").permitAll()
+                // 추천이 마음에 드는지도 로그인 없이 (CSRF 검사는 그대로)
+                .requestMatchers(HttpMethod.POST, "/api/feedback").permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated())
             // 로그인 시작: /oauth2/authorization/{kakao|google}, 돌아오는 주소: /login/oauth2/code/{kakao|google}

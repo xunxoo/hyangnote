@@ -10,7 +10,7 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
 /**
- * 로그인 없이도 쓰는 기능(본 향수 기록, 향 상담, 향수 추가 요청)을 쓰는 사람. 회원이면 userId, 아니면 anonymousId만 있다.
+ * 로그인 없이도 쓰는 기능(본 향수 기록, 향 상담, 향수 추가 요청, 추천이 마음에 드는지)을 쓰는 사람. 회원이면 userId, 아니면 anonymousId만 있다.
  * 익명 번호는 무작위이고 쿠키(hn_vid)로 준다. IP는 Next.js를 거치면 모두 같아서 쓰지 않는다.
  */
 public record Visitor(Long userId, UUID anonymousId) {
