@@ -10,8 +10,8 @@ export function SiteFooter() {
     <footer className="border-t border-border px-[18px] pt-[52px] pb-[26px] sm:px-11 sm:pt-[76px] sm:pb-[34px]">
       <div className="flex flex-col gap-10 md:flex-row md:justify-between">
         <div>
-          <Link href="/" className="font-heading text-[27px] leading-tight">
-            향노트
+          <Link href="/" aria-label="Hyangnote 향노트 홈" className="font-heading text-[27px] leading-tight">
+            Hyangnote
           </Link>
           <p className="mt-2 font-light text-muted-foreground">향을 몰라도, 나에게 맞는 향은 있어요</p>
         </div>
