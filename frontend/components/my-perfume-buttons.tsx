@@ -12,23 +12,31 @@ import {
   useMyPerfumes,
 } from "@/lib/my-perfumes";
 
-// 누를 때 로그인 안 했거나 실패했으면 버튼 옆에 짧게 알린다.
+let closeNotice = () => {}; // 지금 떠 있는 안내창을 닫는다
+
+// 누를 때 로그인 안 했거나 실패했으면 버튼 옆에 짧게 알린다. 안내창은 화면 전체에서 한 번에 하나만 뜬다.
 function useAction() {
   const state = useMyPerfumes();
   const [message, setMessage] = useState<"login" | "error" | null>(null);
   const [busy, setBusy] = useState(false);
 
+  function show(next: "login" | "error") {
+    closeNotice();
+    closeNotice = () => setMessage(null);
+    setMessage(next);
+  }
+
   async function run(action: () => Promise<void>) {
     if (busy) return;
     setBusy(true);
-    setMessage(null);
+    closeNotice();
     try {
       // 페이지가 막 열려 내 향수를 아직 받는 중이면, 누른 것을 버리지 않고 받은 뒤에 처리한다
       const current = state.status === "loading" ? await loadedState() : state;
-      if (current.status === "anonymous") setMessage("login");
+      if (current.status === "anonymous") show("login");
       else if (current.status === "ready") await action();
     } catch {
-      setMessage("error");
+      show("error");
     } finally {
       setBusy(false);
     }
