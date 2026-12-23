@@ -38,7 +38,7 @@ class PerfumeControllerTest {
 
     @Test
     void 목록을_페이지로_돌려준다_기본값은_0페이지_20개() throws Exception {
-        given(perfumeService.search(null, null, null, null, 0, 20)).willReturn(new PageResponse<>(List.of(
+        given(perfumeService.search(null, null, null, null, null, 0, 20)).willReturn(new PageResponse<>(List.of(
                 new PerfumeSummary(1L, "테스트브랜드", "향수A", "EDP", 2020, "우디", "Wood & Root", "테스트 브랜드", "향수 에이", 7L,
                         List.of("만다린", "네롤리", "머스크"), "꽃향기가 나고 부드러워요.")),
                 0, 20, 1, 1, true));
@@ -65,7 +65,7 @@ class PerfumeControllerTest {
 
     @Test
     void 검색어_계열_계절_브랜드_페이지를_서비스에_넘긴다() throws Exception {
-        given(perfumeService.search("santal", "Wood & Root", "autumn", 3L, 2, 5))
+        given(perfumeService.search("santal", "Wood & Root", "autumn", 3L, null, 2, 5))
                 .willReturn(new PageResponse<>(List.of(), 2, 5, 0, 0, false));
 
         mockMvc.perform(get("/api/perfumes").param("q", "santal").param("family", "Wood & Root")
@@ -88,7 +88,7 @@ class PerfumeControllerTest {
         given(perfumeService.findById(1L)).willReturn(new PerfumeDetail(1L, "테스트브랜드", "향수A", "EDP", 2020,
                 "https://example.com/a", new Notes(List.of("노트1"), List.of("노트2"), List.of("노트3"), List.of("노트4")),
                 "우디", "머스크", List.of("woody", "warm"), List.of("autumn"), List.of("evening"), "가짜 설명",
-                "Wood & Root", "테스트 브랜드", "향수 에이", 7L));
+                "Wood & Root", "테스트 브랜드", "향수 에이", 7L, Perfume.Gender.UNISEX));
 
         mockMvc.perform(get("/api/perfumes/1"))
                 .andExpect(status().isOk())

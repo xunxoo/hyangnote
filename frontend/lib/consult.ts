@@ -1,9 +1,16 @@
 // 향 상담(POST /api/consult) 요청과 결과 화면의 조건 바꾸기. 브라우저에서만 쓴다.
 import type { PerfumeSummary } from "./api";
 import { ensureCsrfToken } from "./auth";
+import type { PreferredGender } from "./preferred-gender";
 
 type ConsultType = "RECOMMEND" | "VAGUE" | "PERFUME_NAME" | "HEALTH" | "OFF_TOPIC";
-type Target = "NONE" | "FEMALE" | "MALE";
+export type Target = "NONE" | "FEMALE" | "MALE";
+// 결과 아래에서 바꿀 수 있는 성별. 서버가 여성용이면 여성용과 공용만 고른다
+export const CONSULT_TARGETS: { code: Target; label: string }[] = [
+  { code: "FEMALE", label: "여성용" },
+  { code: "MALE", label: "남성용" },
+  { code: "NONE", label: "전체" },
+];
 export type Conditions = { want: string[]; avoid: string[]; seasons: string[] };
 
 export type ConsultResult = {
@@ -17,7 +24,7 @@ export type ConsultResult = {
 
 // 문장으로 처음부터 찾기, 또는 문장 없이 조건으로 다시 고르기 (✕, 느낌 버튼, 다른 향수 보기). 둘을 같이 보내지 않는다.
 export type ConsultRequest =
-  | { message: string }
+  | { message: string; preferredGender?: PreferredGender } // 찾는 향수: 문장에 받는 사람이 없을 때만 쓰인다
   | { conditions: Conditions; target?: Target; excludeIds?: number[] };
 
 export const MAX_LENGTH = 200;

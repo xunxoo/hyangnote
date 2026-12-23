@@ -52,6 +52,7 @@ export type PerfumeDetail = {
   brandKo: string | null;
   nameKo: string | null;
   brandId: number;
+  gender: "FEMALE" | "MALE" | "UNISEX";
 };
 
 export type SimilarPerfume = {
@@ -101,6 +102,7 @@ export type PerfumeQuery = {
   family?: string;
   season?: string;
   brand?: number;
+  gender?: string; // GENDERS의 code. 이 값인 향수만
   page?: number;
   size?: number;
 };

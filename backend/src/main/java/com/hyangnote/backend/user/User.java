@@ -45,6 +45,11 @@ public class User {
     @Column(nullable = false, length = 10)
     private Role role;
 
+    /** 찾는 향수. 고른 적 없으면 null */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private PreferredGender preferredGender;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -58,5 +63,9 @@ public class User {
 
     public void changeNickname(String nickname) {
         this.nickname = nickname;
+    }
+
+    public void choosePreferredGender(PreferredGender preferredGender) {
+        this.preferredGender = preferredGender;
     }
 }

@@ -52,14 +52,14 @@ class ConsultControllerTest {
     }
 
     private void verifyNoConsult() {
-        verify(service, never()).consult(any());
+        verify(service, never()).consult(any(), any(), any());
         verify(service, never()).repick(any(), any(), any());
     }
 
     @Test
     void 로그인_없이_쓸_수_있다() throws Exception {
         given(service.allowVisit(anyString())).willReturn(true);
-        given(service.consult("봄 향수")).willReturn(VAGUE);
+        given(service.consult("봄 향수", null, null)).willReturn(VAGUE);
         mockMvc.perform(post("/api/consult").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body("  봄 향수 ")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.type").value("VAGUE"))
@@ -80,7 +80,7 @@ class ConsultControllerTest {
                     .andExpect(status().isBadRequest());
         }
         verifyNoConsult();
-        given(service.consult(anyString())).willReturn(VAGUE);
+        given(service.consult(anyString(), any(), any())).willReturn(VAGUE);
         mockMvc.perform(post("/api/consult").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body("가".repeat(200))))
                 .andExpect(status().isOk());
     }
@@ -97,7 +97,7 @@ class ConsultControllerTest {
     @Test
     void 쿠키가_없는_두_사람은_따로_세고_받은_쿠키로_보내면_이어서_센다() throws Exception {
         given(service.allowVisit(anyString())).willReturn(true);
-        given(service.consult(any())).willReturn(VAGUE);
+        given(service.consult(any(), any(), any())).willReturn(VAGUE);
         MockHttpServletRequestBuilder ask = post("/api/consult").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content(body("봄 향수"));
         Cookie one = mockMvc.perform(ask).andExpect(status().isOk()).andReturn().getResponse().getCookie(Visitor.COOKIE);

@@ -7,7 +7,7 @@ import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
 import { SearchForm } from "@/components/search-form";
 import { buttonVariants } from "@/components/ui/button";
 import { getBrands, getPerfumes } from "@/lib/api";
-import { FAMILIES, SEASONS } from "@/lib/labels";
+import { FAMILIES, GENDERS, SEASONS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
@@ -17,7 +17,7 @@ const MAIN_FAMILIES = ["Wood & Root", "Petal Garden", "Sunlit Citrus", "Green Le
 const mainFamilies = MAIN_FAMILIES.map((code) => FAMILIES.find((f) => f.code === code)!);
 const moreFamilies = FAMILIES.filter((f) => !MAIN_FAMILIES.includes(f.code));
 
-type Filters = { q?: string; family?: string; season?: string; brand?: number; page?: number };
+type Filters = { q?: string; family?: string; season?: string; gender?: string; brand?: number; page?: number };
 
 function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -30,6 +30,7 @@ function hrefWith(current: Filters, change: Filters) {
   if (next.q) params.set("q", next.q);
   if (next.family) params.set("family", next.family);
   if (next.season) params.set("season", next.season);
+  if (next.gender) params.set("gender", next.gender);
   if (next.brand) params.set("brand", String(next.brand));
   if (next.page && next.page > 1) params.set("page", String(next.page));
   const query = params.toString();
@@ -57,6 +58,7 @@ export default async function PerfumesPage({ searchParams }: PageProps<"/perfume
     q: first(sp.q)?.trim() || undefined,
     family: first(sp.family) || undefined,
     season: first(sp.season) || undefined,
+    gender: GENDERS.find((g) => g.code === first(sp.gender))?.code, // 모르는 값이면 전체
     brand: Number(first(sp.brand)) || undefined, // 숫자가 아니면 무시
     page: Math.max(1, Number(first(sp.page)) || 1), // 화면은 1페이지부터, API는 0부터
   };
@@ -68,7 +70,7 @@ export default async function PerfumesPage({ searchParams }: PageProps<"/perfume
   return (
     <div className="space-y-8">
       <h1 className="text-center text-[28px] sm:text-[38px]">향수 찾기</h1>
-      <SearchForm q={filters.q} keep={{ family: filters.family, season: filters.season, brand: filters.brand?.toString() }} />
+      <SearchForm q={filters.q} keep={{ family: filters.family, season: filters.season, gender: filters.gender, brand: filters.brand?.toString() }} />
 
       <div className="space-y-2 border-y border-border py-4">
         <div className="flex items-center gap-2">
@@ -114,6 +116,19 @@ export default async function PerfumesPage({ searchParams }: PageProps<"/perfume
             ))}
           </div>
         </div>
+        <div className="flex items-start gap-2">
+          <span className="w-12 shrink-0 pt-2.5 text-muted-foreground">성별</span>
+          <div className="flex flex-wrap gap-x-6">
+            <Chip href={hrefWith(filters, { gender: undefined })} active={!filters.gender}>
+              전체
+            </Chip>
+            {GENDERS.map((g) => (
+              <Chip key={g.code} href={hrefWith(filters, { gender: g.code })} active={filters.gender === g.code}>
+                {g.label}
+              </Chip>
+            ))}
+          </div>
+        </div>
       </div>
 
       <p className="text-sm text-muted-foreground tabular-nums">{result.totalElements.toLocaleString()}개</p>
@@ -121,7 +136,7 @@ export default async function PerfumesPage({ searchParams }: PageProps<"/perfume
       {result.content.length === 0 ? (
         <EmptyState
           title="조건에 맞는 향수가 없어요"
-          description="검색어를 줄이거나 계열·계절·브랜드 조건을 풀면 더 많이 볼 수 있어요."
+          description="검색어를 줄이거나 계열·계절·성별·브랜드 조건을 풀면 더 많이 볼 수 있어요."
           action={
             <Link href="/perfumes" className={buttonVariants()}>
               조건 모두 지우기

@@ -81,7 +81,7 @@ class TasteServiceTest {
 
     @Test
     void 로그인_안_했으면_저장하지_않고_추천은_같은_브랜드_최대_2개() {
-        ResultResponse r = service.result(exampleOf("citrusy").answers(), null);
+        ResultResponse r = service.result(exampleOf("citrusy").answers(), null, null);
 
         assertThat(r.type().id()).isEqualTo("citrusy");
         assertThat(r.saved()).isFalse();
@@ -94,11 +94,11 @@ class TasteServiceTest {
 
     @Test
     void 추천은_취향에_가까운_향수가_먼저이고_결과_유형의_대표_향수는_뺀다() {
-        ResultResponse woody = service.result(exampleOf("woody").answers(), null);
+        ResultResponse woody = service.result(exampleOf("woody").answers(), null, null);
         assertThat(woody.type().representatives()).extracting(PerfumeSummary::name).containsExactly("Santal 33");
         assertThat(woody.recommendations()).extracting(PerfumeSummary::name).doesNotContain("Santal 33").hasSize(4);
         assertThat(woody.recommendations().get(0).brand()).isEqualTo("Wood House");
-        assertThat(service.result(exampleOf("citrusy").answers(), null).recommendations().get(0).brand())
+        assertThat(service.result(exampleOf("citrusy").answers(), null, null).recommendations().get(0).brand())
                 .isEqualTo("Citrus Co");
     }
 
@@ -114,8 +114,8 @@ class TasteServiceTest {
     @Test
     void 로그인했으면_저장하고_최근_결과를_돌려주며_탈퇴하면_함께_지운다() {
         User user = userRepository.save(new User(User.Provider.KAKAO, "1", "향기"));
-        ResultResponse first = service.result(examples.get(0).answers(), user.getId());
-        ResultResponse second = service.result(examples.get(1).answers(), user.getId());
+        ResultResponse first = service.result(examples.get(0).answers(), null, user.getId());
+        ResultResponse second = service.result(examples.get(1).answers(), null, user.getId());
 
         assertThat(first.saved()).isTrue();
         assertThat(first.createdAt()).isNotNull();
@@ -136,7 +136,7 @@ class TasteServiceTest {
         User user = userRepository.save(new User(User.Provider.GOOGLE, "2", "향기"));
         assertThatThrownBy(() -> service.latest(user.getId())).isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("404");
-        assertThatThrownBy(() -> service.result(List.of("q1a1"), user.getId())).isInstanceOf(ResponseStatusException.class)
+        assertThatThrownBy(() -> service.result(List.of("q1a1"), null, user.getId())).isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("400");
         assertThat(tasteResultRepository.count()).isZero();
     }

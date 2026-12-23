@@ -49,7 +49,7 @@ class MeControllerTest {
 
     @Test
     void 로그인했으면_내_정보를_돌려준다() throws Exception {
-        given(userService.me(7L)).willReturn(new MeResponse("kakao", "향기", "USER", Instant.parse("2026-12-01T00:00:00Z")));
+        given(userService.me(7L)).willReturn(new MeResponse("kakao", "향기", "USER", Instant.parse("2026-12-01T00:00:00Z"), null));
 
         mockMvc.perform(get("/api/me").with(loggedIn(7L)))
                 .andExpect(status().isOk())

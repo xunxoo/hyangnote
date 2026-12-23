@@ -16,11 +16,12 @@ public class UserService {
 
     private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
-    /** id는 응답에 넣지 않는다 (화면에 필요 없음). provider는 kakao / google. */
-    public record MeResponse(String provider, String nickname, String role, Instant createdAt) {
+    /** id는 응답에 넣지 않는다 (화면에 필요 없음). provider는 kakao / google. preferredGender: 찾는 향수, 고른 적 없으면 null */
+    public record MeResponse(String provider, String nickname, String role, Instant createdAt,
+            PreferredGender preferredGender) {
         static MeResponse from(User u) {
             return new MeResponse(u.getProvider().name().toLowerCase(), u.getNickname(), u.getRole().name(),
-                    u.getCreatedAt());
+                    u.getCreatedAt(), u.getPreferredGender());
         }
     }
 
@@ -40,6 +41,16 @@ public class UserService {
     public MeResponse me(Long userId) {
         return userRepository.findById(userId).map(MeResponse::from)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    }
+
+    /** 찾는 향수를 정한다. ifEmpty면 고른 적 없을 때만 (로그인 전에 브라우저에서 고른 값을 옮길 때). */
+    @Transactional
+    public void choosePreferredGender(Long userId, PreferredGender gender, boolean ifEmpty) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        if (!ifEmpty || user.getPreferredGender() == null) {
+            user.choosePreferredGender(gender);
+        }
     }
 
     /**

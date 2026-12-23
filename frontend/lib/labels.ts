@@ -25,6 +25,13 @@ export const SEASONS: { code: string; label: string }[] = [
   { code: "winter", label: "겨울" },
 ];
 
+// 브랜드가 누구용으로 파는지 (백엔드 Perfume.Gender)
+export const GENDERS: { code: string; label: string }[] = [
+  { code: "FEMALE", label: "여성용" },
+  { code: "MALE", label: "남성용" },
+  { code: "UNISEX", label: "공용" },
+];
+
 export const TIMES: { code: string; label: string }[] = [
   { code: "day", label: "낮" },
   { code: "evening", label: "저녁" },
@@ -40,6 +47,7 @@ const rank = (code: string) => {
   const i = SEASONS.findIndex((s) => s.code === code);
   return i < 0 ? SEASONS.length : i;
 };
+export const genderLabel = (code: string) => GENDERS.find((g) => g.code === code)?.label ?? code;
 export const timeLabel = (code: string) => TIMES.find((t) => t.code === code)?.label ?? code;
 
 // 향수 종류(농도). DB에 있는 값만 옮기고, 모르는 값은 그대로 보여준다.

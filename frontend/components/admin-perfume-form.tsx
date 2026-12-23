@@ -19,7 +19,7 @@ import {
   type PerfumeForm,
 } from "@/lib/admin";
 import { getBrands, type Brand } from "@/lib/api";
-import { CONCENTRATION_CODES, concentrationLabel, FAMILIES, SEASONS, TIMES } from "@/lib/labels";
+import { CONCENTRATION_CODES, concentrationLabel, FAMILIES, GENDERS, SEASONS, TIMES } from "@/lib/labels";
 import { FEEL_CODES, feelWord } from "@/lib/scent-summary";
 
 type Request = { id: number | null; brand: string; name: string };
@@ -32,11 +32,6 @@ const STAGES: { key: keyof Notes; label: string }[] = [
   { key: "middle", label: "미들" },
   { key: "base", label: "베이스" },
   { key: "unstaged", label: "구분 없음" },
-];
-const GENDERS = [
-  { code: "FEMALE", label: "여성용" },
-  { code: "MALE", label: "남성용" },
-  { code: "UNISEX", label: "공용" },
 ];
 const PRIORITY = [
   { code: "true", label: "켜기" },

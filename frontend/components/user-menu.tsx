@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getMe, type Me } from "@/lib/auth";
+import { refreshMyPerfumes } from "@/lib/my-perfumes";
+import { movePreferredGender } from "@/lib/preferred-gender";
 import { savePendingResult } from "@/lib/taste";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +22,8 @@ export function HeaderIcons({ className }: { className?: string }) {
         setMe(m);
         // 로그인 안 하고 취향 테스트를 한 뒤 로그인했으면 그 결과를 저장한다
         if (m) savePendingResult();
+        // 로그인 전에 고른 "찾는 향수"를 회원 정보로 옮기고, 이미 받은 추천이 있으면 다시 받는다
+        if (m) movePreferredGender().then((moved) => (moved ? refreshMyPerfumes() : undefined)).catch(() => {});
       },
       () => setMe(null),
     );

@@ -62,7 +62,7 @@ public class PerfumeService {
     public record PerfumeDetail(Long id, String brand, String name, String concentration, Integer releaseYear,
             String sourceUrl, Notes notes, String family, String secondaryFamily, List<String> character,
             List<String> seasons, List<String> timesOfDay, String description, String familyCode,
-            String brandKo, String nameKo, Long brandId) {
+            String brandKo, String nameKo, Long brandId, Perfume.Gender gender) {
     }
 
     /** unstaged: 공식 정보에 단계 구분이 없는 노트. */
@@ -105,9 +105,10 @@ public class PerfumeService {
      * @param family 주 계열 (Scento 원래 이름, 예: Wood & Root)
      * @param season 계절 (spring, summer, autumn, winter)
      * @param brandId 브랜드 id
+     * @param gender 성별. 이 값인 향수만 (여성용에 공용을 더하지 않는다)
      */
     public PageResponse<PerfumeSummary> search(String q, String family, String season, Long brandId,
-            int page, int size) {
+            Perfume.Gender gender, int page, int size) {
         Specification<Perfume> spec = Specification.unrestricted();
         if (q != null && !q.isBlank()) {
             // 영어·한글 이름 모두에서, 대소문자와 띄어쓰기를 무시하고 찾는다 (르라보 = 르 라보, santal33 = Santal 33)
@@ -132,6 +133,9 @@ public class PerfumeService {
         }
         if (brandId != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("brand").get("id"), brandId));
+        }
+        if (gender != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("gender"), gender));
         }
         // shortcut: 조건에 맞는 향수를 모두 읽어 메모리에서 줄 세운다. 향수가 수천 개로 늘면 DB에서 정렬한다
         Map<Long, Perfume> found = perfumeRepository.findAll(spec).stream().collect(Collectors.toMap(Perfume::getId, p -> p));
@@ -177,7 +181,7 @@ public class PerfumeService {
                 p.getReleaseYear(), p.getSourceUrl(), new Notes(top, middle, base, unstaged),
                 SimilarPerfumeService.familyKo(p.getFamily()), SimilarPerfumeService.familyKo(p.getSecondaryFamily()),
                 splitList(p.getCharacter()), splitList(p.getSeasons()), splitList(p.getTimesOfDay()),
-                p.getDescription(), p.getFamily(), p.getBrand().getNameKo(), p.getNameKo(), p.getBrand().getId());
+                p.getDescription(), p.getFamily(), p.getBrand().getNameKo(), p.getNameKo(), p.getBrand().getId(), p.getGender());
     }
 
     /** DB에 ';'로 이어 붙여 저장한 목록 값을 나눈다. 없으면 빈 목록. */

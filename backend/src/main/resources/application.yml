@@ -74,6 +74,10 @@ app:
   perfume-request:
     visitor-daily-limit: 5                    # 한 사람 하루 요청 수. 사람 구분은 향 상담과 같다
     daily-limit: 200                          # 서버 전체 하루 요청 수
+  # 추천이 마음에 드는지(POST /api/feedback). 넘으면 429
+  feedback:
+    visitor-daily-limit: 20                   # 한 사람 하루 답 수
+    daily-limit: 2000                         # 서버 전체 하루 답 수
 
 # 향 상담의 Gemini API 키. application-secret.yml의 gemini.api-key 또는 환경변수 GEMINI_API_KEY.
 # 비어 있어도 서버는 켜지고, 변환표(analysis/gift_scent_map.json 복사본)로만 고른다

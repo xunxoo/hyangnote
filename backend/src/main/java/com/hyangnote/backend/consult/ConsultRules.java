@@ -141,7 +141,7 @@ public final class ConsultRules {
     static final String NOTICE_NO_MORE = "더 보여 드릴 향수가 없어요.";
 
     /** 화면이 보낸 조건을 검사한다. 목록에 없는 값, want 5개 이상, want와 avoid가 겹치면 그 이유, 괜찮으면 null. */
-    static String invalid(Conditions c) {
+    public static String invalid(Conditions c) {
         if (c.want() == null || c.avoid() == null || c.seasons() == null) {
             return "want, avoid, seasons가 모두 있어야 합니다.";
         }

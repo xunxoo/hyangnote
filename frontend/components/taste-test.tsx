@@ -5,9 +5,11 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import { HeroMedia } from "@/components/hero-video";
 import { PerfumeCard, perfumeGrid, perfumeGrid4 } from "@/components/perfume-card";
+import { RecommendationFeedback } from "@/components/recommendation-feedback";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn, pageBox } from "@/lib/utils";
 import type { TasteQuestion, TasteType } from "@/lib/api";
+import { getPreferredGender, PREFERRED_GENDERS, savePreferredGender, type PreferredGender } from "@/lib/preferred-gender";
 import { postTasteResult, rememberAnswers, type TasteResult } from "@/lib/taste";
 import { typeLook } from "@/lib/type-look";
 
@@ -15,10 +17,16 @@ import { typeLook } from "@/lib/type-look";
 const REPRESENTATIVE_COUNT = 4;
 const RECOMMEND_COUNT = 8; // 나를 위한 추천 향수 (두 줄)
 
-// 취향 테스트: 시작 화면 → 질문 하나씩(진행 막대, 이전으로) → 결과.
+// 0부터는 취향 질문 번호
+const START = -2;
+const GENDER = -1; // "어떤 향수를 찾으세요?" 유형 계산에는 넣지 않고 추천 향수에만 쓴다
+const GENDER_QUESTION = { text: "어떤 향수를 찾으세요?", answers: PREFERRED_GENDERS.map((g) => ({ id: g.code as string, text: g.label })) };
+
+// 취향 테스트: 시작 화면 → 찾는 향수 → 질문 하나씩(진행 막대, 이전으로) → 결과.
 export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
-  const [step, setStep] = useState(-1); // -1: 시작 화면
+  const [step, setStep] = useState(START);
   const [back, setBack] = useState(false); // 이전으로 넘겼는지 (카드가 들어오는 방향)
+  const [gender, setGender] = useState<PreferredGender>(); // 전에 고른 값이 있으면 표시해 둔다
   const [answers, setAnswers] = useState<string[]>([]);
   const [result, setResult] = useState<TasteResult | null>(null);
   const [sending, setSending] = useState(false);
@@ -28,6 +36,18 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [step, result]);
+
+  useEffect(() => {
+    getPreferredGender().then((g) => setGender((now) => now ?? g));
+  }, []);
+
+  function chooseGender(code: string) {
+    const next = code as PreferredGender;
+    setGender(next);
+    savePreferredGender(next).catch(() => {}); // 저장하지 못해도 이번 결과에는 쓴다
+    setBack(false);
+    setStep(0);
+  }
 
   async function choose(answerId: string) {
     const next = [...answers.slice(0, step), answerId];
@@ -40,7 +60,7 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
     setSending(true);
     setError(null);
     try {
-      const r = await postTasteResult(next);
+      const r = await postTasteResult(next, gender);
       if (!r.saved) rememberAnswers(r.answers);
       setResult(r);
     } catch {
@@ -53,12 +73,12 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
   function restart() {
     setResult(null);
     setAnswers([]);
-    setStep(-1);
+    setStep(START);
   }
 
   if (result) return <TasteResultView result={result} onRestart={restart} />;
 
-  if (step < 0) {
+  if (step === START) {
     return (
       // 메인과 같은 영상과 사진을 화면 끝까지. PC(1024px 이상)는 왼쪽 벽 위에 글을 왼쪽 정렬로, 그보다 좁으면 영상 아래에 가운데 정렬로.
       // PC 높이는 780px. 화면이 아주 넓으면(1950px 넘게) 폭의 40%로 늘려 병뚜껑과 오렌지 껍질이 잘리지 않게 한다 (폭은 --page-w, 2560px까지).
@@ -71,7 +91,7 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
           <p className="mx-auto mt-4 max-w-[24em] font-light text-muted-foreground sm:text-[17px] lg:mx-0 lg:text-[19px]">
             향수를 몰라도 괜찮아요. 질문 {questions.length}개에 답하면 나에게 맞는 향 유형과 향수를 알려 드려요.
           </p>
-          <Button className="mt-7" onClick={() => setStep(0)}>
+          <Button className="mt-7" onClick={() => setStep(GENDER)}>
             질문 시작하기
           </Button>
         </div>
@@ -79,7 +99,9 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
     );
   }
 
-  const q = questions[step];
+  const asking = step === GENDER; // 찾는 향수를 묻는 중
+  const q = asking ? GENDER_QUESTION : questions[step];
+  const chosen = asking ? gender : answers[step];
   // 사진 없이 질문만: 어떤 답도 미리 떠올리게 하지 않는다. 진행은 검은 가는 선이 늘어나는 것으로.
   return (
     <div className="mx-auto max-w-xl">
@@ -88,16 +110,16 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
         aria-label="답한 질문"
         aria-valuemin={0}
         aria-valuemax={questions.length}
-        aria-valuenow={step}
+        aria-valuenow={Math.max(step, 0)}
         className="h-px bg-border"
       >
         <div
           className="h-px origin-left bg-foreground transition-[scale] duration-300 ease-(--ease-out) motion-reduce:transition-none"
-          style={{ scale: `${step / questions.length} 1` }}
+          style={{ scale: `${Math.max(step, 0) / questions.length} 1` }}
         />
       </div>
       <p className="mt-3 text-center text-sm text-muted-foreground tabular-nums">
-        질문 {step + 1} / {questions.length}
+        {asking ? "추천 향수를 고를 때만 써요" : `질문 ${step + 1} / ${questions.length}`}
       </p>
 
       {/* 질문이 바뀔 때마다 새 질문이 넘어 들어온다 (이전으로는 반대 방향) */}
@@ -113,8 +135,8 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
               key={a.id}
               type="button"
               disabled={sending}
-              aria-pressed={answers[step] === a.id}
-              onClick={() => choose(a.id)}
+              aria-pressed={chosen === a.id}
+              onClick={() => (asking ? chooseGender : choose)(a.id)}
               className="min-h-14 w-full border border-border bg-white px-5 py-4 text-left transition-colors duration-200 hover:border-foreground active:bg-foreground active:text-white aria-pressed:border-foreground disabled:opacity-50 motion-reduce:transition-none sm:text-[17px]"
             >
               {a.text}
@@ -137,7 +159,7 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
             setStep(step - 1);
           }}
         >
-          {step === 0 ? "처음으로" : "이전으로"}
+          {asking ? "처음으로" : "이전으로"}
         </Button>
       </div>
     </div>
@@ -147,6 +169,7 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
 function TasteResultView({ result, onRestart }: { result: TasteResult; onRestart: () => void }) {
   const [copied, setCopied] = useState(false);
   const { type } = result;
+  const recommended = result.recommendations.slice(0, RECOMMEND_COUNT);
 
   async function copyLink() {
     // 공유 주소에는 유형 id만 넣는다 (답이나 회원 정보는 넣지 않는다)
@@ -196,10 +219,13 @@ function TasteResultView({ result, onRestart }: { result: TasteResult; onRestart
             <p className="mt-3 font-light text-muted-foreground">유형이 아니라 내 답 전체와 가장 가까운 향수예요.</p>
           </div>
           <div className={perfumeGrid}>
-            {result.recommendations.slice(0, RECOMMEND_COUNT).map((p, i) => (
+            {recommended.map((p, i) => (
               <PerfumeCard key={p.id} perfume={p} from="taste" position={Math.min(REPRESENTATIVE_COUNT, type.representatives.length) + i + 1} />
             ))}
           </div>
+          {recommended.length > 0 && (
+            <RecommendationFeedback shown={{ feature: "TASTE", typeId: type.id, perfumeIds: recommended.map((p) => p.id) }} />
+          )}
         </section>
       </div>
     </div>

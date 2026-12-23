@@ -113,7 +113,7 @@ public class AdminPerfumeService {
     @Transactional(readOnly = true)
     public PageResponse<PerfumeRow> perfumes(String q, int page, int size) {
         Map<Long, PerfumeOrder.Row> rows = perfumeOrder.now().stream().collect(Collectors.toMap(PerfumeOrder.Row::id, r -> r));
-        PageResponse<PerfumeSummary> found = perfumeService.search(q, null, null, null, page, size);
+        PageResponse<PerfumeSummary> found = perfumeService.search(q, null, null, null, null, page, size);
         return new PageResponse<>(found.content().stream().map(p -> new PerfumeRow(p, rows.get(p.id()).priority(),
                 rows.get(p.id()).likes())).toList(), page, size, found.totalElements(), found.totalPages(), found.popular());
     }

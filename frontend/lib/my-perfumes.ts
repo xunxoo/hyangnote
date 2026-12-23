@@ -51,6 +51,9 @@ export function useMyPerfumes(): MyPerfumesState {
   return current;
 }
 
+/** 내 향수를 다시 받는다. version이 올라가 나를 위한 추천도 다시 받는다 (찾는 향수를 바꿨을 때). */
+export const refreshMyPerfumes = () => load();
+
 /** 처음 받는 중이면 끝날 때까지 기다린 뒤의 상태. */
 export async function loadedState(): Promise<MyPerfumesState> {
   await loading;

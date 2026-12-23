@@ -220,4 +220,14 @@ class ConsultRulesTest {
         assertThat(ConsultRules.NOUNS.keySet()).containsExactlyInAnyOrderElementsOf(inData);
         assertThat(ConsultRules.SEASON_LABELS.keySet()).containsExactlyInAnyOrderElementsOf(seasons);
     }
+
+    @Test
+    void 받는_사람이_문장에_나왔는지_본다() {
+        for (String yes : List.of("엄마 선물", "친구한테 어울리는 향", "부모님께 드릴 향", "동생들 줄 상큼한 향", "여성용 향수 추천", "남자 향수", "선물용으로 무난한 거")) {
+            assertThat(ScentMapRules.hasRecipient(yes)).as(yes).isTrue();
+        }
+        for (String no : List.of("비 오는 숲 같은 향", "첫 출근 날 은은하게", "여성스러운 꽃향기", "제가 쓸 포근한 향", "줄무늬 셔츠에 어울리는 향")) {
+            assertThat(ScentMapRules.hasRecipient(no)).as(no).isFalse();
+        }
+    }
 }
