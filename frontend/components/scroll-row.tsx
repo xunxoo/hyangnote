@@ -36,7 +36,7 @@ export function ScrollRow({ className, children }: { className: string; children
 
   function go(dir: 1 | -1) {
     const el = ref.current!;
-    const cards = [...el.children] as HTMLElement[];
+    const cards = ([...el.children] as HTMLElement[]).filter((c) => c.offsetWidth > 0); // 감춘 카드(×)는 뺀다
     const pad = cards[0]?.offsetLeft ?? 0; // 줄의 왼쪽 여백 (첫 카드 위치)
     const goal = dir > 0 ? el.scrollLeft + el.clientWidth : el.scrollLeft - el.clientWidth;
     // 다음: 화면 오른쪽에 걸친 첫 카드를 맨 앞에. 이전: 한 화면 앞에서 가장 가까운 카드 시작에

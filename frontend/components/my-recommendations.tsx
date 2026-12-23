@@ -38,23 +38,29 @@ export function MyRecommendations({
 
   if (mine.status === "anonymous" || result === null) return null;
 
-  const cards = result?.perfumes.map((p, i) =>
-    hidden.has(p.id) ? null : (
-      <PerfumeCard key={p.id} perfume={p} from="recommend" position={i + 1} sizes={perfumeRowSizes}>
-        <NotInterestedButton
-          perfumeId={p.id}
-          onHide={() => setHidden((h) => new Set(h).add(p.id))}
-          onRestore={() =>
-            setHidden((h) => {
-              const next = new Set(h);
-              next.delete(p.id);
-              return next;
-            })
-          }
-        />
-      </PerfumeCard>
-    ),
-  );
+  const cards = result?.perfumes.map((p, i) => (
+    // 저장에 실패하면 안내창을 띄워야 해서, 뺀 카드도 지우지 않고 감추기만 한다
+    <PerfumeCard
+      key={p.id}
+      perfume={p}
+      from="recommend"
+      position={i + 1}
+      sizes={perfumeRowSizes}
+      className={hidden.has(p.id) ? "hidden" : undefined}
+    >
+      <NotInterestedButton
+        perfumeId={p.id}
+        onHide={() => setHidden((h) => new Set(h).add(p.id))}
+        onRestore={() =>
+          setHidden((h) => {
+            const next = new Set(h);
+            next.delete(p.id);
+            return next;
+          })
+        }
+      />
+    </PerfumeCard>
+  ));
 
   // 바로 아래 메인 향수 줄과 같은 바탕이라 아래 여백 없이 이어 붙인다.
   // 설명은 결과(basis)를 기다리지 않도록 고정 문구: 메인에서는 늘 취향 테스트 결과가 있다.
