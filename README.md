@@ -90,7 +90,7 @@ npm run dev                      # http://localhost:3000
 - 공유: 결과 화면의 "공유하기"는 공유 창을 열고, 쓸 수 없으면 링크를 복사합니다(`frontend/lib/share.ts`). 링크를 보낼 때 나오는 그림(1200x630)은 `public/images/og`에 유형마다 한 장, 나머지 화면은 `default.jpg`입니다. 유형 이름이나 사진을 바꾸면 그림도 다시 만들어야 합니다. 그림 주소는 `SITE_URL`(빌드와 실행 때 모두 필요, 없으면 `http://localhost:3000`)로 만듭니다.
 - 디자인: 흰 바탕에 검정 글씨, 직각 모서리, 본문 Pretendard와 제목 Gowun Batang (`frontend/app/globals.css`).
   향수 사진은 계열(병 모양)과 첫 재료(액체 색)로 고른 병 사진이고(`frontend/lib/perfume-image.ts`), 계절·시간대·향 느낌은 한글로 보여줍니다.
-  재료 사진은 217장입니다(노트 → 사진: `frontend/lib/note-images.ts`의 처음 27개와 `note-photos.json`의 299개). 서비스 노트 331개 중 사진이 없는 것은 감, 히아신스뿐입니다. 카드에는 익숙한 재료(`common`)를 먼저 고르고, 병 액체 색은 처음 27개 재료로만 정합니다(`perfume-image.test.ts`가 482개 병이 그대로인지 확인).
+  재료 사진은 217장입니다(노트 → 사진: `frontend/lib/note-images.ts`의 처음 27개와 `note-photos.json`의 299개). 서비스 노트 331개 중 사진이 없는 것은 감, 히아신스뿐입니다. 카드에는 익숙한 재료(`common`)를 먼저 고르고, 병 액체 색은 처음 27개 재료로만 정합니다(`perfume-image.test.ts`가 480개 병이 그대로인지 확인).
   취향 유형 사진은 `public/images/types` 9장입니다.
 - 확인: `npm run lint`, `npm run build`
 
@@ -98,22 +98,22 @@ npm run dev                      # http://localhost:3000
 
 데이터 출처: Scento (CC BY 4.0), https://github.com/Scento-com/perfume-dataset
 Attribution: Scento — https://www.scento.com/perfume-database
-변경 사항: 형식을 이 프로젝트 CSV에 맞게 바꾸고, 노트 이름을 한글로 옮겼습니다(원래 영어 이름과 노트 묶음은 `notes_dictionary.csv`). Scento의 1,479개 중 국내에서 알려진 482개만 서비스에 남겼습니다. 노트에서 찾은 향 느낌을 더한 "들어 있는 향"(`perfume_contains.csv`)과, 향수마다 성별·먼저 추천 표시(`consult_pool.csv`)를 따로 만들었습니다.
+변경 사항: 형식을 이 프로젝트 CSV에 맞게 바꾸고, 노트 이름을 한글로 옮겼습니다(원래 영어 이름과 노트 묶음은 `notes_dictionary.csv`). Scento의 1,479개 중 국내에서 알려진 480개만 서비스에 남겼습니다. 노트에서 찾은 향 느낌을 더한 "들어 있는 향"(`perfume_contains.csv`)과, 향수마다 성별·먼저 추천 표시(`consult_pool.csv`)를 따로 만들었습니다.
 
-- **원본과 서비스 데이터**: 받은 원본 1,479개는 `analysis/data/perfumes_1479.csv`(노트 사전 `notes_dictionary_420.csv`)에 두고, 실험 노트북(01~05)은 이 원본을 읽습니다. 서버의 `backend/src/main/resources/data/`에는 482개(노트 331개)만 있습니다. 원본을 다시 받으려면 `node scripts/import-scento.mjs`, 서비스 파일을 다시 만들려면 `analysis`에서 `python retag/consult_pool.py <국내 목록 CSV>` 다음 `python retag/contains.py`.
-- **482개 고르는 방법**: 인기 순위가 있는 613개 중 상위 500개(순위 880까지) + 순위 밖이지만 한국에서 유명해서 직접 고른 것(Dior Sauvage, Diptyque Do Son, CK One 등, `consult_pool.py`의 `KOREA`) + 국내에서 잘 알려진 향수 목록에 있는 239개를 모으고, 두 묶음의 브랜드를 뺐습니다. 중동 계열 등 상담에서 뺀 20개(Armaf·Afnan·Lattafa·Ajmal·Rasasi·Al Haramain·Swiss Arabian·Arabian Oud·Orientica·Rayhaan·Khadlaj·Nabeel·French Avenue·Kajal·Widian·Gisada·Montale·Mancera·Kenneth Cole·Trussardi)와 국내에서 잘 모르는 23개(Tiziana Terenzi·Floris London·Zoologist Perfumes·Kayali·Roberto Cavalli·James Heeley·Jovoy Paris·Roja Parfums·Orto Parisi·Ormonde Jayne·Profumum Roma·Dsquared2·Nicolaï·Tauer Perfumes·Caron·Parfums Dusita·Carner Barcelona·Boucheron·Matière Première·Houbigant·Lalique·Rochas·Billie Eilish)입니다. 국내 목록 308개 중 우리 데이터에 없는 69개(Chanel, Aesop, Tamburins, Clean 등)는 추가하지 않고 `analysis/popular/missing.csv`에 적었습니다(국내 목록 원본 파일은 저장소에 넣지 않습니다).
+- **원본과 서비스 데이터**: 받은 원본 1,479개는 `analysis/data/perfumes_1479.csv`(노트 사전 `notes_dictionary_420.csv`)에 두고, 실험 노트북(01~05)은 이 원본을 읽습니다. 서버의 `backend/src/main/resources/data/`에는 480개(노트 331개)만 있습니다. 원본을 다시 받으려면 `node scripts/import-scento.mjs`, 서비스 파일을 다시 만들려면 `analysis`에서 `python retag/consult_pool.py <국내 목록 CSV>` 다음 `python retag/contains.py`.
+- **480개 고르는 방법**: 인기 순위가 있는 613개 중 상위 500개(순위 880까지) + 순위 밖이지만 한국에서 유명해서 직접 고른 것(Dior Sauvage, Diptyque Do Son, CK One 등, `consult_pool.py`의 `KOREA`) + 국내에서 잘 알려진 향수 목록에 있는 239개를 모으고, 두 묶음의 브랜드를 뺐습니다. 중동 계열 등 상담에서 뺀 20개(Armaf·Afnan·Lattafa·Ajmal·Rasasi·Al Haramain·Swiss Arabian·Arabian Oud·Orientica·Rayhaan·Khadlaj·Nabeel·French Avenue·Kajal·Widian·Gisada·Montale·Mancera·Kenneth Cole·Trussardi)와 국내에서 잘 모르는 23개(Tiziana Terenzi·Floris London·Zoologist Perfumes·Kayali·Roberto Cavalli·James Heeley·Jovoy Paris·Roja Parfums·Orto Parisi·Ormonde Jayne·Profumum Roma·Dsquared2·Nicolaï·Tauer Perfumes·Caron·Parfums Dusita·Carner Barcelona·Boucheron·Matière Première·Houbigant·Lalique·Rochas·Billie Eilish)입니다. 이름만 다르고 같은 향수 2개(Le Labo Noir 29 = Thé Noir 29, Jean Paul Gaultier Divine = Gaultier Divine)도 뺐습니다(`DUPLICATES`, 이미 있는 DB는 V12가 합칩니다). 국내 목록 308개 중 우리 데이터에 없는 69개(Chanel, Aesop, Tamburins, Clean 등)는 추가하지 않고 `analysis/popular/missing.csv`에 적었습니다(국내 목록 원본 파일은 저장소에 넣지 않습니다).
 
 **향수 데이터의 기준은 DB입니다.** CSV는 DB에 향수가 하나도 없을 때 한 번만 읽습니다(`PerfumeCsvLoader`). 향수가 하나라도 있으면 아무것도 추가하거나 고치거나 지우지 않으므로, CSV를 고쳐도 이미 있는 DB에는 반영되지 않습니다. 향수는 관리자 화면에서 고칩니다.
 처음 채울 때 읽는 파일: `perfumes.csv`(향수와 노트), `notes_dictionary.csv`(노트 묶음 `material_family`, 예: Wood, Floral), `consult_pool.csv`(성별, 먼저 추천, 직접 고친 주된 향), `perfume_contains.csv`(들어 있는 향), `brand_urls.csv`(브랜드 공식 사이트).
-처음 들어온 482개와 관리자가 추가한 향수는 구분하지 않고 똑같이 다룹니다.
+처음 들어온 480개와 관리자가 추가한 향수는 구분하지 않고 똑같이 다룹니다.
 
 - 노트가 여러 개면 `;`로 구분합니다. 예: `베르가못;레몬`
 - 공식 정보가 탑/미들/베이스를 나누지 않은 노트는 `unstaged_notes`(단계 없음) 열에 넣습니다.
 - 쉼표가 들어간 칸은 큰따옴표로 감쌉니다. 예: `"이름, 부제"`
 - 모르는 칸은 비워 둡니다. 형식이 잘못된 줄은 경고 로그를 남기고 건너뜁니다.
-- 향 정보 열(`family, secondary_family, character, seasons, times_of_day, description`)은 Scento 값 그대로입니다(영어). Scento 인기 순위(`popularity_rank`)는 482개를 고를 때만 썼고 서비스에는 없습니다(원본 CSV에만 있음). 향 느낌·계절·시간대는 여러 개면 `;`로 구분합니다.
+- 향 정보 열(`family, secondary_family, character, seasons, times_of_day, description`)은 Scento 값 그대로입니다(영어). Scento 인기 순위(`popularity_rank`)는 480개를 고를 때만 썼고 서비스에는 없습니다(원본 CSV에만 있음). 향 느낌·계절·시간대는 여러 개면 `;`로 구분합니다.
 - **들어 있는 향** (`data/perfume_contains.csv`): 기존 태그(`character`)는 향수마다 4개 안팎의 주된 향만 있어서, 노트에 바닐라·통카빈 같은 단 재료가 있어도 `sweet`가 없는 향수가 많습니다(단 재료가 있는 672개 중 299개). 그래서 노트마다 향 느낌을 정한 규칙표(`analysis/retag/note_feel_rules.csv`, 노트 묶음 기본값 + 노트 117개는 따로 정함)로 노트에서 찾은 향을 기존 태그에 더했습니다. 향수당 평균 4.0개 → 8.4개. **향 상담에서 싫은 향을 뺄 때만** 쓰고, 추천·비슷한 향수·화면의 향 느낌은 기존 태그 그대로입니다. 노트에 단 재료가 없지만 달콤하기로 유명하거나 Scento 설명에 sweet가 나오는 인기 향수 10개(Baccarat Rouge 540, Angel Nova, Angel Elixir, Tuxedo 등)는 `sweet`를 직접 더했고 `manual` 열에 표시했습니다. 다시 만들려면 `analysis`에서 `python retag/retag.py` 다음 `python retag/contains.py`. 이 열은 Scento 데이터(CC BY 4.0)를 바탕으로 이 프로젝트가 더한 값입니다.
-- **성별과 먼저 추천** (`data/consult_pool.csv`, 향수 482개 전부): 국내 목록에 있는 239개는 "먼저 추천"(`priority`)으로 표시합니다(아래 "향수 순서"). Mugler Angel은 상담에서 주된 향을 sweet, earthy, warm으로 직접 고친 값(`main_feels`)으로 씁니다(원본 `perfumes.csv`는 그대로). 성별(`male`, `female`, `unisex`)은 향의 느낌이 아니라 **브랜드가 누구용으로 파는지**입니다. 이름에 성별 단어(Homme, Femme, Her, Man 등)가 있으면 그것을 쓰고, 나머지는 브랜드 라인을 보고 정한 뒤 확신이 낮은 것은 판매처·브랜드 페이지를 웹에서 검색해 확인했습니다. 근거와 확신(`high` 440개 / `low` 42개, 확신 높음 기준 남성용 120, 여성용 176, 공용 144)을 함께 적었습니다 (판단 기록 `analysis/retag/gender_judgments.csv`). 확신이 낮은 성별은 공용처럼 다뤄 추천에서 빼지 않습니다.
+- **성별과 먼저 추천** (`data/consult_pool.csv`, 향수 480개 전부): 국내 목록에 있는 239개는 "먼저 추천"(`priority`)으로 표시합니다(아래 "향수 순서"). Mugler Angel은 상담에서 주된 향을 sweet, earthy, warm으로 직접 고친 값(`main_feels`)으로 씁니다(원본 `perfumes.csv`는 그대로). 성별(`male`, `female`, `unisex`)은 향의 느낌이 아니라 **브랜드가 누구용으로 파는지**입니다. 이름에 성별 단어(Homme, Femme, Her, Man 등)가 있으면 그것을 쓰고, 나머지는 브랜드 라인을 보고 정한 뒤 확신이 낮은 것은 판매처·브랜드 페이지를 웹에서 검색해 확인했습니다. 근거와 확신(`high` 438개 / `low` 42개, 확신 높음 기준 남성용 120, 여성용 175, 공용 143)을 함께 적었습니다 (판단 기록 `analysis/retag/gender_judgments.csv`). 확신이 낮은 성별은 공용처럼 다뤄 추천에서 빼지 않습니다.
 - **공식 사이트** (`data/brand_urls.csv`): 브랜드의 공식 첫 화면 주소입니다. 한국 공식 사이트가 있으면 그것을, 없으면 글로벌 사이트를 넣었습니다(2026-12-23 확인). Cacharel과 Tommy Hilfiger는 확실한 주소를 찾지 못해 비워 두었습니다. 이미 있는 DB에는 V10 마이그레이션이 같은 값을 넣습니다. 상세 화면은 향수 주소, 없으면 브랜드 주소를 새 창으로 열고, 둘 다 없으면 버튼을 숨깁니다. Scento 주소인 `source_url`은 쓰지 않습니다.
 - 한글 이름 열(`brand_ko, name_ko`)은 Scento에 없어서 직접 넣은 값입니다 (예: Le Labo → 르라보, Santal 33 → 상탈 33). 국내에서 흔히 부르는 이름이 있으면 그것을 썼고, 없으면 발음대로 옮겼습니다. Oud는 '우드'로 통일했습니다(톰 포드만 국내 공식 표기 '오드'). `import-scento.mjs`로 다시 받으면 기존 CSV에서 브랜드·이름이 같은 행의 한글 이름을 이어받고, 없는 향수는 개수를 알려 줍니다.
 
@@ -477,7 +477,7 @@ VS Code에서 열 때는 `analysis/01_eda.ipynb`를 열고 커널로 `analysis/.
 - **추천은 유형이 아니라 취향 점수로**: 유형 경계가 흐려서(1·2위 유형 유사도 차이 중앙값 0.053) 추천은 사용자 특징과 향수 특징의 코사인 유사도로 하고, 유형은 결과 이름과 공유용으로만 씁니다.
 - **한계**: 실루엣이 0.111로 향수가 뚜렷한 덩어리로 나뉘지 않습니다. 질문 점수표는 사람이 정했고 답 세기는 무작위 응답자에게 고르게 나오도록 맞춘 것이라, 실제 사용자 응답이나 만족도로는 검증하지 않았습니다.
   노트 데이터가 실제 인상과 다른 향수는 엉뚱한 유형에 들어갈 수 있습니다.
-- **서비스 482개**: 유형(중심값)은 원본 1,479개로 만든 그대로 두고, 대표 향수와 추천은 서버에 있는 482개에서 고릅니다. 대표 향수가 서버에 없으면 같은 규칙(유형 중심에 가까운 40% 안에서 인기순, 같은 브랜드 1개)으로 다시 골랐습니다(resinous: James Heeley Cardinal → Maison Francis Kurkdjian Grand Soir).
+- **서비스 480개**: 유형(중심값)은 원본 1,479개로 만든 그대로 두고, 대표 향수와 추천은 서버에 있는 480개에서 고릅니다. 대표 향수가 서버에 없으면 같은 규칙(유형 중심에 가까운 40% 안에서 인기순, 같은 브랜드 1개)으로 다시 골랐습니다(resinous: James Heeley Cardinal → Maison Francis Kurkdjian Grand Soir).
 
 ### 말로 찾기 방식 비교
 
@@ -532,6 +532,6 @@ PR을 열거나 main에 올리면 GitHub Actions(`.github/workflows/ci.yml`)가 
 
 ## 개선할 점
 
-- **처음 데이터 불러오기가 느림**: DB가 비어 있을 때 향수 약 1,480개(지금은 482개)를 넣는 데 로컬에서 약 2분 40초가 걸렸습니다. 이미 들어간 뒤 다시 켤 때는 몇 초면 끝납니다.
+- **처음 데이터 불러오기가 느림**: DB가 비어 있을 때 향수 약 1,480개(지금은 480개)를 넣는 데 로컬에서 약 2분 40초가 걸렸습니다. 이미 들어간 뒤 다시 켤 때는 몇 초면 끝납니다.
   원인은 노트와 브랜드를 하나 넣을 때마다 DB에 따로 조회하고 저장해서 쿼리가 수만 번 나가기 때문입니다.
   개선 방법: 브랜드와 노트를 처음에 한 번에 읽어 메모리에 두고, 저장을 묶어서(batch) 처리합니다.

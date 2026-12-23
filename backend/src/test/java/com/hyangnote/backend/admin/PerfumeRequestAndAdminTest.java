@@ -64,7 +64,7 @@ import com.hyangnote.backend.user.Visitor;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 향수 추가 요청과 관리자 화면을 실제 482개 데이터와 실제 보안 설정으로 확인한다.
+ * 향수 추가 요청과 관리자 화면을 실제 480개 데이터와 실제 보안 설정으로 확인한다.
  * 커밋한 다음의 동작을 봐야 해서 롤백하지 않는다. 그래서 다른 테스트와 다른 DB를 띄우고, 넣은 것은 테스트마다 지운다.
  */
 @SpringBootTest(properties = { "gemini.api-key=", "app.perfume-request.visitor-daily-limit=5",
@@ -104,7 +104,7 @@ class PerfumeRequestAndAdminTest {
         PerfumeDataTest.waitForSimilar(similarPerfumeScheduler);
         jdbc.update("delete from perfume_request");
         jdbc.update("delete from similar_perfume");
-        jdbc.update("delete from perfume where id > 482");   // 빈 DB에 넣은 원래 향수는 1~482번
+        jdbc.update("delete from perfume where id > 480");   // 빈 DB에 넣은 원래 향수는 1~480번
         jdbc.update("delete from brand b where not exists (select 1 from perfume p where p.brand_id = b.id)");
         jdbc.update("delete from users");
         tasteService.onPerfumesChanged(null);
@@ -237,7 +237,7 @@ class PerfumeRequestAndAdminTest {
             mockMvc.perform(write.with(login(userId, "ROLE_USER")).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(FORM))
                     .andExpect(status().isForbidden());
         }
-        assertThat(count("perfume")).isEqualTo(482);
+        assertThat(count("perfume")).isEqualTo(480);
     }
 
     @Test
@@ -262,7 +262,7 @@ class PerfumeRequestAndAdminTest {
             admin(post("/api/admin/perfumes").content(FORM.replace(change[0], change[1]))).andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.text").isNotEmpty());
         }
-        assertThat(count("perfume")).isEqualTo(482);
+        assertThat(count("perfume")).isEqualTo(480);
     }
 
     @Test

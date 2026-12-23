@@ -29,7 +29,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * 실제 482개에서 저장해 둔 조건으로 고른 결과를 확인한다.
+ * 실제 480개에서 저장해 둔 조건으로 고른 결과를 확인한다.
  * 정답 파일(src/test/resources/consult/expected_consult.json)의 조건은 analysis/05_gift_search.ipynb 14번의 Gemini 조건이고,
  * 향수는 지금 순서(PerfumeOrder, 찜 0개, 날짜 DAY)로 서버 코드가 고른 것이다. 향수는 DB 대신 처음 채우는 CSV를 읽는다.
  */
@@ -83,7 +83,7 @@ class ConsultPickerTest {
     @Test
     void 서비스_향수는_모두_성별이_있고_정해_둔_향수의_성별이_맞다() throws IOException {
         Catalog c = catalog();
-        assertThat(c.rows()).hasSize(482);   // 인기 상위 500 + 한국에서 유명한 것 + 국내 인기 목록 - 뺀 브랜드
+        assertThat(c.rows()).hasSize(480);   // 인기 상위 500 + 한국에서 유명한 것 + 국내 인기 목록 - 뺀 브랜드 - 겹친 향수
         assertThat(c.rows()).extracting(r -> r.get("brand")).doesNotContain("Armaf", "Lattafa", "Montale", "Mancera", "Trussardi",
                 "Roja Parfums", "Kayali", "Rochas", "Billie Eilish");
         assertThat(c.priority().stream().filter(p -> p)).hasSize(239);

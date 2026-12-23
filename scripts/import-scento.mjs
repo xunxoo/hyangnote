@@ -1,5 +1,5 @@
 // Scento 향수 데이터(CC BY 4.0)를 받아서 원본 analysis/data/perfumes_1479.csv(서버 perfumes.csv와 같은 형식)로 바꾼다.
-// 서버가 쓰는 482개(backend/src/main/resources/data/)는 이 원본에서 analysis/retag/consult_pool.py가 만든다.
+// 서버가 쓰는 480개(backend/src/main/resources/data/)는 이 원본에서 analysis/retag/consult_pool.py가 만든다.
 // 실행: node scripts/import-scento.mjs   (저장소 루트에서, Node 18 이상)
 //
 // - 노트 이름은 analysis/data/notes_dictionary_420.csv(english,korean)로 한글로 바꾼다. 사전에 없는 노트가 있으면 멈춘다.

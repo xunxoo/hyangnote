@@ -45,7 +45,7 @@ import com.hyangnote.backend.user.Visitor;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** 찾는 향수(여성용, 남성용)와 추천 평가를 실제 482개 데이터와 실제 보안 설정으로 확인한다. Gemini 키가 없어 상담은 변환표로 고른다. */
+/** 찾는 향수(여성용, 남성용)와 추천 평가를 실제 480개 데이터와 실제 보안 설정으로 확인한다. Gemini 키가 없어 상담은 변환표로 고른다. */
 @SpringBootTest(properties = { "gemini.api-key=", "app.feedback.visitor-daily-limit=3", "app.consult.visitor-daily-limit=1000" })
 @AutoConfigureMockMvc
 @ImportTestcontainers
@@ -217,7 +217,7 @@ class FeedbackAndPreferredGenderTest {
                     .isEqualTo(jdbc.queryForObject("select count(*) from perfume where gender = ?", Integer.class, gender));
             sum += page.get("totalElements").asInt();
         }
-        assertThat(sum).isEqualTo(482);
+        assertThat(sum).isEqualTo(480);
         JsonNode both = json(send(get("/api/perfumes").param("size", "100").param("gender", "MALE").param("family", "Wood & Root"), ""));
         assertThat(both.get("totalElements").asInt()).isPositive().isEqualTo(jdbc.queryForObject(
                 "select count(*) from perfume where gender = 'MALE' and family = 'Wood & Root'", Integer.class));
