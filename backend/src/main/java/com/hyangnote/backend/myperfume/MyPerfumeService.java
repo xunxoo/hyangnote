@@ -20,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.hyangnote.backend.myperfume.PerfumeReaction.Reaction;
 import com.hyangnote.backend.myperfume.PerfumeView.Source;
+import com.hyangnote.backend.perfume.PerfumeOrder;
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
 import com.hyangnote.backend.taste.TasteCalculator;
 import com.hyangnote.backend.taste.TasteCalculator.Pick;
@@ -37,7 +38,7 @@ public class MyPerfumeService {
     public record MyPerfumes(List<PerfumeSummary> liked, List<PerfumeSummary> disliked) {
     }
 
-    /** basis: TASTE_TEST(취향 테스트만), PERSONAL(좋아한 향수 반영), POPULAR(정보가 없어 인기 향수). */
+    /** basis: TASTE_TEST(취향 테스트만), PERSONAL(좋아한 향수 반영), NONE(정보가 없어 PerfumeOrder 순서대로). */
     public record Recommendations(String basis, List<PerfumeSummary> perfumes) {
     }
 
@@ -45,14 +46,16 @@ public class MyPerfumeService {
     private final PerfumeViewRepository viewRepository;
     private final UserRepository userRepository;
     private final TasteService tasteService;
+    private final PerfumeOrder perfumeOrder;
     private final RecommendConfig config;
 
     public MyPerfumeService(PerfumeReactionRepository reactionRepository, PerfumeViewRepository viewRepository,
-            UserRepository userRepository, TasteService tasteService) {
+            UserRepository userRepository, TasteService tasteService, PerfumeOrder perfumeOrder) {
         this.reactionRepository = reactionRepository;
         this.viewRepository = viewRepository;
         this.userRepository = userRepository;
         this.tasteService = tasteService;
+        this.perfumeOrder = perfumeOrder;
         try (InputStream in = new ClassPathResource(CONFIG_PATH).getInputStream()) {
             this.config = RecommendConfig.read(in);   // 파일이 잘못됐으면 서버가 뜨지 않는다
         } catch (IOException e) {
@@ -127,7 +130,8 @@ public class MyPerfumeService {
         List<String> brands = c.perfumes().stream().map(PerfumeSummary::brand).toList();
 
         if (profile == null) {
-            return new Recommendations("POPULAR", capped(c.popular(), brands, exclude, limit).stream()
+            List<Integer> order = perfumeOrder.now().stream().map(r -> c.indexById().get(r.id())).filter(Objects::nonNull).toList();
+            return new Recommendations("NONE", capped(order, brands, exclude, limit).stream()
                     .map(c.perfumes()::get).toList());
         }
         List<Pick> top = TasteCalculator.recommend(profile, c.features(), brands, exclude, limit, config.brandCap());

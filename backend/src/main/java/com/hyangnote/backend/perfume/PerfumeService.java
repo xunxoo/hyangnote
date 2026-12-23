@@ -12,9 +12,6 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Join;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 
 import org.springframework.http.HttpStatus;
@@ -54,8 +51,8 @@ public class PerfumeService {
                 .toList();
     }
 
-    /** 페이지 결과. page는 0부터. */
-    public record PageResponse<T>(List<T> content, int page, int size, long totalElements, int totalPages) {
+    /** 페이지 결과. page는 0부터. popular: 이 페이지의 향수가 모두 찜이 충분히 모였는지 (PerfumeOrder.popular) */
+    public record PageResponse<T>(List<T> content, int page, int size, long totalElements, int totalPages, boolean popular) {
     }
 
     /**
@@ -75,12 +72,14 @@ public class PerfumeService {
     private final PerfumeRepository perfumeRepository;
     private final PerfumeNoteRepository perfumeNoteRepository;
     private final BrandRepository brandRepository;
+    private final PerfumeOrder perfumeOrder;
 
     public PerfumeService(PerfumeRepository perfumeRepository, PerfumeNoteRepository perfumeNoteRepository,
-            BrandRepository brandRepository) {
+            BrandRepository brandRepository, PerfumeOrder perfumeOrder) {
         this.perfumeRepository = perfumeRepository;
         this.perfumeNoteRepository = perfumeNoteRepository;
         this.brandRepository = brandRepository;
+        this.perfumeOrder = perfumeOrder;
     }
 
     /**
@@ -101,15 +100,14 @@ public class PerfumeService {
     }
 
     /**
-     * 목록 검색. 조건은 값이 있을 때만 건다.
-     * 정렬: popular면 Scento 인기 순위(popularity_rank) 순, 순위 없는 향수는 뒤에서 id 순. 아니면 id 순(= CSV 순서).
+     * 목록 검색. 조건은 값이 있을 때만 건다. 순서는 PerfumeOrder.
      * @param q 이름 또는 브랜드에 들어간 글자 (대소문자 무시)
      * @param family 주 계열 (Scento 원래 이름, 예: Wood & Root)
      * @param season 계절 (spring, summer, autumn, winter)
      * @param brandId 브랜드 id
      */
     public PageResponse<PerfumeSummary> search(String q, String family, String season, Long brandId,
-            boolean popular, int page, int size) {
+            int page, int size) {
         Specification<Perfume> spec = Specification.unrestricted();
         if (q != null && !q.isBlank()) {
             // 영어·한글 이름 모두에서, 대소문자와 띄어쓰기를 무시하고 찾는다 (르라보 = 르 라보, santal33 = Santal 33)
@@ -135,15 +133,18 @@ public class PerfumeService {
         if (brandId != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("brand").get("id"), brandId));
         }
-        Sort sort = popular ? Sort.by(Sort.Order.asc("popularityRank").nullsLast(), Sort.Order.asc("id")) : Sort.by("id");
-        Page<Perfume> result = perfumeRepository.findAll(spec, PageRequest.of(page, size, sort));
+        // shortcut: 조건에 맞는 향수를 모두 읽어 메모리에서 줄 세운다. 향수가 수천 개로 늘면 DB에서 정렬한다
+        Map<Long, Perfume> found = perfumeRepository.findAll(spec).stream().collect(Collectors.toMap(Perfume::getId, p -> p));
+        List<PerfumeOrder.Row> order = perfumeOrder.now().stream().filter(r -> found.containsKey(r.id())).toList();
+        List<PerfumeOrder.Row> rows = order.stream().skip((long) page * size).limit(size).toList();
         // 한 페이지 향수들의 노트를 쿼리 한 번으로 가져온다
         Map<Long, List<PerfumeNote>> notesById = perfumeNoteRepository
-                .findByPerfumeIdInOrderByIdAsc(result.getContent().stream().map(Perfume::getId).toList()).stream()
+                .findByPerfumeIdInOrderByIdAsc(rows.stream().map(PerfumeOrder.Row::id).toList()).stream()
                 .collect(Collectors.groupingBy(pn -> pn.getPerfume().getId()));
-        return new PageResponse<>(result.getContent().stream()
+        return new PageResponse<>(rows.stream().map(r -> found.get(r.id()))
                 .map(p -> PerfumeSummary.from(p, noteNames(notesById.getOrDefault(p.getId(), List.of())))).toList(),
-                result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
+                page, size, order.size(), (order.size() + size - 1) / size,
+                !rows.isEmpty() && rows.stream().allMatch(perfumeOrder::popular));
     }
 
     /** 공백을 빼고 소문자로: lower(replace(값, ' ', '')) */

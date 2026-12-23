@@ -28,6 +28,7 @@ import com.hyangnote.backend.consult.ConsultRules.Extraction;
 import com.hyangnote.backend.consult.ConsultRules.Type;
 import com.hyangnote.backend.consult.GeminiClient.GeminiException;
 import com.hyangnote.backend.perfume.Perfume;
+import com.hyangnote.backend.perfume.PerfumeOrder;
 import com.hyangnote.backend.perfume.PerfumeRepository;
 import com.hyangnote.backend.perfume.PerfumeService.PerfumeSummary;
 import com.hyangnote.backend.perfume.PerfumesChanged;
@@ -60,8 +61,8 @@ public class ConsultService {
             List<String> notices, Target target) {
     }
 
-    /** 향수 고르기용: ids, candidates는 id 순서, popular는 인기순 번호. */
-    private record Catalog(List<Long> ids, List<Candidate> candidates, List<Integer> popular) {
+    /** 향수 고르기용: ids와 candidates는 같은 순서 */
+    private record Catalog(List<Long> ids, List<Candidate> candidates) {
     }
 
     private final GeminiClient gemini;
@@ -69,6 +70,7 @@ public class ConsultService {
     private final ConsultLogRepository logRepository;
     private final PerfumeRepository perfumeRepository;
     private final TasteService tasteService;
+    private final PerfumeOrder perfumeOrder;
     private final ScentMapRules scentMap = new ScentMapRules();
     private final int visitorDailyLimit;
     private final int repickDailyLimit;
@@ -83,27 +85,25 @@ public class ConsultService {
     private final Map<String, Integer> repicks = new HashMap<>();
     private int geminiCalls;
     private Instant pausedUntil = Instant.MIN;
-    private final String poolPath;
 
     public ConsultService(GeminiClient gemini, ConsultCacheRepository cacheRepository, ConsultLogRepository logRepository,
-            PerfumeRepository perfumeRepository, TasteService tasteService,
+            PerfumeRepository perfumeRepository, TasteService tasteService, PerfumeOrder perfumeOrder,
             @Value("${app.consult.visitor-daily-limit}") int visitorDailyLimit,
             @Value("${app.consult.repick-daily-limit}") int repickDailyLimit,
             @Value("${app.consult.gemini-daily-limit}") int geminiDailyLimit,
             @Value("${app.consult.rate-limit-pause}") Duration rateLimitPause,
-            @Value("${app.consult.cache-days}") int cacheDays,
-            @Value("${app.consult.pool}") String poolPath) {
+            @Value("${app.consult.cache-days}") int cacheDays) {
         this.gemini = gemini;
         this.cacheRepository = cacheRepository;
         this.logRepository = logRepository;
         this.perfumeRepository = perfumeRepository;
         this.tasteService = tasteService;
+        this.perfumeOrder = perfumeOrder;
         this.visitorDailyLimit = visitorDailyLimit;
         this.repickDailyLimit = repickDailyLimit;
         this.geminiDailyLimit = geminiDailyLimit;
         this.rateLimitPause = rateLimitPause;
         this.cacheTtl = Duration.ofDays(cacheDays);
-        this.poolPath = poolPath;
     }
 
     /** 방문자 한 명의 오늘 횟수를 하나 올리고, 한도 안이면 true. visitorKey: Visitor.key() (DB에는 남기지 않는다). */
@@ -269,12 +269,13 @@ public class ConsultService {
         TasteService.Catalog summaries = tasteService.catalog();
         Set<Integer> excluded = new HashSet<>();
         for (int i = 0; i < c.ids().size(); i++) {
-            // 향수를 막 추가해서 한쪽 목록만 새로 읽은 순간이면 새 향수는 건너뛴다
+            // 향수를 막 추가하거나 지워서 한쪽 목록만 새로 읽은 순간이면 건너뛴다
             if (excludeIds.contains(c.ids().get(i)) || !summaries.indexById().containsKey(c.ids().get(i))) {
                 excluded.add(i);
             }
         }
-        Picked picked = ConsultPicker.pick(c.candidates(), c.popular(), e.conditions(), e.target(), COUNT, BRAND_CAP, excluded);
+        List<Integer> order = perfumeOrder.now().stream().map(r -> c.ids().indexOf(r.id())).filter(i -> i >= 0).toList();
+        Picked picked = ConsultPicker.pick(c.candidates(), order, e.conditions(), e.target(), COUNT, BRAND_CAP, excluded);
         if (picked.indices().isEmpty() && excludeIds.isEmpty()) {
             return new ConsultResponse(Type.VAGUE.name(), ConsultRules.TEXT_VAGUE, Conditions.EMPTY, List.of(), List.of(),
                     e.target());
@@ -313,31 +314,17 @@ public class ConsultService {
     }
 
     private Catalog loadCatalog() {
-        List<Perfume> perfumes = perfumeRepository.findAllByOrderByIdAsc();
         List<Long> ids = new ArrayList<>();
         List<Candidate> candidates = new ArrayList<>();
-        List<Integer> ranks = new ArrayList<>();
-        List<String> brands = new ArrayList<>();
-        List<String> names = new ArrayList<>();
-        Map<String, Set<String>> contains = ConsultData.contains();
-        Map<String, ConsultData.PoolEntry> pool = ConsultData.pool(poolPath);
-        for (Perfume p : perfumes) {
-            String key = ConsultData.key(p.getBrand().getName(), p.getName(), p.getConcentration());
-            // CSV에 없으면(직접 추가한 향수) DB의 성별과 들어 있는 향을 쓴다
-            ConsultData.PoolEntry entry = pool.getOrDefault(key, new ConsultData.PoolEntry(target(p.getGender()), false, Set.of()));
+        for (Perfume p : perfumeRepository.findAllByOrderByBrandNameAscNameAscConcentrationAsc()) {
             ids.add(p.getId());
-            // 직접 고친 주된 향이 있으면 그것을 쓴다 (원본 데이터는 그대로)
-            Set<String> character = entry.mainFeels().isEmpty() ? split(p.getCharacter()) : entry.mainFeels();
-            // 어디에도 없으면 주된 향만으로 뺀다
-            Set<String> all = new HashSet<>(contains.getOrDefault(key, split(p.getContainedFeels())));
-            all.addAll(character);
-            candidates.add(new Candidate(character, split(p.getSeasons()), p.getBrand().getName(), entry.gender(), Set.copyOf(all),
-                    entry.priority(), p.getFamily() == null ? "" : p.getFamily()));
-            ranks.add(p.getPopularityRank());
-            brands.add(p.getBrand().getName());
-            names.add(p.getName());
+            Set<String> character = split(p.getMainFeels() == null ? p.getCharacter() : p.getMainFeels());
+            Set<String> contains = new HashSet<>(split(p.getContainedFeels()));
+            contains.addAll(character);
+            candidates.add(new Candidate(character, split(p.getSeasons()), p.getBrand().getName(), target(p.getGender()),
+                    Set.copyOf(contains), p.getFamily() == null ? "" : p.getFamily()));
         }
-        return new Catalog(List.copyOf(ids), List.copyOf(candidates), ConsultPicker.popularOrder(ranks, brands, names));
+        return new Catalog(List.copyOf(ids), List.copyOf(candidates));
     }
 
     private static Target target(Perfume.Gender gender) {

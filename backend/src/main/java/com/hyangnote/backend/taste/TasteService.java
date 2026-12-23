@@ -5,7 +5,6 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,11 +57,11 @@ public class TasteService {
 
     /**
      * 향수 목록과 길이 1로 맞춘 향수 특징 (같은 순서). 번호는 모두 perfumes 안의 번호.
-     * representatives: 유형별 대표 향수, indexById: 향수 id → 번호, popular: 인기 순위 순 (순위 없으면 뒤에서 id 순).
+     * representatives: 유형별 대표 향수, indexById: 향수 id → 번호.
      * 나를 위한 추천(myperfume)도 같은 특징을 쓴다.
      */
     public record Catalog(List<PerfumeSummary> perfumes, double[][] features, Map<String, List<Integer>> representatives,
-            Map<Long, Integer> indexById, List<Integer> popular) {
+            Map<Long, Integer> indexById) {
     }
 
     private final TasteConfig config;
@@ -71,7 +70,7 @@ public class TasteService {
     private final PerfumeNoteRepository perfumeNoteRepository;
     private final TasteResultRepository tasteResultRepository;
     private final UserRepository userRepository;
-    // 첫 요청 때 한 번 만들어 두고, 관리자가 향수를 추가하거나 고치면 비워서 다시 만든다
+    // 첫 요청 때 한 번 만들어 두고, 관리자가 향수를 추가하거나 고치거나 지우면 비워서 다시 만든다
     private volatile Catalog catalog;
 
     public TasteService(PerfumeRepository perfumeRepository, PerfumeNoteRepository perfumeNoteRepository,
@@ -184,9 +183,9 @@ public class TasteService {
         return c;
     }
 
-    /** 향수 특징: 노트북과 같이 노트(단계마다 따로)의 묶음 개수, 향 느낌, 계절. 향수 순서는 id 순. */
+    /** 향수 특징: 노트북과 같이 노트(단계마다 따로)의 묶음 개수, 향 느낌, 계절. */
     private Catalog loadCatalog() {
-        List<Perfume> perfumes = perfumeRepository.findAllByOrderByIdAsc();
+        List<Perfume> perfumes = perfumeRepository.findAllByOrderByBrandNameAscNameAscConcentrationAsc();
         Map<Long, Map<String, Integer>> familyCounts = new HashMap<>();
         Map<Long, List<PerfumeNote>> notesById = new HashMap<>(); // 카드에 보여줄 대표 노트용
         for (PerfumeNote pn : perfumeNoteRepository.findAllByOrderByIdAsc()) {
@@ -213,7 +212,7 @@ public class TasteService {
             List<Integer> list = new ArrayList<>();
             for (PerfumeRef ref : t.representativePerfumes()) {
                 Integer i = byKey.get(key(ref.brand(), ref.name(), ref.concentration()));
-                // 테스트 전체를 막지 않도록 빼고 넘어간다. 실제 데이터에 다 있는지는 TasteCalculatorTest가 확인한다
+                // 관리자가 지웠거나 이름을 바꾼 대표 향수는 건너뛴다. 처음 데이터에 다 있는지는 TasteCalculatorTest가 확인한다
                 if (i == null) {
                     log.warn("유형 {}의 대표 향수가 DB에 없어서 뺍니다: {}", t.id(), ref);
                 } else {
@@ -222,13 +221,7 @@ public class TasteService {
             }
             representatives.put(t.id(), list);
         }
-        List<Integer> popular = new ArrayList<>();
-        for (int i = 0; i < perfumes.size(); i++) {
-            popular.add(i);
-        }
-        popular.sort(Comparator.comparing((Integer i) -> perfumes.get(i).getPopularityRank(),
-                Comparator.nullsLast(Comparator.naturalOrder())));   // 정렬이 안정적이라 같으면 id 순
-        return new Catalog(summaries, features, representatives, indexById, List.copyOf(popular));
+        return new Catalog(summaries, features, representatives, indexById);
     }
 
     /** 농도가 없는 향수는 DB에 null, 설정 파일에 ""로 들어 있어서 ""로 맞춘다. */

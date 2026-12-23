@@ -23,7 +23,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PerfumeView {
 
-    /** SEARCH: 향수 찾기, SIMILAR: 비슷한 향수, TASTE: 취향 테스트 결과, HOME: 메인 인기 향수, RECOMMEND: 나를 위한 추천 */
+    /** SEARCH: 향수 찾기, SIMILAR: 비슷한 향수, TASTE: 취향 테스트 결과, HOME: 메인 향수 줄, RECOMMEND: 나를 위한 추천 */
     public enum Source { SEARCH, SIMILAR, TASTE, HOME, RECOMMEND }
 
     @Id
