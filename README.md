@@ -60,7 +60,7 @@ JPA는 엔티티와 테이블이 맞는지 검사만 하므로(`ddl-auto: valida
 - 로그인 상태는 세션(HttpOnly 쿠키 `JSESSIONID`)으로 유지합니다. 세션은 서버 메모리에 있어서 백엔드를 다시 켜면 다시 로그인해야 합니다.
 - 로그아웃·탈퇴처럼 상태를 바꾸는 요청은 CSRF 토큰이 필요합니다. 서버가 준 `XSRF-TOKEN` 쿠키 값을 `X-XSRF-TOKEN` 헤더로 보냅니다 (`frontend/lib/auth.ts`).
 - 탈퇴할 때 카카오·구글 연결 끊기는 로그인 때 받은 토큰이 서버 메모리에 있을 때만 됩니다. 백엔드를 다시 켠 뒤에 탈퇴하면 연결 끊기는 건너뛰고 회원 정보만 지웁니다.
-- 관리자 권한(ADMIN)은 화면이 없어서 DB에서 직접 바꿉니다: `update users set role = 'ADMIN' where id = ...;`
+- 관리자 권한(ADMIN)은 주는 화면이나 API가 없어서 DB에서 직접 바꿉니다: `update users set role = 'ADMIN' where id = ...;` 요청마다 DB의 role을 보므로 바꾸면 다시 로그인하지 않아도 바로 적용됩니다.
 
 ## 프론트엔드 실행
 
@@ -78,6 +78,8 @@ npm run dev                      # http://localhost:3000
 | 메인 (취향 테스트·향 상담 버튼, 지금 많이 찾는 향수 10개: Scento 인기 순위 순, 시간에 따른 향) | `/` |
 | 향수 목록 (검색, 계열·계절 필터, 페이지) | `/perfumes?q=santal&family=Wood+%26+Root&season=autumn&page=2` |
 | 향수 상세 (노트, 계열, 계절, 향 느낌, 비슷한 향수 10개) | `/perfumes/{id}` |
+| 향수 추가 요청 (로그인 없이) | `/perfumes/request` |
+| 관리자: 요청 목록, 향수 추가와 고치기 | `/admin` |
 
 - 브라우저에서 `/api/...`로 보낸 요청은 Next.js가 `BACKEND_URL`(기본 `http://localhost:8080`)로 넘깁니다(`next.config.ts`의 rewrites). 같은 주소라서 CORS 설정이 필요 없습니다.
 - 화면은 서버 컴포넌트에서 백엔드를 직접 불러 그립니다. 검색·필터·페이지는 주소(쿼리)로 바뀌어서 새로고침하거나 링크를 공유해도 같은 화면이 나옵니다.
@@ -111,6 +113,13 @@ Attribution: Scento — https://www.scento.com/perfume-database
 - **성별과 먼저 추천** (`data/consult_pool.csv`, 향수 482개 전부): 국내 목록에 있는 239개는 "먼저 추천"(`priority`)으로 표시해, 향 상담에서 계절과 원하는 느낌이 같으면 인기순보다 먼저 고릅니다. Mugler Angel은 상담에서 주된 향을 sweet, earthy, warm으로 직접 고친 값(`main_feels`)으로 씁니다(원본 `perfumes.csv`는 그대로). 성별(`male`, `female`, `unisex`)은 향의 느낌이 아니라 **브랜드가 누구용으로 파는지**입니다. 이름에 성별 단어(Homme, Femme, Her, Man 등)가 있으면 그것을 쓰고, 나머지는 브랜드 라인을 보고 정한 뒤 확신이 낮은 것은 판매처·브랜드 페이지를 웹에서 검색해 확인했습니다. 근거와 확신(`high` 440개 / `low` 42개, 확신 높음 기준 남성용 120, 여성용 176, 공용 144)을 함께 적었습니다 (판단 기록 `analysis/retag/gender_judgments.csv`). 확신이 낮은 성별은 공용처럼 다뤄 추천에서 빼지 않습니다.
 - 한글 이름 열(`brand_ko, name_ko`)은 Scento에 없어서 직접 넣은 값입니다 (예: Le Labo → 르라보, Santal 33 → 상탈 33). 국내에서 흔히 부르는 이름이 있으면 그것을 썼고, 없으면 발음대로 옮겼습니다. Oud는 '우드'로 통일했습니다(톰 포드만 국내 공식 표기 '오드'). `import-scento.mjs`로 다시 받으면 기존 CSV에서 브랜드·이름이 같은 행의 한글 이름을 이어받고, 없는 향수는 개수를 알려 줍니다.
 
+### 향수 추가 요청과 관리자 화면
+
+- **추가 요청**: 브랜드와 이름만 받습니다. 이미 있는 향수면(영어·한글, 띄어쓰기와 대소문자 무시) 저장하지 않고 링크를 보여줍니다. 같은 요청은 한 줄(`perfume_request`)로 합치고 횟수만 셉니다. 한 사람 하루 5개, 서버 전체 하루 200개까지이고(`app.perfume-request`), 하루 횟수는 메모리에만 두어 누가 요청했는지 DB에 남지 않습니다.
+- **향수 추가** (`/admin`): 재료는 규칙표(`data/note_feel_rules.csv`, `analysis/retag/note_feel_rules.csv`의 복사본)에 있는 것만 고릅니다. 향 느낌은 규칙표로, 계열과 계절은 재료가 많이 겹치는 향수 20개를 보고 미리 채웁니다. 제안이라 저장하기 전에 확인합니다(원래 482개로 재 보니 계열은 43%만 맞았습니다).
+- 직접 추가한 향수는 `perfume.added_by_admin`이 true이고, 성별(`gender`)과 들어 있는 향(`contained_feels`)을 DB에 둡니다. 원래 482개는 지금처럼 CSV 값을 쓰고 관리자 화면에서 고칠 수 없습니다.
+- 저장하면 검색, 향 상담, 취향 테스트, 나를 위한 추천에 바로 나옵니다. 비슷한 향수는 새벽 3시에 계산합니다.
+
 ### ERD
 
 ```mermaid
@@ -125,6 +134,7 @@ erDiagram
     users |o--o{ perfume_view : "본다"
     PERFUME ||--o{ perfume_reaction : ""
     PERFUME ||--o{ perfume_view : ""
+    PERFUME |o--o{ perfume_request : "요청으로 추가됨"
 
     BRAND {
         bigint id PK
@@ -146,6 +156,9 @@ erDiagram
         varchar description
         int popularity_rank "Scento 인기 순위, 1이 가장 유명 (없으면 null)"
         varchar name_ko "한글 이름 (예: 상탈 33)"
+        boolean added_by_admin "관리자가 직접 추가"
+        varchar gender "FEMALE, MALE, UNISEX (직접 추가한 향수만)"
+        varchar contained_feels "들어 있는 향, ; 구분 (직접 추가한 향수만)"
     }
     NOTE {
         bigint id PK
@@ -186,6 +199,16 @@ erDiagram
         bigint user_id FK "회원 (탈퇴하면 함께 삭제)"
         bigint perfume_id FK
         varchar reaction "LIKE, DISLIKE"
+        timestamptz created_at
+    }
+    perfume_request {
+        bigint id PK
+        varchar request_key UK "브랜드와 이름 (띄어쓰기 없이 소문자)"
+        varchar brand
+        varchar name
+        int request_count
+        boolean rejected
+        bigint perfume_id FK "추가한 향수 (아직이면 null)"
         timestamptz created_at
     }
     perfume_view {
