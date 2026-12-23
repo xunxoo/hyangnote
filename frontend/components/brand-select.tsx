@@ -39,7 +39,7 @@ export function BrandSelect({ options, selectedId, allHref }: { options: BrandOp
 
   return (
     <details ref={ref} className="relative w-full max-w-sm">
-      <summary className="flex h-11 cursor-pointer list-none items-center justify-between border border-input bg-white px-4">
+      <summary className="flex h-11 cursor-pointer list-none items-center justify-between border border-input bg-white px-4 focus-visible:border-foreground focus-visible:outline-hidden">
         <span>{selected ? (selected.nameKo ?? selected.name) : "전체 브랜드"}</span>
         <span aria-hidden className="text-muted-foreground">▾</span>
       </summary>

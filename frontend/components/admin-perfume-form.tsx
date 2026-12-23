@@ -38,7 +38,7 @@ const GENDERS = [
   { code: "MALE", label: "남성용" },
   { code: "UNISEX", label: "공용" },
 ];
-const select = "h-11 w-full border border-input bg-white px-3 text-base focus-visible:border-foreground";
+const select = "h-11 w-full border border-input bg-white px-3 text-base focus-visible:border-foreground focus-visible:outline-hidden";
 const hangul = (s: string) => /[가-힣]/.test(s);
 
 /** 요청에 적힌 브랜드와 이름으로 채운 빈 화면. 있는 브랜드면 고르고, 한글이면 한글 칸에 넣는다. */
@@ -108,18 +108,22 @@ function Fields({ id, brands, notes, form: initial }: { id: number | null; brand
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const lastSuggest = useRef(0);
-  const change = (part: Partial<PerfumeForm>) => setForm((f) => ({ ...f, ...part }));
+  const change = (part: Partial<PerfumeForm>) => {
+    setError(null); // 앞서 저장하지 못한 이유는 값을 바꾸면 지운다
+    setForm((f) => ({ ...f, ...part }));
+  };
 
   async function suggest(selected: string[], keep: typeof touched) {
     const turn = ++lastSuggest.current;
     try {
       const s = selected.length ? await getSuggestion(selected) : { character: [], family: null, seasons: [] };
       if (turn !== lastSuggest.current) return; // 그사이 재료를 또 바꿨다
-      change({
+      setForm((f) => ({
+        ...f,
         ...(!keep.character && { character: s.character }),
         ...(!keep.family && { family: s.family }),
         ...(!keep.seasons && { seasons: s.seasons }),
-      });
+      }));
     } catch (e) {
       setError(errorText(e));
     }
@@ -229,6 +233,7 @@ function Fields({ id, brands, notes, form: initial }: { id: number | null; brand
           onClick={() => {
             const none = { character: false, family: false, seasons: false };
             setTouched(none);
+            setError(null);
             void suggest(allNotes(form.notes), none);
           }}
         >
