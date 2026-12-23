@@ -27,7 +27,7 @@ import com.hyangnote.backend.perfume.PerfumeNote.Position;
 /**
  * DB에 향수가 하나도 없을 때만 data/의 CSV로 처음 향수를 채운다. 하나라도 있으면 DB가 기준이라 아무것도 하지 않는다.
  * perfumes.csv(향수와 노트), consult_pool.csv(성별, 먼저 추천, 직접 고친 주된 향), perfume_contains.csv(들어 있는 향),
- * notes_dictionary.csv(노트 묶음)를 읽는다. 비슷한 향수 계산이 이 데이터를 쓰므로 먼저 실행한다(@Order).
+ * notes_dictionary.csv(노트 묶음), brand_urls.csv(브랜드 공식 사이트)를 읽는다. 비슷한 향수 계산이 이 데이터를 쓰므로 먼저 실행한다(@Order).
  */
 @Component
 @Order(1)
@@ -55,10 +55,12 @@ public class PerfumeCsvLoader implements ApplicationRunner {
             return;
         }
         try (Reader perfumes = open("data/perfumes.csv"); Reader pool = open("data/consult_pool.csv");
-                Reader contains = open("data/perfume_contains.csv"); Reader dictionary = open("data/notes_dictionary.csv")) {
+                Reader contains = open("data/perfume_contains.csv"); Reader dictionary = open("data/notes_dictionary.csv");
+                Reader brandUrls = open("data/brand_urls.csv")) {
             log.info("향수가 없어서 CSV로 채웁니다: {}개", load(perfumes));
             loadConsultValues(pool, contains);
             loadNoteGroups(dictionary);
+            loadBrandUrls(brandUrls);
         }
     }
 
@@ -148,6 +150,14 @@ public class PerfumeCsvLoader implements ApplicationRunner {
             if (groupByNote.containsKey(note.getName())) {
                 note.changeMaterialFamily(groupByNote.get(note.getName()));
             }
+        }
+    }
+
+    /** 브랜드 공식 사이트 주소(brand,official_url)를 채운다. DB에 없는 브랜드는 건너뛴다. */
+    @Transactional
+    public void loadBrandUrls(Reader reader) throws IOException {
+        for (Map<String, String> row : rows(reader)) {
+            brandRepository.findByName(row.get("brand")).ifPresent(b -> b.changeOfficialUrl(row.get("official_url")));
         }
     }
 

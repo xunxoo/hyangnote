@@ -1,12 +1,13 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import {
   loadedState,
   reactionOf,
+  setOwned,
   setReaction,
   useMyPerfumes,
 } from "@/lib/my-perfumes";
@@ -69,6 +70,31 @@ export function LikeButton({ perfumeId, name, className }: { perfumeId: number; 
         <svg viewBox="0 0 24 24" aria-hidden className={cn("size-[23px] stroke-current stroke-[1.3]", liked ? "fill-current" : "fill-none")}>
           <path d="M12 20.3S4 15.4 4 9.5A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 20 9.5c0 5.9-8 10.8-8 10.8z" />
         </svg>
+      </button>
+      {notice && (
+        <div className="absolute top-full right-0 w-max max-w-52 border border-border bg-white px-3 py-2 text-right">{notice}</div>
+      )}
+    </div>
+  );
+}
+
+// 가지고 있어요. 찜과 따로 켜고 끈다. 켜면 검은 선과 체크 표시.
+export function OwnedButton({ perfumeId, name }: { perfumeId: number; name: string }) {
+  const { state, busy, run, notice } = useAction();
+  const owned = state.status === "ready" && state.data.owned.some((p) => p.id === perfumeId);
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        aria-label={`${name} 가지고 있어요`}
+        aria-pressed={owned}
+        disabled={busy}
+        onClick={() => run(() => setOwned(perfumeId, !owned))}
+        className="inline-flex min-h-11 items-center gap-1.5 border border-border bg-white px-3 text-[15px] text-muted-foreground hover:text-foreground disabled:opacity-50 aria-pressed:border-foreground aria-pressed:text-foreground"
+      >
+        {owned && <Check aria-hidden className="size-4 stroke-[1.3]" />}
+        가지고 있어요
       </button>
       {notice && (
         <div className="absolute top-full right-0 w-max max-w-52 border border-border bg-white px-3 py-2 text-right">{notice}</div>

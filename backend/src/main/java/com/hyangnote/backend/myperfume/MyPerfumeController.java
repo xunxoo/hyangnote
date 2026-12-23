@@ -29,9 +29,10 @@ import com.hyangnote.backend.user.Visitor;
 
 /**
  * 로그인 필요 (SecurityConfig):
- * GET    /api/me/perfumes                    좋아요한(하트) 향수와 관심 없다고(×) 한 향수 목록
+ * GET    /api/me/perfumes                    좋아요한(하트) 향수, 관심 없다고(×) 한 향수, 가지고 있는 향수 목록
  * PUT    /api/me/reactions/{perfumeId}       {"reaction": "LIKE" | "DISLIKE"} 반응 정하기 (있으면 바꿈). 204
  * DELETE /api/me/reactions/{perfumeId}       반응 취소. 204
+ * PUT, DELETE /api/me/owned/{perfumeId}      가지고 있는 향수에 넣기, 빼기 (찜과 별개). 204
  * GET    /api/me/recommendations?limit=10    나를 위한 추천
  * GET    /api/me/recent-views?limit=10       최근 본 향수
  * 로그인 없이도:
@@ -75,6 +76,18 @@ public class MyPerfumeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void unreact(@PathVariable Long perfumeId, @AuthenticationPrincipal OAuth2User principal) {
         service.unreact(userId(principal), perfumeId);
+    }
+
+    @PutMapping("/api/me/owned/{perfumeId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void own(@PathVariable Long perfumeId, @AuthenticationPrincipal OAuth2User principal) {
+        service.own(userId(principal), perfumeId);
+    }
+
+    @DeleteMapping("/api/me/owned/{perfumeId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void unown(@PathVariable Long perfumeId, @AuthenticationPrincipal OAuth2User principal) {
+        service.unown(userId(principal), perfumeId);
     }
 
     @GetMapping("/api/me/recommendations")

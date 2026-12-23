@@ -153,9 +153,9 @@ class PerfumeSearchTest {
     void 브랜드_목록은_향수_많은_순이고_같으면_한글_이름_없으면_영어_이름_순() {
         // 아더 하우스(3개) 먼저, 1개끼리는 Santal Works(영어) < 르 테스트
         assertThat(service.brands()).containsExactly(
-                new BrandSummary(brandId("Other House"), "Other House", "아더 하우스", 3L),
-                new BrandSummary(brandId("Santal Works"), "Santal Works", null, 1L),
-                new BrandSummary(brandId("Le Test"), "Le Test", "르 테스트", 1L));
+                new BrandSummary(brandId("Other House"), "Other House", "아더 하우스", 3L, null),
+                new BrandSummary(brandId("Santal Works"), "Santal Works", null, 1L, null),
+                new BrandSummary(brandId("Le Test"), "Le Test", "르 테스트", 1L, null));
     }
 
     @Test

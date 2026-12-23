@@ -58,11 +58,12 @@ public class PerfumeService {
     /**
      * 상세용: 탑/미들/베이스 노트와 향 정보 포함.
      * family, secondaryFamily는 한글 계열 이름. character, seasons, timesOfDay, description은 Scento 원문(영어).
+     * officialUrl은 공식 사이트의 향수 주소, 없으면 브랜드 주소, 둘 다 없으면 null.
      */
     public record PerfumeDetail(Long id, String brand, String name, String concentration, Integer releaseYear,
             String sourceUrl, Notes notes, String family, String secondaryFamily, List<String> character,
             List<String> seasons, List<String> timesOfDay, String description, String familyCode,
-            String brandKo, String nameKo, Long brandId, Perfume.Gender gender) {
+            String brandKo, String nameKo, Long brandId, Perfume.Gender gender, String officialUrl) {
     }
 
     /** unstaged: 공식 정보에 단계 구분이 없는 노트. */
@@ -181,7 +182,8 @@ public class PerfumeService {
                 p.getReleaseYear(), p.getSourceUrl(), new Notes(top, middle, base, unstaged),
                 SimilarPerfumeService.familyKo(p.getFamily()), SimilarPerfumeService.familyKo(p.getSecondaryFamily()),
                 splitList(p.getCharacter()), splitList(p.getSeasons()), splitList(p.getTimesOfDay()),
-                p.getDescription(), p.getFamily(), p.getBrand().getNameKo(), p.getNameKo(), p.getBrand().getId(), p.getGender());
+                p.getDescription(), p.getFamily(), p.getBrand().getNameKo(), p.getNameKo(), p.getBrand().getId(), p.getGender(),
+                p.getOfficialUrl() != null ? p.getOfficialUrl() : p.getBrand().getOfficialUrl());
     }
 
     /** DB에 ';'로 이어 붙여 저장한 목록 값을 나눈다. 없으면 빈 목록. */

@@ -84,7 +84,7 @@ class PerfumeDataTest {
                 jdbc.execute("create table seed_" + table + " as table " + table);
             }
         }
-        jdbc.execute("truncate perfume, brand, note, perfume_note, similar_perfume, perfume_reaction, perfume_view, perfume_request, users cascade");
+        jdbc.execute("truncate perfume, brand, note, perfume_note, similar_perfume, perfume_reaction, owned_perfume, perfume_view, perfume_request, users cascade");
         for (String table : seeded) {
             jdbc.execute("insert into " + table + " select * from seed_" + table);
         }
@@ -155,8 +155,21 @@ class PerfumeDataTest {
             assertThat(row.get("priority")).isEqualTo(pool.get(i).get("priority").equals("1"));
             assertThat(row.get("contained_feels")).isEqualTo(contains.get(i).get("contains"));
         }
+        // 브랜드 공식 사이트도 들어간다 (확실하지 않아 비워 둔 두 곳만 빼고 모두)
+        assertThat(jdbc.queryForList("select name from brand where official_url is null order by name", String.class))
+                .containsExactly("Cacharel", "Tommy Hilfiger");
+        assertThat(jdbc.queryForObject("select official_url from brand where name = 'Dior'", String.class)).isEqualTo("https://www.dior.com/ko_kr");
         assertThat(jdbc.queryForList("select main_feels from perfume where main_feels is not null", String.class))
                 .containsExactly("sweet;earthy;warm");
+    }
+
+    @Test
+    void 이미_있는_브랜드에_채우는_주소는_CSV와_같다() throws Exception {
+        String sql = new ClassPathResource("db/migration/V10__add_owned_perfume_and_official_url.sql").getContentAsString(StandardCharsets.UTF_8);
+        List<Map<String, String>> urls = csv("brand_urls.csv");
+        assertThat(urls).extracting(r -> r.get("brand")).contains("Chanel").doesNotHaveDuplicates();
+        assertThat(sql.lines().filter(l -> l.startsWith("    ('")).map(l -> l.replaceAll(",$", "")))
+                .containsExactlyElementsOf(urls.stream().map(r -> "    ('" + r.get("brand").replace("'", "''") + "', '" + r.get("official_url") + "')").toList());
     }
 
     @Test
@@ -215,6 +228,7 @@ class PerfumeDataTest {
         Long santal = idOf("Le Labo", "Santal 33");   // 우디 유형의 대표 향수
         Long brandId = jdbc.queryForObject("select id from brand where name = 'Le Labo'", Long.class);
         admin(put("/api/me/reactions/" + santal).content("{\"reaction\": \"LIKE\"}")).andExpect(status().isNoContent());
+        admin(put("/api/me/owned/" + santal)).andExpect(status().isNoContent());
         admin(post("/api/perfumes/" + santal + "/views").content("{}")).andExpect(status().isNoContent());
         jdbc.update("insert into perfume_request (request_key, brand, name, request_count, rejected, perfume_id, created_at)"
                 + " values ('lelabo\tsantal33', 'Le Labo', 'Santal 33', 3, false, ?, now())", santal);
@@ -230,7 +244,7 @@ class PerfumeDataTest {
         admin(delete("/api/admin/perfumes/" + santal)).andExpect(status().isNoContent());
 
         // 비슷한 향수는 다시 계산하기를 기다리지 않고 바로 빠진다
-        for (String table : List.of("perfume_note", "similar_perfume", "perfume_reaction", "perfume_view")) {
+        for (String table : List.of("perfume_note", "similar_perfume", "perfume_reaction", "owned_perfume", "perfume_view")) {
             assertThat(count(table + " where perfume_id = " + santal)).as(table).isZero();
         }
         assertThat(count("similar_perfume where similar_perfume_id = " + santal)).isZero();

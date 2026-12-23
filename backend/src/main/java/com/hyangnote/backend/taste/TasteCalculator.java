@@ -104,6 +104,11 @@ public final class TasteCalculator {
         return best;
     }
 
+    /** 유형 중심값 (길이 1). typeIndex: config.types() 안의 번호 */
+    public double[] centroid(int typeIndex) {
+        return centroids[typeIndex];
+    }
+
     /** index: perfumes 안의 번호, score: 취향 점수 (코사인 유사도). */
     public record Pick(int index, double score) {
     }

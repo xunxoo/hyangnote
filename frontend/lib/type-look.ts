@@ -21,3 +21,5 @@ export function typeLook(typeId: string) {
   };
 }
 export const typeImage = (typeId: string) => typeLook(typeId).image;
+/** 공유 그림 (1200x630, 유형 사진과 이름). 모르는 유형은 향노트 기본 그림. */
+export const typeShareImage = (typeId: string) => `/images/og/${TYPE_LOOKS[typeId]?.image ?? "default"}.jpg`;

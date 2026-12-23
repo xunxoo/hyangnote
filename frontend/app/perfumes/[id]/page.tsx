@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
-import { LikeButton } from "@/components/my-perfume-buttons";
+import { LikeButton, OwnedButton } from "@/components/my-perfume-buttons";
 import { NoteColumns, type NoteItem } from "@/components/note-columns";
 import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
 import { PerfumeImage } from "@/components/perfume-image";
+import { buttonVariants } from "@/components/ui/button";
 import { ViewRecorder } from "@/components/view-recorder";
 import { getPerfume, getSimilar } from "@/lib/api";
 import { concentrationLabel, genderLabel, seasonLabel, sortSeasons, timeLabel } from "@/lib/labels";
@@ -72,7 +73,10 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
             sizes="(min-width: 1152px) 540px, (min-width: 768px) 50vw, 100vw"
             priority
           />
-          <LikeButton perfumeId={perfume.id} name={name} className="absolute top-1 right-1" />
+          <div className="absolute top-2 right-2 z-10 flex gap-1">
+            <OwnedButton perfumeId={perfume.id} name={name} />
+            <LikeButton perfumeId={perfume.id} name={name} className="relative" />
+          </div>
         </div>
         <div className="text-center">
           <Link href={`/brands/${perfume.brandId}`} className="text-[17px] hover:underline hover:underline-offset-4">
@@ -89,6 +93,11 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
                 <Row key={f.label} label={f.label} values={f.values} />
               ))}
             </dl>
+          )}
+          {perfume.officialUrl && (
+            <a href={perfume.officialUrl} target="_blank" rel="noopener noreferrer" className={`${buttonVariants()} mt-8`}>
+              공식 사이트 보기<span className="sr-only"> (새 창)</span>
+            </a>
           )}
         </div>
       </section>

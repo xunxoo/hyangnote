@@ -5,17 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { MyRecommendations } from "@/components/my-recommendations";
 import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
 import { Button, buttonVariants } from "@/components/ui/button";
-import type { PerfumeSummary } from "@/lib/api";
 import { getMe, logout, PROVIDER_LABELS, withdraw, type Me } from "@/lib/auth";
-import { refreshMyPerfumes, useMyPerfumes } from "@/lib/my-perfumes";
+import { useMyPerfumes } from "@/lib/my-perfumes";
 import { PREFERRED_GENDERS, savePreferredGender, type PreferredGender } from "@/lib/preferred-gender";
 import { getMyTasteResult, type TasteResult } from "@/lib/taste";
 import { typeImage } from "@/lib/type-look";
 
-// 내 정보와 로그아웃(관리자면 관리자 화면 링크도), 나의 향(취향 유형), 찜한 향수, 나를 위한 추천, 맨 아래 회원 탈퇴. 로그인 안 했으면 로그인 화면으로 보낸다.
+// 내 정보와 로그아웃(관리자면 관리자 화면 링크도), 나의 향(취향 유형), 찜한 향수, 가지고 있는 향수, 맨 아래 회원 탈퇴. 로그인 안 했으면 로그인 화면으로 보낸다.
 export default function MePage() {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
@@ -80,14 +78,22 @@ export default function MePage() {
       </section>
 
       <MyTaste preferredGender={me.preferredGender} />
-      <LikedPerfumes />
-      <MyRecommendations limit={8} />
+      <PerfumeList
+        id="liked"
+        title="찜한 향수"
+        empty={{ title: "아직 찜한 향수가 없어요", description: "향수 카드의 하트를 누르면 여기에 모이고, 추천도 더 정확해져요." }}
+      />
+      <PerfumeList
+        id="owned"
+        title="가지고 있는 향수"
+        empty={{ title: "아직 가지고 있는 향수가 없어요", description: "향수 화면에서 \"가지고 있어요\"를 누르면 여기에 모이고, 추천도 더 정확해져요." }}
+      />
 
       {/* 회원 탈퇴는 맨 아래에 작게 */}
       <section className="space-y-1 border-t border-border pt-6 text-sm text-muted-foreground">
         <p>
-          탈퇴하면 회원 정보와 찜한 향수·본 향수 기록·취향 테스트 결과가 바로
-          삭제되고, {PROVIDER_LABELS[me.provider]} 계정과의 연결도 끊습니다.
+          탈퇴하면 회원 정보와 찜한 향수·가지고 있는 향수·본 향수 기록·취향
+          테스트 결과가 바로 삭제되고, {PROVIDER_LABELS[me.provider]} 계정과의 연결도 끊습니다.
         </p>
         <Button
           variant="link"
@@ -101,32 +107,25 @@ export default function MePage() {
   );
 }
 
-function Grid({ perfumes }: { perfumes: PerfumeSummary[] }) {
-  return (
-    <div className={perfumeGrid}>
-      {perfumes.map((p) => (
-        <PerfumeCard key={p.id} perfume={p} />
-      ))}
-    </div>
-  );
-}
+const FIRST_COUNT = 8; // 먼저 보여주는 향수 수 (두 줄)
 
-// 하트를 누른 향수. 하트를 누르면 바로 바뀐다 (같은 목록을 쓰므로).
-function LikedPerfumes() {
+// 찜한 향수와 가지고 있는 향수. 버튼을 누르면 바로 바뀐다 (같은 목록을 쓰므로).
+function PerfumeList({ id, title, empty }: { id: "liked" | "owned"; title: string; empty: { title: string; description: string } }) {
   const mine = useMyPerfumes();
+  const [all, setAll] = useState(false);
+  const perfumes = mine.status === "ready" ? mine.data[id] : [];
   return (
-    <section id="liked" aria-labelledby="liked-title" className="scroll-mt-4 space-y-10">
-      <h2 id="liked-title" className="text-center text-[28px] sm:text-[38px]">찜한 향수</h2>
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-4 space-y-10">
+      <h2 id={`${id}-title`} className="text-center text-[28px] sm:text-[38px]">{title}</h2>
       {mine.status === "error" ? (
         <p role="alert" className="text-sm text-destructive">
           불러오지 못했어요. 잠시 후 새로고침해 주세요.
         </p>
       ) : mine.status !== "ready" ? (
         <p className="text-sm text-muted-foreground">불러오는 중…</p>
-      ) : mine.data.liked.length === 0 ? (
+      ) : perfumes.length === 0 ? (
         <EmptyState
-          title="아직 찜한 향수가 없어요"
-          description="향수 카드의 하트를 누르면 여기에 모이고, 추천도 더 정확해져요."
+          {...empty}
           action={
             <Link href="/perfumes" className={buttonVariants()}>
               향수 둘러보기
@@ -134,13 +133,26 @@ function LikedPerfumes() {
           }
         />
       ) : (
-        <Grid perfumes={mine.data.liked} />
+        <>
+          <div className={perfumeGrid}>
+            {(all ? perfumes : perfumes.slice(0, FIRST_COUNT)).map((p) => (
+              <PerfumeCard key={p.id} perfume={p} />
+            ))}
+          </div>
+          {!all && perfumes.length > FIRST_COUNT && (
+            <div className="text-center">
+              <Button aria-label={`${title} 더 보기`} onClick={() => setAll(true)}>
+                더 보기
+              </Button>
+            </div>
+          )}
+        </>
       )}
     </section>
   );
 }
 
-// 찾는 향수 바꾸기. 바꾸면 아래 "나를 위한 추천"도 다시 받는다.
+// 찾는 향수 바꾸기
 function PreferredGenderPicker({ initial }: { initial: PreferredGender | null }) {
   const [gender, setGender] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -153,7 +165,6 @@ function PreferredGenderPicker({ initial }: { initial: PreferredGender | null })
     try {
       await savePreferredGender(next);
       setGender(next);
-      await refreshMyPerfumes();
     } catch {
       setFailed(true);
     } finally {

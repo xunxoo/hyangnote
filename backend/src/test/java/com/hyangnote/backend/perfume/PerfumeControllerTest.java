@@ -88,7 +88,7 @@ class PerfumeControllerTest {
         given(perfumeService.findById(1L)).willReturn(new PerfumeDetail(1L, "테스트브랜드", "향수A", "EDP", 2020,
                 "https://example.com/a", new Notes(List.of("노트1"), List.of("노트2"), List.of("노트3"), List.of("노트4")),
                 "우디", "머스크", List.of("woody", "warm"), List.of("autumn"), List.of("evening"), "가짜 설명",
-                "Wood & Root", "테스트 브랜드", "향수 에이", 7L, Perfume.Gender.UNISEX));
+                "Wood & Root", "테스트 브랜드", "향수 에이", 7L, Perfume.Gender.UNISEX, null));
 
         mockMvc.perform(get("/api/perfumes/1"))
                 .andExpect(status().isOk())

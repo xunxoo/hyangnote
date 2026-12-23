@@ -77,7 +77,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
       {/* 나를 위한 추천: 로그인 안 했으면 없음, 테스트 전이면 테스트 권하기, 테스트 후면 추천 줄 */}
       {viewer.tested ? (
-        <MyRecommendations limit={RECOMMEND_COUNT} shelf initial={recommendations} />
+        <MyRecommendations limit={RECOMMEND_COUNT} initial={recommendations} />
       ) : viewer.loggedIn ? (
         <section aria-labelledby="recommend-title" className="bg-muted px-[22px] pt-[56px] text-center sm:pt-[84px]">
           <h2 id="recommend-title" className={title}>나를 위한 추천</h2>

@@ -1,10 +1,32 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PerfumeCard, perfumeGrid4 } from "@/components/perfume-card";
 import { TypeHero } from "@/components/taste-test";
 import { buttonVariants } from "@/components/ui/button";
 import { getTasteType } from "@/lib/api";
+import { typeShareImage } from "@/lib/type-look";
 import { pageBox } from "@/lib/utils";
+
+// 카톡 같은 곳에 링크를 보냈을 때 보이는 제목, 설명, 그림. openGraph는 layout의 것과 합쳐지지 않고 통째로 바뀐다.
+export async function generateMetadata({ params }: PageProps<"/taste/types/[id]">): Promise<Metadata> {
+  const type = await getTasteType((await params).id);
+  if (!type) return {};
+  const title = `${type.name} | 향노트`;
+  return {
+    title,
+    description: type.description,
+    openGraph: {
+      type: "website",
+      siteName: "향노트",
+      locale: "ko_KR",
+      title,
+      description: type.description,
+      url: `/taste/types/${type.id}`,
+      images: [{ url: typeShareImage(type.id), width: 1200, height: 630, alt: type.name }],
+    },
+  };
+}
 
 // 공유용 유형 소개. 주소에는 유형 id만 있고, 누가 테스트했는지는 담지 않는다.
 export default async function TasteTypePage({ params }: PageProps<"/taste/types/[id]">) {

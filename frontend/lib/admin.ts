@@ -45,6 +45,8 @@ export type PerfumeForm = {
   timesOfDay: string[];
   priority: boolean; // 먼저 추천
   requestId: number | null;
+  officialUrl: string | null; // 향수의 공식 주소 (https)
+  brandOfficialUrl: string | null; // 브랜드의 공식 주소. null이면 그대로 두고, 빈칸이면 지운다
 };
 
 async function get<T>(path: string): Promise<T> {

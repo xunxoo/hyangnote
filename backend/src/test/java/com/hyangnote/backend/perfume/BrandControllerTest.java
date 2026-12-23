@@ -33,7 +33,7 @@ class BrandControllerTest {
 
     @Test
     void 브랜드_목록을_돌려준다() throws Exception {
-        given(perfumeService.brands()).willReturn(List.of(new BrandSummary(1L, "Test House", "테스트 하우스", 12L)));
+        given(perfumeService.brands()).willReturn(List.of(new BrandSummary(1L, "Test House", "테스트 하우스", 12L, null)));
 
         mockMvc.perform(get("/api/brands"))
                 .andExpect(status().isOk())
@@ -45,7 +45,7 @@ class BrandControllerTest {
 
     @Test
     void 브랜드_하나를_돌려주고_없으면_404() throws Exception {
-        given(perfumeService.brand(1L)).willReturn(new BrandSummary(1L, "Test House", null, 3L));
+        given(perfumeService.brand(1L)).willReturn(new BrandSummary(1L, "Test House", null, 3L, null));
         given(perfumeService.brand(999L)).willThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         mockMvc.perform(get("/api/brands/1"))
