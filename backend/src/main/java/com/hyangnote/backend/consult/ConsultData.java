@@ -32,8 +32,9 @@ final class ConsultData {
     private ConsultData() {
     }
 
+    /** 종류가 없는 향수는 DB에 null, CSV에 빈 칸이라 같게 본다. */
     static String key(String brand, String name, String concentration) {
-        return brand + "\t" + name + "\t" + concentration;
+        return brand + "\t" + name + "\t" + (concentration == null ? "" : concentration);
     }
 
     /** 브랜드 + 이름 + 농도 → 들어 있는 향 */

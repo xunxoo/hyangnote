@@ -37,6 +37,7 @@ import com.hyangnote.backend.consult.ConsultService.ConsultResponse;
 import com.hyangnote.backend.consult.GeminiClient.GeminiException;
 import com.hyangnote.backend.perfume.BrandRepository;
 import com.hyangnote.backend.perfume.NoteRepository;
+import com.hyangnote.backend.perfume.Perfume;
 import com.hyangnote.backend.perfume.PerfumeCsvLoader;
 import com.hyangnote.backend.perfume.PerfumeNoteRepository;
 import com.hyangnote.backend.perfume.PerfumeRepository;
@@ -117,6 +118,18 @@ class ConsultServiceTest {
         assertThat(log.getAvoid()).isEqualTo("sweet");
         assertThat(log.getPerfumeIds().split(";")).hasSize(3);
         assertThat(cacheRepository.count()).isEqualTo(1);
+    }
+
+    @Test
+    void DB의_원래_향수_482개를_두_CSV에서_모두_찾는다() throws Exception {
+        Set<Long> fake = Set.copyOf(perfumeRepository.findAll().stream().map(Perfume::getId).toList());
+        new PerfumeCsvLoader(brandRepository, noteRepository, perfumeRepository, perfumeNoteRepository).run(null);
+        List<Perfume> real = perfumeRepository.findAllByOrderByIdAsc().stream().filter(p -> !fake.contains(p.getId())).toList();
+        assertThat(real).hasSize(482).anyMatch(p -> p.getConcentration() == null);   // 종류가 없는 향수도 있다
+        List<String> keys = real.stream()
+                .map(p -> ConsultData.key(p.getBrand().getName(), p.getName(), p.getConcentration())).toList();
+        assertThat(ConsultData.pool(ConsultData.POOL).keySet()).containsAll(keys);
+        assertThat(ConsultData.contains().keySet()).containsAll(keys);
     }
 
     @Test
