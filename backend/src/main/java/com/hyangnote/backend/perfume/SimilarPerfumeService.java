@@ -73,7 +73,7 @@ public class SimilarPerfumeService {
     @Transactional
     public int recompute() {
         long start = System.nanoTime();
-        List<Perfume> perfumes = perfumeRepository.findAllByOrderByIdAsc();
+        List<Perfume> perfumes = perfumeRepository.findAllByOrderByBrandNameAscNameAscConcentrationAsc();
         Map<Long, Map<Position, List<String>>> notesByPerfume = new HashMap<>();
         Map<String, String> groupByNote = new HashMap<>();
         for (PerfumeNote pn : perfumeNoteRepository.findAllByOrderByIdAsc()) {

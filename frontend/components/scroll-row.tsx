@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const arrow =
   "absolute z-20 hidden size-11 -translate-y-1/2 items-center justify-center border border-foreground bg-white text-foreground transition-colors duration-200 hover:bg-foreground hover:text-white motion-reduce:transition-none";
 
-// 메인의 가로 줄("지금 많이 찾는 향수", "나를 위한 추천"). 768px부터 줄 양 끝, 병 사진 높이 가운데에 화살표 버튼.
+// 메인의 가로 줄(향수 줄, "나를 위한 추천"). 768px부터 줄 양 끝, 병 사진 높이 가운데에 화살표 버튼.
 // 누르면 보이는 만큼 넘기고, 카드 왼쪽 끝에 맞춰 멈춘다 (카드가 반쯤 잘린 채로 시작하지 않게). 휴대폰은 손가락으로 넘긴다.
 // 맨 앞이면 왼쪽, 맨 끝이면 오른쪽 버튼을 숨기고, 넘길 게 없으면 둘 다 숨긴다. 계열 탭을 바꾸면 key를 바꿔 맨 앞으로.
 // 줄 아래 가운데에 160px 가는 회색 선, 지금 보이는 만큼만 검게 (휴대폰에서도). 넘길 게 없으면 숨기고, 화면 읽기 프로그램은 읽지 않는다.

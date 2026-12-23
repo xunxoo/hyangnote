@@ -20,7 +20,7 @@ public final class PersonalProfile {
      * @param features 길이 1로 맞춘 향수 특징
      * @param positive 좋아한(하트) 향수 번호
      * @param negative 싫어한 향수 번호
-     * @return 사용자 벡터. 테스트 결과도 좋아한 향수도 없으면 null (인기 향수로 대신한다)
+     * @return 사용자 벡터. 테스트 결과도 좋아한 향수도 없으면 null (PerfumeOrder 순서로 대신한다)
      */
     public static double[] of(double[] test, double[][] features, Set<Integer> positive, Set<Integer> negative,
             RecommendConfig config) {

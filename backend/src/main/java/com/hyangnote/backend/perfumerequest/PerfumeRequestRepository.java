@@ -13,8 +13,8 @@ public interface PerfumeRequestRepository extends JpaRepository<PerfumeRequest, 
 
     Optional<PerfumeRequest> findByRequestKey(String requestKey);
 
-    /** 아직 추가하거나 거절하지 않은 요청, 많이 요청된 순 */
-    List<PerfumeRequest> findByRejectedFalseAndPerfumeIdIsNullOrderByRequestCountDescIdAsc();
+    /** 아직 추가하지 않은 요청 (rejected: 거절한 것만 또는 거절하지 않은 것만), 많이 요청된 순 */
+    List<PerfumeRequest> findByRejectedAndPerfumeIdIsNullOrderByRequestCountDescIdAsc(boolean rejected);
 
     /** 처음이면 새 줄, 같은 요청이 있으면 횟수만 하나 올린다. */
     @Transactional

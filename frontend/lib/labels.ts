@@ -25,7 +25,11 @@ export const SEASONS: { code: string; label: string }[] = [
   { code: "winter", label: "겨울" },
 ];
 
-const TIMES: Record<string, string> = { day: "낮", evening: "저녁", night: "밤" };
+export const TIMES: { code: string; label: string }[] = [
+  { code: "day", label: "낮" },
+  { code: "evening", label: "저녁" },
+  { code: "night", label: "밤" },
+];
 
 // 모르는 값은 원래 영어 그대로 보여준다.
 export const seasonLabel = (code: string) => SEASONS.find((s) => s.code === code)?.label ?? code;
@@ -36,7 +40,7 @@ const rank = (code: string) => {
   const i = SEASONS.findIndex((s) => s.code === code);
   return i < 0 ? SEASONS.length : i;
 };
-export const timeLabel = (code: string) => TIMES[code] ?? code;
+export const timeLabel = (code: string) => TIMES.find((t) => t.code === code)?.label ?? code;
 
 // 향수 종류(농도). DB에 있는 값만 옮기고, 모르는 값은 그대로 보여준다.
 const CONCENTRATIONS: Record<string, string> = {

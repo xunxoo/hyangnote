@@ -81,7 +81,7 @@ export async function recordView(perfumeId: number, from: string | null, pos: st
   }
 }
 
-export type Recommendations = { basis: "TASTE_TEST" | "PERSONAL" | "POPULAR"; perfumes: PerfumeSummary[] };
+export type Recommendations = { basis: "TASTE_TEST" | "PERSONAL" | "NONE"; perfumes: PerfumeSummary[] };
 
 /** 로그인 안 했으면 null. */
 export async function getRecommendations(limit: number): Promise<Recommendations | null> {

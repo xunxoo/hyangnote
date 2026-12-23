@@ -50,7 +50,7 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
   const summary = scentSummary({ notes, character: perfume.character, seasons: perfume.seasons, timesOfDay: perfume.timesOfDay });
   // 정보 표: 계열, 종류, 계절, 시간대, 향 느낌. 값이 없는 줄은 뺀다.
   const facts = [
-    { label: "계열", values: [perfume.family, perfume.secondaryFamily].filter((v): v is string => !!v) },
+    { label: "계열", values: [...new Set([perfume.family, perfume.secondaryFamily])].filter((v): v is string => !!v) },
     { label: "종류", values: perfume.concentration ? [concentrationLabel(perfume.concentration)] : [] },
     { label: "계절", values: sortSeasons(perfume.seasons).map(seasonLabel) },
     { label: "시간대", values: perfume.timesOfDay.map(timeLabel) },
@@ -104,7 +104,7 @@ export default async function PerfumeDetailPage({ params }: PageProps<"/perfumes
       <section aria-labelledby="similar-title">
         <h2 id="similar-title" className="text-center text-[28px] sm:text-[38px]">비슷한 향수</h2>
         {!similar || similar.length === 0 ? (
-          <p className="mt-6 text-center text-muted-foreground">새로 들어온 향수예요. 비슷한 향수는 내일부터 볼 수 있어요.</p>
+          <p className="mt-6 text-center text-muted-foreground">비슷한 향수를 찾고 있어요. 잠시 뒤 다시 봐 주세요.</p>
         ) : (
           <div className={`mt-10 ${perfumeGrid}`}>
             {similar.map((s, i) => (

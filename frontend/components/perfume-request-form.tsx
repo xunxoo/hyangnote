@@ -43,7 +43,7 @@ export function PerfumeRequestForm({ name }: { name: string }) {
     return (
       <div role="status" className="mt-10 text-center">
         <p className="font-heading text-[22px]">요청을 받았어요</p>
-        <p className="mt-3 text-muted-foreground">많이 찾는 향수부터 살펴볼게요.</p>
+        <p className="mt-3 text-muted-foreground">요청이 많은 향수부터 살펴볼게요.</p>
         <Link href="/perfumes" className={`${buttonVariants()} mt-7`}>
           향수 더 둘러보기
         </Link>

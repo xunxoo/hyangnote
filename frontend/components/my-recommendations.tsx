@@ -7,7 +7,7 @@ import { ScrollRow } from "@/components/scroll-row";
 import { getRecommendations, useMyPerfumes, type Recommendations } from "@/lib/my-perfumes";
 
 const BASIS_TEXT: Record<Recommendations["basis"], string> = {
-  POPULAR: "아직 취향 정보가 없어 인기 향수를 보여드려요. 취향 테스트를 하거나 마음에 드는 향수에 하트를 눌러 보세요.",
+  NONE: "아직 취향 정보가 없어 여러 향수를 보여드려요. 취향 테스트를 하거나 마음에 드는 향수에 하트를 눌러 보세요.",
   TASTE_TEST: "취향 테스트 결과로 골랐어요. 하트를 누르거나 관심 없는 향수에 ×를 누를수록 더 정확해져요.",
   PERSONAL: "좋아요한 향수와 취향 테스트로 골랐어요. 관심 없는 향수는 ×를 눌러 주세요.",
 };
@@ -67,7 +67,7 @@ export function MyRecommendations({
   );
 
   if (shelf) {
-    // 바로 아래 "지금 많이 찾는 향수"와 같은 바탕이라 아래 여백 없이 이어 붙인다.
+    // 바로 아래 메인 향수 줄과 같은 바탕이라 아래 여백 없이 이어 붙인다.
     // 설명은 결과(basis)를 기다리지 않도록 고정 문구: 메인에서는 늘 취향 테스트 결과가 있다.
     return (
       <ShelfFrame>

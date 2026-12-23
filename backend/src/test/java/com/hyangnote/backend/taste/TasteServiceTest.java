@@ -43,13 +43,13 @@ class TasteServiceTest {
 
     // 대표 향수 2개(상탈 33, 농도가 비어 있는 아너 맨) + 같은 브랜드 3개 + 시트러스 1개
     static final String CSV = """
-            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description,popularity_rank,brand_ko,name_ko
-            Le Labo,Santal 33,EDP,,,,샌달우드,,,Wood & Root,,woody;warm,autumn;winter,,,7,르라보,상탈 33
-            Amouage,Honour Man,,,,,인센스,,,Amber & Resin,,resinous;warm,autumn;winter,,,,아무아쥬,아너 맨
-            Wood House,Wood A,EDP,,,,샌달우드,,,Wood & Root,,woody,autumn,,,,,
-            Wood House,Wood B,EDP,,,,샌달우드,,,Wood & Root,,woody,autumn,,,,,
-            Wood House,Wood C,EDP,,,,샌달우드,,,Wood & Root,,woody,autumn,,,,,
-            Citrus Co,Lemon,EDT,,레몬;베르가못,,,,,Sunlit Citrus,,citrusy;fresh,summer,,,,,
+            brand,name,concentration,release_year,top_notes,middle_notes,base_notes,unstaged_notes,source_url,family,secondary_family,character,seasons,times_of_day,description,brand_ko,name_ko
+            Le Labo,Santal 33,EDP,,,,샌달우드,,,Wood & Root,,woody;warm,autumn;winter,,,르라보,상탈 33
+            Amouage,Honour Man,,,,,인센스,,,Amber & Resin,,resinous;warm,autumn;winter,,,아무아쥬,아너 맨
+            Wood House,Wood A,EDP,,,,샌달우드,,,Wood & Root,,woody,autumn,,,,
+            Wood House,Wood B,EDP,,,,샌달우드,,,Wood & Root,,woody,autumn,,,,
+            Wood House,Wood C,EDP,,,,샌달우드,,,Wood & Root,,woody,autumn,,,,
+            Citrus Co,Lemon,EDT,,레몬;베르가못,,,,,Sunlit Citrus,,citrusy;fresh,summer,,,,
             """;
 
     @Autowired TasteService service;

@@ -93,9 +93,9 @@ class MyPerfumeControllerTest {
 
     @Test
     void 추천을_돌려준다() throws Exception {
-        given(service.recommend(7L, 10)).willReturn(new Recommendations("POPULAR", List.of()));
+        given(service.recommend(7L, 10)).willReturn(new Recommendations("NONE", List.of()));
         mockMvc.perform(get("/api/me/recommendations").with(loggedIn()))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.basis").value("POPULAR"));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.basis").value("NONE"));
     }
 
     @Test

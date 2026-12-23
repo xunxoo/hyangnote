@@ -13,7 +13,7 @@ export default async function BrandPage({ params, searchParams }: PageProps<"/br
   const page = Math.max(1, Number(Array.isArray(sp.page) ? sp.page[0] : sp.page) || 1);
   const [brand, result] = await Promise.all([
     getBrand(id),
-    getPerfumes({ brand: id, sort: "popular", page: page - 1, size: PAGE_SIZE }),
+    getPerfumes({ brand: id, page: page - 1, size: PAGE_SIZE }),
   ]);
   if (!brand) notFound();
 

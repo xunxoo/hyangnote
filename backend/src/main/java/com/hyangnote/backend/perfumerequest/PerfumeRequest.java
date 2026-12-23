@@ -35,8 +35,8 @@ public class PerfumeRequest {
 
     private Instant createdAt;
 
-    public void reject() {
-        this.rejected = true;
+    public void changeRejected(boolean rejected) {
+        this.rejected = rejected;
     }
 
     public void added(Long perfumeId) {

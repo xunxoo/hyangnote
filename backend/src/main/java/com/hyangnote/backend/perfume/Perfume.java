@@ -57,21 +57,21 @@ public class Perfume {
     @Column(length = 1000)
     private String description;
 
-    /** Scento 인기 순위. 1이 가장 유명. 순위가 없는 향수가 많다(null). */
-    private Integer popularityRank;
-
     /** 한글 이름 (예: 상탈 33). 국내에서 흔히 부르는 이름이 있으면 그것. 없으면 null. */
     private String nameKo;
 
-    /** 관리자가 직접 추가한 향수. 이것만 관리자 화면에서 고칠 수 있고, perfumes.csv로 덮어쓰지 않는다. */
-    private boolean addedByAdmin;
-
-    /** 브랜드가 정한 성별. 직접 추가한 향수만 있고, 원래 향수는 null (consult_pool.csv에 있다). */
+    /** 브랜드가 정한 성별. 확신이 낮으면 공용. */
     @Enumerated(EnumType.STRING)
-    private Gender gender;
+    private Gender gender = Gender.UNISEX;
 
-    /** 들어 있는 향, ';' 구분. 직접 추가한 향수만 있고, 원래 향수는 null (perfume_contains.csv에 있다). */
-    private String containedFeels;
+    /** 들어 있는 향, ';' 구분. 주된 향(character)에 재료로 찾은 약한 향까지 더한 것. 향 상담이 싫은 향을 뺄 때 쓴다. */
+    private String containedFeels = "";
+
+    /** 먼저 추천 (PerfumeOrder) */
+    private boolean priority;
+
+    /** 향 상담에서 character 대신 쓰는 주된 향, ';' 구분. 직접 고친 향수만 있고 나머지는 null. */
+    private String mainFeels;
 
     public Perfume(Brand brand, String name, String concentration, Integer releaseYear, String sourceUrl) {
         this.brand = brand;
@@ -81,22 +81,31 @@ public class Perfume {
         this.sourceUrl = sourceUrl;
     }
 
-    /** 향 정보를 CSV 값으로 바꾼다. 이미 저장된 향수에도 새 열을 채우려고 쓴다. */
+    /** 향 정보를 CSV 값으로 채운다. */
     public void updateProfile(String family, String secondaryFamily, String character, String seasons,
-            String timesOfDay, String description, Integer popularityRank) {
+            String timesOfDay, String description) {
         this.family = family;
         this.secondaryFamily = secondaryFamily;
         this.character = character;
         this.seasons = seasons;
         this.timesOfDay = timesOfDay;
         this.description = description;
-        this.popularityRank = popularityRank;
     }
 
-    /** 관리자 화면에서 추가하거나 고친 값으로 바꾼다. */
-    public void fillByAdmin(Brand brand, String name, String nameKo, String concentration, Gender gender, String family,
-            String character, String seasons, String containedFeels) {
-        this.addedByAdmin = true;
+    /** 향 상담과 순서에 쓰는 값을 CSV 값으로 채운다. */
+    public void updateConsultValues(Gender gender, boolean priority, String mainFeels) {
+        this.gender = gender;
+        this.priority = priority;
+        this.mainFeels = mainFeels;
+    }
+
+    public void changeContainedFeels(String containedFeels) {
+        this.containedFeels = containedFeels;
+    }
+
+    /** 관리자 화면의 값으로 바꾼다. 화면에 없는 값(설명, 보조 계열, 출시 연도, 출처)은 그대로 둔다. */
+    public void edit(Brand brand, String name, String nameKo, String concentration, Gender gender, String family,
+            String character, String seasons, String timesOfDay, boolean priority, String containedFeels, String mainFeels) {
         this.brand = brand;
         this.name = name;
         this.nameKo = nameKo;
@@ -105,7 +114,10 @@ public class Perfume {
         this.family = family;
         this.character = character;
         this.seasons = seasons;
+        this.timesOfDay = timesOfDay;
+        this.priority = priority;
         this.containedFeels = containedFeels;
+        this.mainFeels = mainFeels;
     }
 
     public void changeNameKo(String nameKo) {

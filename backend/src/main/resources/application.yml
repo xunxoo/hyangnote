@@ -54,6 +54,8 @@ spring:
 app:
   # 프론트엔드 주소. 로그인 후 돌아갈 곳, 간편 로그인 redirect-uri에 쓴다.
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  # 향수 순서(PerfumeOrder)에서 찜이 이만큼 모인 향수만 찜 수를 센다. 메인 제목도 이 값으로 정한다
+  popular-min-likes: 5
   # 본 향수 기록을 며칠 보관할지. 매일 새벽 4시(한국 시간)에 이보다 오래된 기록을 지운다 (PerfumeViewCleanup)
   view-retention-days: 90
   # 향 상담(POST /api/consult). Gemini는 문장에서 조건만 뽑고, 향수는 우리 코드가 고른다
@@ -68,7 +70,6 @@ app:
     rate-limit-pause: 10m                     # Gemini 429를 받으면 이 시간 동안 부르지 않는다
     cache-days: 30                            # 같은 문장의 Gemini 답을 다시 쓰는 기간
     log-retention-days: 90                    # 상담 기록 보관 기간. 매일 새벽 4시 10분에 지난 기록 삭제 (ConsultCleanup)
-    pool: data/consult_pool.csv               # 향수마다 성별, 먼저 추천 표시, 직접 고친 주된 향
   # 향수 추가 요청(POST /api/perfume-requests). 넘으면 429
   perfume-request:
     visitor-daily-limit: 5                    # 한 사람 하루 요청 수. 사람 구분은 향 상담과 같다
