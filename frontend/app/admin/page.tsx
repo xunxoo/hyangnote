@@ -29,9 +29,14 @@ export default function AdminPage() {
     <div className="mx-auto max-w-3xl space-y-[60px] sm:space-y-[84px]">
       <section className="text-center">
         <h1 className="text-[28px] sm:text-[38px]">관리자</h1>
-        <Link href="/admin/perfumes/new" className={`${buttonVariants()} mt-6`}>
-          향수 추가하기
-        </Link>
+        <div className="mt-6 flex flex-col items-center gap-2">
+          <Link href="/admin/perfumes/new" className={buttonVariants()}>
+            향수 추가하기
+          </Link>
+          <Link href="/admin/feedback" className={buttonVariants({ variant: "link" })}>
+            추천 만족도 보기
+          </Link>
+        </div>
       </section>
       <Requests />
       <Suspense>
