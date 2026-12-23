@@ -31,6 +31,7 @@ export type Page<T> = {
   size: number;
   totalElements: number;
   totalPages: number;
+  popular: boolean; // 나온 향수가 모두 찜이 충분히 모였는지 (백엔드 PerfumeOrder)
 };
 
 export type PerfumeDetail = {
@@ -100,7 +101,6 @@ export type PerfumeQuery = {
   family?: string;
   season?: string;
   brand?: number;
-  sort?: "id" | "popular"; // popular: Scento 인기 순위 순 (순위 없는 향수는 뒤)
   page?: number;
   size?: number;
 };

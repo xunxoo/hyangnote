@@ -19,7 +19,7 @@ import {
   type PerfumeForm,
 } from "@/lib/admin";
 import { getBrands, type Brand } from "@/lib/api";
-import { CONCENTRATION_CODES, concentrationLabel, FAMILIES, SEASONS } from "@/lib/labels";
+import { CONCENTRATION_CODES, concentrationLabel, FAMILIES, SEASONS, TIMES } from "@/lib/labels";
 import { FEEL_CODES, feelWord } from "@/lib/scent-summary";
 
 type Request = { id: number | null; brand: string; name: string };
@@ -37,6 +37,10 @@ const GENDERS = [
   { code: "FEMALE", label: "여성용" },
   { code: "MALE", label: "남성용" },
   { code: "UNISEX", label: "공용" },
+];
+const PRIORITY = [
+  { code: "true", label: "켜기" },
+  { code: "false", label: "끄기" },
 ];
 const select = "h-11 w-full border border-input bg-white px-3 text-base focus-visible:border-foreground focus-visible:outline-hidden";
 const hangul = (s: string) => /[가-힣]/.test(s);
@@ -57,6 +61,8 @@ function emptyForm(request: Request, brands: Brand[]): PerfumeForm {
     family: null,
     character: [],
     seasons: [],
+    timesOfDay: [],
+    priority: false,
     requestId: request.id,
   };
 }
@@ -104,7 +110,13 @@ function Fields({ id, brands, notes, form: initial }: { id: number | null; brand
   const router = useRouter();
   const [form, setForm] = useState(initial);
   // 직접 고른 칸은 제안으로 덮어쓰지 않는다. 고치기 화면은 저장한 값을 모두 직접 고른 것으로 본다.
-  const [touched, setTouched] = useState({ character: id !== null, family: id !== null, seasons: id !== null });
+  // 시간대가 비어 있는 향수(이 칸이 생기기 전에 추가한 것)는 고치기 화면을 열 때 제안으로 채운다.
+  const [touched, setTouched] = useState({
+    character: id !== null,
+    family: id !== null,
+    seasons: id !== null,
+    timesOfDay: initial.timesOfDay.length > 0,
+  });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const lastSuggest = useRef(0);
@@ -113,23 +125,29 @@ function Fields({ id, brands, notes, form: initial }: { id: number | null; brand
     setForm((f) => ({ ...f, ...part }));
   };
 
+  useEffect(() => {
+    if (id !== null && initial.timesOfDay.length === 0) void suggest(allNotes(initial.notes), touched);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 화면을 열 때 한 번만
+  }, []);
+
   async function suggest(selected: string[], keep: typeof touched) {
     const turn = ++lastSuggest.current;
     try {
-      const s = selected.length ? await getSuggestion(selected) : { character: [], family: null, seasons: [] };
+      const s = selected.length ? await getSuggestion(selected) : { character: [], family: null, seasons: [], timesOfDay: [] };
       if (turn !== lastSuggest.current) return; // 그사이 재료를 또 바꿨다
       setForm((f) => ({
         ...f,
         ...(!keep.character && { character: s.character }),
         ...(!keep.family && { family: s.family }),
         ...(!keep.seasons && { seasons: s.seasons }),
+        ...(!keep.timesOfDay && { timesOfDay: s.timesOfDay }),
       }));
     } catch (e) {
       setError(errorText(e));
     }
   }
 
-  function choose(part: Partial<Pick<PerfumeForm, "character" | "family" | "seasons">>) {
+  function choose(part: Partial<Pick<PerfumeForm, "character" | "family" | "seasons" | "timesOfDay">>) {
     lastSuggest.current++; // 오고 있는 제안이 방금 고른 값을 덮어쓰지 않게
     setTouched((t) => ({ ...t, ...Object.fromEntries(Object.keys(part).map((k) => [k, true])) }));
     change(part);
@@ -226,12 +244,12 @@ function Fields({ id, brands, notes, form: initial }: { id: number | null; brand
       </Group>
 
       <div className="border border-border px-5 py-4">
-        <p>향 느낌, 계열, 계절은 재료를 보고 미리 채운 제안이에요. 맞는지 보고 고쳐 주세요.</p>
+        <p>향 느낌, 계열, 계절, 시간대는 재료를 보고 미리 채운 제안이에요. 맞는지 보고 고쳐 주세요.</p>
         <Button
           variant="link"
           disabled={allNotes(form.notes).length === 0}
           onClick={() => {
-            const none = { character: false, family: false, seasons: false };
+            const none = { character: false, family: false, seasons: false, timesOfDay: false };
             setTouched(none);
             setError(null);
             void suggest(allNotes(form.notes), none);
@@ -252,9 +270,15 @@ function Fields({ id, brands, notes, form: initial }: { id: number | null; brand
       <Group title="계절">
         <Choices type="checkbox" name="seasons" options={SEASONS} selected={form.seasons} onSelect={(c) => choose({ seasons: toggle(form.seasons, c) })} />
       </Group>
+      <Group title="시간대">
+        <Choices type="checkbox" name="timesOfDay" options={TIMES} selected={form.timesOfDay} onSelect={(c) => choose({ timesOfDay: toggle(form.timesOfDay, c) })} />
+      </Group>
       <Group title="성별" hint="브랜드가 누구용으로 파는지예요.">
         <Choices type="radio" name="gender" options={GENDERS} selected={form.gender ? [form.gender] : []}
           onSelect={(c) => change({ gender: c as PerfumeForm["gender"] })} />
+      </Group>
+      <Group title="먼저 추천" hint="켜면 찜이 많은 향수 다음으로 앞에 나와요.">
+        <Choices type="radio" name="priority" options={PRIORITY} selected={[String(form.priority)]} onSelect={(c) => change({ priority: c === "true" })} />
       </Group>
 
       <div className="text-center">

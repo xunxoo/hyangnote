@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 const familyLabel = (code: string) => FAMILIES.find((f) => f.code === code)!.label;
 
-// "지금 많이 찾는 향수"의 계열 탭 6개
+// 향수 줄의 계열 탭 6개
 const MAIN_FAMILIES = ["Wood & Root", "Petal Garden", "Sunlit Citrus", "Green Leaf", "Spice Route", "Velvet Sweet"].map((code) => ({
   code,
   label: familyLabel(code),
@@ -37,11 +37,10 @@ const lead = "mx-auto mt-4 max-w-[36em] text-base font-light text-muted-foregrou
 export default async function Home({ searchParams }: PageProps<"/">) {
   const shelf = (await searchParams).shelf;
   const family = MAIN_FAMILIES.find((f) => f.code === shelf)?.code; // 모르는 값이면 전체
-  // Scento popularity_rank(1이 가장 유명) 순서
   const session = (await cookies()).get("JSESSIONID")?.value;
   // 추천은 화면과 함께 받아 처음부터 그린다 (늦게 떠서 아래 내용이 밀리지 않게). 테스트 전이면 쓰지 않는다.
-  const [popular, example, viewer, recommendations] = await Promise.all([
-    getPerfumes({ sort: "popular", family, size: SHELF_COUNT }),
+  const [shelfPage, example, viewer, recommendations] = await Promise.all([
+    getPerfumes({ family, size: SHELF_COUNT }),
     findPerfume(TIMELINE_PERFUME.brand, TIMELINE_PERFUME.name, TIMELINE_PERFUME.concentration),
     getViewer(session),
     session ? getMyRecommendations(session, RECOMMEND_COUNT) : null,
@@ -91,7 +90,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
       <section id="shelf" aria-labelledby="shelf-title" className={cn(sectionY, "scroll-mt-4 overflow-hidden bg-muted pl-[18px] sm:pl-11")}>
         <h2 id="shelf-title" className={cn(title, "pr-[18px] text-center sm:pr-11")}>
-          지금 많이 찾는 향수
+          {shelfPage.popular ? "지금 많이 찾는 향수" : "이런 향수는 어때요?"}
         </h2>
         <nav aria-label="계열" className="my-[18px] flex gap-6 overflow-x-auto whitespace-nowrap [scrollbar-width:none] sm:mt-[22px] sm:mr-11 sm:mb-11 sm:justify-center sm:gap-[34px]">
           {tabs.map((t) => (
@@ -108,7 +107,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </nav>
         {/* key: 계열 탭을 바꾸면 맨 앞부터 */}
         <ScrollRow key={family ?? "all"} className={perfumeRow}>
-          {popular.content.map((p, i) => (
+          {shelfPage.content.map((p, i) => (
             <PerfumeCard key={p.id} perfume={p} from="home" position={i + 1} sizes={perfumeRowSizes} />
           ))}
         </ScrollRow>
@@ -120,7 +119,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <ScentTimeline stages={stages} perfumeHref={perfumeHref(example.id)} perfumeName={example.nameKo ?? example.name} />
       )}
 
-      {/* "향은 시간에 따라 변해요"가 마지막 섹션: 바닥글과의 여백을 위쪽(지금 많이 찾는 향수와의 여백)과 같게 */}
+      {/* "향은 시간에 따라 변해요"가 마지막 섹션: 바닥글과의 여백을 위쪽(향수 줄과의 여백)과 같게 */}
       <div className="hidden h-[84px] md:block" />
     </div>
   );
