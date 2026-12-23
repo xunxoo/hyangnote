@@ -13,8 +13,17 @@ import "./globals.css";
 const batang = Gowun_Batang({ weight: "400", subsets: ["latin"], variable: "--font-batang", display: "swap" });
 
 export const metadata: Metadata = {
+  // 공유 그림의 주소를 https://... 로 만들 때 쓰는 사이트 주소
+  metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   title: "향노트",
   description: "취향 기반 향수 추천 서비스",
+  // 제목과 설명은 적지 않으면 화면마다의 title, description을 따른다
+  openGraph: {
+    type: "website",
+    siteName: "향노트",
+    locale: "ko_KR",
+    images: [{ url: "/images/og/default.jpg", width: 1200, height: 630, alt: "향노트" }],
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };

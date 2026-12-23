@@ -11,6 +11,7 @@ import { cn, pageBox } from "@/lib/utils";
 import type { TasteQuestion, TasteType } from "@/lib/api";
 import { getPreferredGender, PREFERRED_GENDERS, savePreferredGender, type PreferredGender } from "@/lib/preferred-gender";
 import { postTasteResult, rememberAnswers, type TasteResult } from "@/lib/taste";
+import { shareLink } from "@/lib/share";
 import { typeLook } from "@/lib/type-look";
 
 // 결과 화면의 대표 향수 수 (한 줄 4칸에 맞춘다)
@@ -19,7 +20,7 @@ const RECOMMEND_COUNT = 8; // 나를 위한 추천 향수 (두 줄)
 
 // 0부터는 취향 질문 번호
 const START = -2;
-const GENDER = -1; // "어떤 향수를 찾으세요?" 유형 계산에는 넣지 않고 추천 향수에만 쓴다
+const GENDER = -1; // "어떤 향수를 찾으세요?" 유형 계산에는 넣지 않고 대표 향수와 추천 향수에만 쓴다
 const GENDER_QUESTION = { text: "어떤 향수를 찾으세요?", answers: PREFERRED_GENDERS.map((g) => ({ id: g.code as string, text: g.label })) };
 
 // 취향 테스트: 시작 화면 → 찾는 향수 → 질문 하나씩(진행 막대, 이전으로) → 결과.
@@ -167,14 +168,16 @@ export function TasteTest({ questions }: { questions: TasteQuestion[] }) {
 }
 
 function TasteResultView({ result, onRestart }: { result: TasteResult; onRestart: () => void }) {
-  const [copied, setCopied] = useState(false);
+  const [notice, setNotice] = useState("");
   const { type } = result;
   const recommended = result.recommendations.slice(0, RECOMMEND_COUNT);
 
-  async function copyLink() {
+  async function share() {
+    setNotice("");
     // 공유 주소에는 유형 id만 넣는다 (답이나 회원 정보는 넣지 않는다)
-    await navigator.clipboard.writeText(`${window.location.origin}/taste/types/${type.id}`);
-    setCopied(true);
+    const done = await shareLink(`${type.name} | 향노트`, `${window.location.origin}/taste/types/${type.id}`);
+    if (done === "copied") setNotice("링크를 복사했어요");
+    if (done === "failed") setNotice("공유하지 못했어요. 잠시 뒤 다시 눌러 주세요.");
   }
 
   return (
@@ -188,8 +191,8 @@ function TasteResultView({ result, onRestart }: { result: TasteResult; onRestart
           </Link>
         )}
         <div className="flex gap-4">
-          <Button variant="link" onClick={copyLink}>
-            링크 복사하기
+          <Button variant="link" onClick={share}>
+            공유하기
           </Button>
           <Button variant="link" onClick={onRestart}>
             다시 하기
@@ -199,7 +202,7 @@ function TasteResultView({ result, onRestart }: { result: TasteResult; onRestart
           </Link>
         </div>
         <p aria-live="polite" className="basis-full text-sm text-white/85 empty:hidden">
-          {copied ? "링크를 복사했어요" : ""}
+          {notice}
         </p>
       </TypeHero>
 
