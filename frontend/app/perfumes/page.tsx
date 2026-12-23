@@ -137,6 +137,16 @@ export default async function PerfumesPage({ searchParams }: PageProps<"/perfume
       )}
 
       <PageNav current={result.page + 1} totalPages={result.totalPages} href={(n) => hrefWith(filters, { page: n })} />
+
+      <section aria-labelledby="request-title" className="border-t border-border pt-[52px] text-center sm:pt-[76px]">
+        <h2 id="request-title" className="text-[22px]">찾는 향수가 없나요?</h2>
+        <Link
+          href={filters.q ? `/perfumes/request?${new URLSearchParams({ name: filters.q })}` : "/perfumes/request"}
+          className={`${buttonVariants()} mt-5`}
+        >
+          추가 요청하기
+        </Link>
+      </section>
     </div>
   );
 }
