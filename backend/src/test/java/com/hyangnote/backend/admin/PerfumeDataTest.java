@@ -166,6 +166,9 @@ class PerfumeDataTest {
     @Test
     void 이미_있는_브랜드에_채우는_주소는_CSV와_같다() throws Exception {
         String sql = new ClassPathResource("db/migration/V10__add_owned_perfume_and_official_url.sql").getContentAsString(StandardCharsets.UTF_8);
+        String goutal = new ClassPathResource("db/migration/V11__fix_goutal_official_url.sql").getContentAsString(StandardCharsets.UTF_8);
+        assertThat(goutal).contains("'https://www.annickgoutal.com/'", "'https://www.goutalparis.com/'");
+        sql = sql.replace("https://www.annickgoutal.com/", "https://www.goutalparis.com/");   // V11이 바꾼 값
         List<Map<String, String>> urls = csv("brand_urls.csv");
         assertThat(urls).extracting(r -> r.get("brand")).contains("Chanel").doesNotHaveDuplicates();
         assertThat(sql.lines().filter(l -> l.startsWith("    ('")).map(l -> l.replaceAll(",$", "")))
