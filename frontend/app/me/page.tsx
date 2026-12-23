@@ -8,12 +8,12 @@ import { EmptyState } from "@/components/empty-state";
 import { PerfumeCard, perfumeGrid } from "@/components/perfume-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getMe, logout, PROVIDER_LABELS, withdraw, type Me } from "@/lib/auth";
-import { useMyPerfumes } from "@/lib/my-perfumes";
+import { refreshMyPerfumes, useMyPerfumes } from "@/lib/my-perfumes";
 import { PREFERRED_GENDERS, savePreferredGender, type PreferredGender } from "@/lib/preferred-gender";
 import { getMyTasteResult, type TasteResult } from "@/lib/taste";
 import { typeImage } from "@/lib/type-look";
 
-// 내 정보와 로그아웃(관리자면 관리자 화면 링크도), 나의 향(취향 유형), 찜한 향수, 가지고 있는 향수, 맨 아래 회원 탈퇴. 로그인 안 했으면 로그인 화면으로 보낸다.
+// 내 정보와 로그아웃(관리자면 관리자 화면 링크도), 추천받을 향수, 나의 향(취향 유형), 찜한 향수, 가지고 있는 향수, 맨 아래 회원 탈퇴. 로그인 안 했으면 로그인 화면으로 보낸다.
 export default function MePage() {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
@@ -75,9 +75,10 @@ export default function MePage() {
             로그아웃
           </Button>
         </div>
+        <PreferredGenderPicker initial={me.preferredGender} />
       </section>
 
-      <MyTaste preferredGender={me.preferredGender} />
+      <MyTaste />
       <PerfumeList
         id="liked"
         title="찜한 향수"
@@ -156,15 +157,19 @@ function PerfumeList({ id, title, empty }: { id: "liked" | "owned"; title: strin
 function PreferredGenderPicker({ initial }: { initial: PreferredGender | null }) {
   const [gender, setGender] = useState(initial);
   const [saving, setSaving] = useState(false);
+  const [changed, setChanged] = useState(false);
   const [failed, setFailed] = useState(false);
 
   async function choose(next: PreferredGender) {
     if (next === gender || saving) return;
     setSaving(true);
+    setChanged(false);
     setFailed(false);
     try {
       await savePreferredGender(next);
       setGender(next);
+      setChanged(true);
+      void refreshMyPerfumes().catch(() => {}); // 뒤로 가기로 메인에 가도 추천을 다시 받게
     } catch {
       setFailed(true);
     } finally {
@@ -188,13 +193,16 @@ function PreferredGenderPicker({ initial }: { initial: PreferredGender | null })
           </button>
         ))}
       </div>
+      <p aria-live="polite" className="text-sm text-muted-foreground">
+        {changed ? "바꿨어요. 메인 추천과 향 상담에 반영돼요" : "메인 추천과 향 상담에 반영돼요"}
+      </p>
       {failed && <p role="alert" className="text-sm text-destructive">바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요.</p>}
     </div>
   );
 }
 
 // 나의 향: 저장된 내 취향 유형. 없으면 테스트하러 가기.
-function MyTaste({ preferredGender }: { preferredGender: PreferredGender | null }) {
+function MyTaste() {
   const [result, setResult] = useState<TasteResult | null | undefined>(
     undefined,
   ); // undefined: 불러오는 중
@@ -218,12 +226,9 @@ function MyTaste({ preferredGender }: { preferredGender: PreferredGender | null 
           title="아직 내 취향 유형이 없어요"
           description="질문 몇 개에 답하면 나에게 맞는 향 유형과 향수를 알려드려요."
           action={
-            <>
-              <Link href="/taste" className={buttonVariants()}>
-                취향 테스트 하기
-              </Link>
-              <PreferredGenderPicker initial={preferredGender} />
-            </>
+            <Link href="/taste" className={buttonVariants()}>
+              취향 테스트 하기
+            </Link>
           }
         />
       ) : (
@@ -243,7 +248,6 @@ function MyTaste({ preferredGender }: { preferredGender: PreferredGender | null 
             <Link href="/taste" className={buttonVariants({ variant: "link" })}>
               다시 테스트하기
             </Link>
-            <PreferredGenderPicker initial={preferredGender} />
           </div>
         </div>
       )}
