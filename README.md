@@ -33,24 +33,13 @@
 
 ## 구조
 
-```mermaid
-flowchart LR
-    User["사용자"] -->|https| Nginx
-    subgraph EC2["AWS EC2 (Docker Compose)"]
-        Nginx["nginx<br/>https, 요청 횟수 제한"]
-        Front["Next.js"]
-        Back["Spring Boot"]
-        DB[("PostgreSQL")]
-        Nginx -->|화면| Front
-        Nginx -->|"/api, 로그인"| Back
-        Front --> Back
-        Back --> DB
-    end
-    Back -->|문장에서 조건 찾기| Gemini["Gemini API"]
-    Back -->|로그인| OAuth["카카오 · 구글"]
-```
+![서비스 구조](docs/images/architecture.png)
 
 밖에서는 nginx만 접속할 수 있습니다. 메모리 2GB 서버에서 돌도록 컨테이너마다 한도를 두었습니다.
+
+### ERD
+
+![ERD](docs/images/erd.png)
 
 ## 고민하고 해결한 것
 
