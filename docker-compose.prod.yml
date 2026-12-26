@@ -1,4 +1,4 @@
-# 배포용. 서버 한 대에 nginx, 프론트, 백엔드, PostgreSQL을 띄운다. 켜는 방법은 README의 "배포".
+# 배포용. 서버 한 대에 nginx, 프론트, 백엔드, PostgreSQL을 띄운다. 켜는 방법은 docs/GUIDE.md의 "배포".
 # 실행: docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 # 밖에서 접속할 수 있는 것은 nginx뿐이다. 메모리 2GB 서버 기준으로 나눴다 (합계 1.5GB까지).
 name: hyangnote-prod   # 로컬 개발용(docker-compose.yml)의 DB 볼륨과 섞이지 않게
