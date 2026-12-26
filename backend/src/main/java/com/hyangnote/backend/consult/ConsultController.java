@@ -3,6 +3,7 @@ package com.hyangnote.backend.consult;
 import java.util.HashSet;
 import java.util.List;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.http.HttpStatus;
@@ -27,7 +28,7 @@ import com.hyangnote.backend.user.Visitor;
  * - message: 문장을 해석해 처음부터 고른다. conditions: Gemini 없이 그 조건으로 다시 고른다. 둘 다 있거나 둘 다 없으면 400
  * - message는 앞뒤 공백을 빼고 1~200자, conditions는 목록 안의 값·want 4개까지·want와 avoid 겹침 없음, excludeIds는 30개까지. 아니면 400
  * - message와 함께 preferredGender(FEMALE, MALE, ANY)를 보내면 문장에 받는 사람이 없을 때 쓴다 (로그인 전 브라우저에 저장한 값)
- * - 방문자 한 명당 하루 한도(문장 있는 요청, 조건만 다시 고르기 따로)를 넘으면 429와 안내 문장
+ * - 방문자 한 명당 하루 한도(문장 있는 요청, 조건만 다시 고르기 따로)나 IP마다의 하루 한도(배포에서만, 문장 있는 요청)를 넘으면 429와 안내 문장
  */
 @RestController
 public class ConsultController {
@@ -52,7 +53,8 @@ public class ConsultController {
     @PostMapping("/api/consult")
     public ResponseEntity<?> consult(@RequestBody(required = false) ConsultRequest request,
             @CookieValue(name = Visitor.COOKIE, required = false) String anonymousCookie,
-            @AuthenticationPrincipal OAuth2User principal, HttpServletResponse response) {
+            @AuthenticationPrincipal OAuth2User principal, HttpServletRequest servletRequest,
+            HttpServletResponse response) {
         if (request == null || (request.message() == null) == (request.conditions() == null)) {
             throw badRequest("message와 conditions 중 하나만 보내야 합니다.");
         }
@@ -76,8 +78,9 @@ public class ConsultController {
         if (exclude.size() > MAX_EXCLUDE || exclude.stream().anyMatch(id -> id == null)) {   // List.of().contains(null)은 예외라서
             throw badRequest("excludeIds는 " + MAX_EXCLUDE + "개까지입니다.");
         }
-        Visitor visitor = Visitor.of(principal, anonymousCookie, response);
-        if (message == null ? !service.allowRepick(visitor.key()) : !service.allowVisit(visitor.key())) {
+        Visitor visitor = Visitor.of(principal, anonymousCookie, servletRequest, response);
+        if (message == null ? !service.allowRepick(visitor.key())
+                : !service.allowVisit(visitor.key()) || service.overIpLimit(servletRequest.getRemoteAddr())) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(new LimitResponse(LIMIT_TEXT));
         }
         return ResponseEntity.ok(message != null ? service.consult(message, visitor.userId(), request.preferredGender())

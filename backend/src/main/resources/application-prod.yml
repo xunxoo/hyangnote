@@ -1,0 +1,17 @@
+# 배포용 설정 (SPRING_PROFILES_ACTIVE=prod). application.yml 위에 덮어쓴다.
+# 필요한 환경변수가 하나라도 없으면 서버가 뜨지 않는다 (ProdConfig)
+server:
+  request:
+    header:
+      forwarded:
+        # 앞의 nginx가 적어 준 X-Forwarded-Proto(https인지), X-Forwarded-For(사용자 IP)를 믿는다. 내부망에서 온 것만 믿는다.
+        # https로 온 요청이면 XSRF-TOKEN과 hn_vid 쿠키에도 Secure가 붙는다
+        strategy: web-server
+  servlet:
+    session:
+      cookie:
+        secure: true # 로그인 쿠키는 언제나 https로만 보낸다
+
+app:
+  consult:
+    ip-daily-limit: 100 # 쿠키를 지워 가며 Gemini 하루 한도(450)를 다 쓰는 것을 막는다. 회사, 학교처럼 IP를 같이 쓰는 곳을 생각해 넉넉하게

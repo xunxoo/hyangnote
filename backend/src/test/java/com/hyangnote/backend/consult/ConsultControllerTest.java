@@ -95,6 +95,16 @@ class ConsultControllerTest {
     }
 
     @Test
+    void 쿠키를_지워도_IP_한도를_넘으면_429() throws Exception {
+        given(service.allowVisit(anyString())).willReturn(true);
+        given(service.overIpLimit("127.0.0.1")).willReturn(true);
+        mockMvc.perform(post("/api/consult").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body("봄 향수")))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.text").value(ConsultController.LIMIT_TEXT));
+        verifyNoConsult();
+    }
+
+    @Test
     void 쿠키가_없는_두_사람은_따로_세고_받은_쿠키로_보내면_이어서_센다() throws Exception {
         given(service.allowVisit(anyString())).willReturn(true);
         given(service.consult(any(), any(), any())).willReturn(VAGUE);

@@ -30,6 +30,8 @@ dependencies {
 	runtimeOnly 'org.flywaydb:flyway-database-postgresql'
 	// 카카오·구글 간편 로그인 (Spring Security OAuth2 Client)
 	implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client'
+	// 로그인 상태(세션)를 DB에 저장. 테이블은 V13__create_spring_session.sql
+	implementation 'org.springframework.boot:spring-boot-starter-session-jdbc'
 	compileOnly 'org.projectlombok:lombok'
 	runtimeOnly 'org.postgresql:postgresql'
 	annotationProcessor 'org.projectlombok:lombok'

@@ -6,6 +6,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -26,9 +28,11 @@ import jakarta.servlet.http.HttpServletResponse;
 public class MeController {
 
     private final UserService userService;
+    private final FindByIndexNameSessionRepository<? extends Session> sessions;
 
-    public MeController(UserService userService) {
+    public MeController(UserService userService, FindByIndexNameSessionRepository<? extends Session> sessions) {
         this.userService = userService;
+        this.sessions = sessions;
     }
 
     @GetMapping
@@ -49,12 +53,13 @@ public class MeController {
         userService.choosePreferredGender(principal.getAttribute(LoginUserService.USER_ID), request.gender(), Boolean.TRUE.equals(request.ifEmpty()));
     }
 
-    /** 회원 탈퇴. 회원 정보를 지우고 세션도 끝낸다. */
+    /** 회원 탈퇴. 회원 정보를 지우고 세션도 끝낸다. DB에 남은 다른 기기의 세션도 함께 지운다. */
     @DeleteMapping
     public ResponseEntity<Void> withdraw(OAuth2AuthenticationToken authentication, HttpServletRequest request,
             HttpServletResponse response) {
         userService.withdraw(authentication.getPrincipal().getAttribute(LoginUserService.USER_ID),
                 authentication.getAuthorizedClientRegistrationId(), authentication.getName());
+        sessions.findByPrincipalName(authentication.getName()).keySet().forEach(sessions::deleteById);
         new SecurityContextLogoutHandler().logout(request, response, authentication);
         return ResponseEntity.noContent().build();
     }

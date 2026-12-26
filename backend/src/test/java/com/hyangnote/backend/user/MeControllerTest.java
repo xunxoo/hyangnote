@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -36,6 +38,7 @@ class MeControllerTest {
 
     @Autowired MockMvc mockMvc;
     @MockitoBean UserService userService;
+    @MockitoBean FindByIndexNameSessionRepository<Session> sessions;
 
     /** LoginUserService가 만드는 것과 같은 모양의 로그인: 우리 회원 id가 userId 속성에 들어 있다. */
     private static RequestPostProcessor loggedIn(long userId) {

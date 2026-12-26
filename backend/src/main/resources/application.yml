@@ -21,6 +21,11 @@ spring:
       ddl-auto: validate
     open-in-view: false
 
+  # 로그인 상태는 DB에 둔다. 테이블은 Flyway(V13)가 만들므로 자동으로 만들지 않는다. 기간이 지난 것은 1분마다 지워진다
+  session:
+    jdbc:
+      initialize-schema: never
+
   # 간편 로그인. 키 값은 application-secret.yml(또는 환경변수)에서 온다.
   # redirect-uri를 프론트 주소(3000)로 두고 Next.js가 백엔드로 넘겨서, 로그인 쿠키가 프론트 주소에 생기게 한다.
   security:
@@ -62,6 +67,7 @@ app:
     connect-timeout: 2s
     timeout: 8s                               # 답을 다 받을 때까지. 넘으면 변환표로 고른다
     visitor-daily-limit: 20                   # 방문자 한 명당 하루 상담 수(문장이 있는 요청). 넘으면 429
+    ip-daily-limit: 0                         # IP 하나당 하루 상담 수(문장이 있는 요청). 0이면 세지 않는다. 로컬은 모두 같은 IP라서 배포(application-prod.yml)에서만 쓴다
     repick-daily-limit: 200                   # 방문자 한 명당 하루 조건만으로 다시 고르기 수 (Gemini 없음). 넘으면 429
     gemini-daily-limit: 450                   # 서버 전체 하루 Gemini 호출 수 (무료 한도 약 500). 넘으면 변환표로
     rate-limit-pause: 10m                     # Gemini 429를 받으면 이 시간 동안 부르지 않는다
@@ -87,6 +93,7 @@ server:
     session:
       timeout: 14d # 마지막으로 쓴 뒤 이만큼 지나면 로그인이 풀린다
       cookie:
+        name: JSESSIONID # Spring Session의 기본 이름은 SESSION이다. 프론트(app/page.tsx)가 이 이름을 읽는다
         max-age: 14d # 브라우저를 닫아도 남는다. 로그인할 때 한 번 정해지고 늘어나지 않는다
         http-only: true # 자바스크립트로 세션 쿠키를 못 읽게
         same-site: lax # 다른 사이트에서 보낸 POST에는 쿠키를 안 붙인다 (CSRF 토큰과 함께 이중 방어)

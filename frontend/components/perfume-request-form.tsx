@@ -34,7 +34,7 @@ export function PerfumeRequestForm({ name }: { name: string }) {
       setExisting(data.existing);
       setSent(data.existing.length === 0);
     } catch (e) {
-      setError((e instanceof ApiError && FAILED[e.status]) || "요청을 보내지 못했어요. 잠시 뒤 다시 해 주세요.");
+      setError((e instanceof ApiError && (e.text ?? FAILED[e.status])) || "요청을 보내지 못했어요. 잠시 뒤 다시 해 주세요.");
     }
     setBusy(false);
   }

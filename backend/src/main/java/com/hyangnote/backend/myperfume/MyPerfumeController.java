@@ -1,5 +1,6 @@
 package com.hyangnote.backend.myperfume;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.http.HttpStatus;
@@ -97,11 +98,12 @@ public class MyPerfumeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void view(@PathVariable Long id, @RequestBody(required = false) ViewRequest request,
             @CookieValue(name = Visitor.COOKIE, required = false) String anonymousCookie,
-            @AuthenticationPrincipal OAuth2User principal, HttpServletResponse response) {
+            @AuthenticationPrincipal OAuth2User principal, HttpServletRequest servletRequest,
+            HttpServletResponse response) {
         Source source = request == null ? null : request.source();
         Integer position = request == null || request.position() == null || request.position() < 1
                 || request.position() > MAX_POSITION ? null : request.position();
-        Visitor visitor = Visitor.of(principal, anonymousCookie, response);
+        Visitor visitor = Visitor.of(principal, anonymousCookie, servletRequest, response);
         service.recordView(visitor.userId(), visitor.anonymousId(), id, source, position);
     }
 

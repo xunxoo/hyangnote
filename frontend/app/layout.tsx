@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MainNav } from "@/components/main-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { HeaderIcons } from "@/components/user-menu";
+import { SITE_URL } from "@/lib/metadata";
 import { cn, pageBox } from "@/lib/utils";
 // 글자 범위별로 나뉜 파일이라 화면에 쓰인 글자가 든 파일만 받는다
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
@@ -14,7 +15,7 @@ const batang = Gowun_Batang({ weight: "400", subsets: ["latin"], variable: "--fo
 
 export const metadata: Metadata = {
   // 공유 그림의 주소를 https://... 로 만들 때 쓰는 사이트 주소
-  metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
   title: { default: "Hyangnote 향노트", template: "%s | 향노트" },
   description: "취향 기반 향수 추천 서비스",
   // 제목과 설명은 적지 않으면 화면마다의 title, description을 따른다
