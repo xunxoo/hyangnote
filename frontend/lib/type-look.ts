@@ -12,6 +12,7 @@ const TYPE_LOOKS: Record<string, TypeLook> = {
   spicy: { image: "spice", notes: ["카다멈", "후추", "시나몬"] },
   resinous: { image: "candle", notes: ["앰버", "오우드", "샌달우드"] },
 };
+export const TYPE_IDS = Object.keys(TYPE_LOOKS);
 // 모르는 유형은 감귤 사진 대신 중립적인 기본값: 메인 맨 위 사진, 재료 없음.
 export function typeLook(typeId: string) {
   const look = TYPE_LOOKS[typeId];

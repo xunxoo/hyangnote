@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NO_INDEX } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "로그인" };
+export const metadata: Metadata = { ...NO_INDEX, title: "로그인" };
 
 // 간편 로그인. 버튼은 일반 링크로 백엔드의 /oauth2/authorization/{kakao|google}에 보낸다 (Next.js가 백엔드로 넘김).
 // 버튼 모양은 각 회사 가이드를 따른다:
