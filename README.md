@@ -72,7 +72,7 @@ nginx에서 IP마다 요청 횟수를 제한하고, 향 상담은 백엔드에�
 ## 테스트
 
 - 백엔드 DB 테스트는 Testcontainers로 띄운 진짜 PostgreSQL에서 돌고, 테이블도 운영과 같은 Flyway 파일로 만듭니다.
-- PR을 올리면 GitHub Actions가 백엔드, 프론트엔드, 데이터 스크립트 검사를 자동으로 돌립니다.
+- PR을 올리면 GitHub Actions가 백엔드, 프론트엔드, 데이터 스크립트, nginx 설정 검사를 자동으로 돌립니다.
 
 ## 아쉬운 점
 
@@ -82,6 +82,9 @@ nginx에서 IP마다 요청 횟수를 제한하고, 향 상담은 백엔드에�
 
 ## 실행과 자세한 문서
 
-실행 방법, ERD, API, 데이터 만드는 과정, 추천 실험 전체는 [개발 문서](docs/GUIDE.md)에 있습니다.
+- [실행과 배포](docs/setup.md)
+- [DB와 API](docs/api.md)
+- [향수 데이터](docs/data.md)
+- [추천 실험](docs/recommendation.md)
 
 향수 데이터: [Scento](https://www.scento.com/perfume-database) (CC BY 4.0). 형식과 한글 이름을 바꾸고 480개를 골라 썼습니다. 향수 사진은 실제 제품이 아니라 향을 표현한 이미지입니다.

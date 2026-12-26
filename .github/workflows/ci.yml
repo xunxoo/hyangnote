@@ -1,4 +1,4 @@
-# PR을 열거나 고칠 때, main에 올릴 때마다 백엔드 테스트, 프론트엔드 검사, 데이터 스크립트 테스트를 돌린다.
+# PR을 열거나 고칠 때, main에 올릴 때마다 백엔드 테스트, 프론트엔드 검사, 데이터 스크립트 테스트, nginx 설정 검사를 돌린다.
 name: CI
 
 on:
@@ -49,3 +49,9 @@ jobs:
           node-version: 24
       # 데이터 가져오기 스크립트(import-scento 등) 테스트. 외부 패키지 없이 Node 기본 테스트 도구만 쓴다.
       - run: node --test scripts/*.test.mjs
+
+  nginx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh nginx/test.sh
