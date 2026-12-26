@@ -175,128 +175,96 @@ Attribution: Scento — https://www.scento.com/perfume-database
 
 ### ERD
 
-```mermaid
-erDiagram
-    BRAND ||--o{ PERFUME : "만든다"
-    PERFUME ||--o{ PERFUME_NOTE : "가진다"
-    NOTE ||--o{ PERFUME_NOTE : "쓰인다"
-    PERFUME ||--o{ SIMILAR_PERFUME : "추천 기준"
-    PERFUME ||--o{ SIMILAR_PERFUME : "추천됨"
-    users ||--o{ taste_result : "저장한다"
-    users ||--o{ perfume_reaction : "누른다"
-    users ||--o{ owned_perfume : "가지고 있다"
-    users |o--o{ perfume_view : "본다"
-    PERFUME ||--o{ perfume_reaction : ""
-    PERFUME ||--o{ owned_perfume : ""
-    PERFUME ||--o{ perfume_view : ""
-    PERFUME |o--o{ perfume_request : "요청으로 추가됨"
+![ERD](images/erd.png)
 
-    BRAND {
-        bigint id PK
-        varchar name UK
-        varchar name_ko "한글 이름 (예: 르라보)"
-        varchar official_url "공식 사이트 (https, 모르면 null)"
-    }
-    PERFUME {
-        bigint id PK
-        bigint brand_id FK
-        varchar name
-        varchar concentration "EDP, EDT 등"
-        int release_year
-        varchar source_url
-        varchar family "주 계열 (예: Wood & Root)"
-        varchar secondary_family "보조 계열"
-        varchar character "향 느낌, ; 구분"
-        varchar seasons "계절, ; 구분"
-        varchar times_of_day "시간대, ; 구분"
-        varchar description
-        varchar name_ko "한글 이름 (예: 상탈 33)"
-        varchar gender "FEMALE, MALE, UNISEX (확신이 낮으면 UNISEX)"
-        varchar contained_feels "들어 있는 향, ; 구분"
-        boolean priority "먼저 추천"
-        varchar main_feels "상담용으로 직접 고친 주된 향 (없으면 null)"
-        varchar official_url "공식 사이트의 향수 주소 (https, 없으면 null)"
-    }
-    NOTE {
-        bigint id PK
-        varchar name UK
-        varchar material_family "노트 묶음 (예: Wood)"
-    }
-    PERFUME_NOTE {
-        bigint id PK
-        bigint perfume_id FK
-        bigint note_id FK
-        varchar position "TOP, MIDDLE, BASE, UNSTAGED"
-    }
-    SIMILAR_PERFUME {
-        bigint id PK
-        bigint perfume_id FK "기준 향수"
-        bigint similar_perfume_id FK "추천 향수"
-        int rank_no "1~20"
-        double score
-        varchar overlap_notes "겹치는 노트, ; 구분"
-    }
-    users {
-        bigint id PK
-        varchar provider "KAKAO, GOOGLE"
-        varchar provider_id "그 서비스의 회원 번호"
-        varchar nickname
-        varchar role "USER, ADMIN"
-        varchar preferred_gender "찾는 향수: FEMALE, MALE, ANY (고른 적 없으면 null)"
-        timestamptz created_at "가입일"
-    }
-    taste_result {
-        bigint id PK
-        bigint user_id FK "회원 (탈퇴하면 함께 삭제)"
-        varchar type_id "유형 id (예: woody)"
-        varchar answers "답 id, 질문 순서, ; 구분"
-        timestamptz created_at
-    }
-    perfume_reaction {
-        bigint id PK
-        bigint user_id FK "회원 (탈퇴하면 함께 삭제)"
-        bigint perfume_id FK
-        varchar reaction "LIKE, DISLIKE"
-        timestamptz created_at
-    }
-    owned_perfume {
-        bigint id PK
-        bigint user_id FK "회원 (탈퇴하면 함께 삭제)"
-        bigint perfume_id FK
-        timestamptz created_at
-    }
-    perfume_request {
-        bigint id PK
-        varchar request_key UK "브랜드와 이름 (띄어쓰기 없이 소문자)"
-        varchar brand
-        varchar name
-        int request_count
-        boolean rejected
-        bigint perfume_id FK "추가한 향수 (아직이면 null)"
-        timestamptz created_at
-    }
-    recommendation_feedback {
-        bigint id PK
-        varchar feature "TASTE, CONSULT, HOME"
-        boolean good "마음에 들어요면 true"
-        varchar perfume_ids "보여준 향수 id, ; 구분"
-        varchar type_id "취향 유형 (TASTE, HOME)"
-        varchar want "상담 조건 (CONSULT), ; 구분"
-        varchar avoid
-        varchar seasons
-        varchar target "FEMALE, MALE, NONE"
-        date created_on
-    }
-    perfume_view {
-        bigint id PK
-        bigint user_id FK "회원이면 (탈퇴하면 함께 삭제)"
-        uuid anonymous_id "비회원이면 무작위 번호 쿠키"
-        bigint perfume_id FK
-        varchar source "SEARCH, SIMILAR, TASTE, HOME, RECOMMEND (모르면 비움)"
-        int position "목록에서 몇 번째 (1부터)"
-        timestamptz created_at
-    }
-```
+<details>
+<summary>모든 열 보기</summary>
+
+| 테이블 | 열 | 종류 | 키 | 설명 |
+|---|---|---|---|---|
+| **brand** | `id` | bigint | PK |  |
+|  | `name` | varchar | UK |  |
+|  | `name_ko` | varchar |  | 한글 이름 (예: 르라보) |
+|  | `official_url` | varchar |  | 공식 사이트 (https, 모르면 null) |
+| **perfume** | `id` | bigint | PK |  |
+|  | `brand_id` | bigint | FK |  |
+|  | `name` | varchar |  |  |
+|  | `concentration` | varchar |  | EDP, EDT 등 |
+|  | `release_year` | int |  |  |
+|  | `source_url` | varchar |  |  |
+|  | `family` | varchar |  | 주 계열 (예: Wood & Root) |
+|  | `secondary_family` | varchar |  | 보조 계열 |
+|  | `character` | varchar |  | 향 느낌, ; 구분 |
+|  | `seasons` | varchar |  | 계절, ; 구분 |
+|  | `times_of_day` | varchar |  | 시간대, ; 구분 |
+|  | `description` | varchar |  |  |
+|  | `name_ko` | varchar |  | 한글 이름 (예: 상탈 33) |
+|  | `gender` | varchar |  | FEMALE, MALE, UNISEX (확신이 낮으면 UNISEX) |
+|  | `contained_feels` | varchar |  | 들어 있는 향, ; 구분 |
+|  | `priority` | boolean |  | 먼저 추천 |
+|  | `main_feels` | varchar |  | 상담용으로 직접 고친 주된 향 (없으면 null) |
+|  | `official_url` | varchar |  | 공식 사이트의 향수 주소 (https, 없으면 null) |
+| **note** | `id` | bigint | PK |  |
+|  | `name` | varchar | UK |  |
+|  | `material_family` | varchar |  | 노트 묶음 (예: Wood) |
+| **perfume_note** | `id` | bigint | PK |  |
+|  | `perfume_id` | bigint | FK |  |
+|  | `note_id` | bigint | FK |  |
+|  | `position` | varchar |  | TOP, MIDDLE, BASE, UNSTAGED |
+| **similar_perfume** | `id` | bigint | PK |  |
+|  | `perfume_id` | bigint | FK | 기준 향수 |
+|  | `similar_perfume_id` | bigint | FK | 추천 향수 |
+|  | `rank_no` | int |  | 1~20 |
+|  | `score` | double |  |  |
+|  | `overlap_notes` | varchar |  | 겹치는 노트, ; 구분 |
+| **users** | `id` | bigint | PK |  |
+|  | `provider` | varchar |  | KAKAO, GOOGLE |
+|  | `provider_id` | varchar |  | 그 서비스의 회원 번호 |
+|  | `nickname` | varchar |  |  |
+|  | `role` | varchar |  | USER, ADMIN |
+|  | `preferred_gender` | varchar |  | 찾는 향수: FEMALE, MALE, ANY (고른 적 없으면 null) |
+|  | `created_at` | timestamptz |  | 가입일 |
+| **taste_result** | `id` | bigint | PK |  |
+|  | `user_id` | bigint | FK | 회원 (탈퇴하면 함께 삭제) |
+|  | `type_id` | varchar |  | 유형 id (예: woody) |
+|  | `answers` | varchar |  | 답 id, 질문 순서, ; 구분 |
+|  | `created_at` | timestamptz |  |  |
+| **perfume_reaction** | `id` | bigint | PK |  |
+|  | `user_id` | bigint | FK | 회원 (탈퇴하면 함께 삭제) |
+|  | `perfume_id` | bigint | FK |  |
+|  | `reaction` | varchar |  | LIKE, DISLIKE |
+|  | `created_at` | timestamptz |  |  |
+| **owned_perfume** | `id` | bigint | PK |  |
+|  | `user_id` | bigint | FK | 회원 (탈퇴하면 함께 삭제) |
+|  | `perfume_id` | bigint | FK |  |
+|  | `created_at` | timestamptz |  |  |
+| **perfume_request** | `id` | bigint | PK |  |
+|  | `request_key` | varchar | UK | 브랜드와 이름 (띄어쓰기 없이 소문자) |
+|  | `brand` | varchar |  |  |
+|  | `name` | varchar |  |  |
+|  | `request_count` | int |  |  |
+|  | `rejected` | boolean |  |  |
+|  | `perfume_id` | bigint | FK | 추가한 향수 (아직이면 null) |
+|  | `created_at` | timestamptz |  |  |
+| **recommendation_feedback** | `id` | bigint | PK |  |
+|  | `feature` | varchar |  | TASTE, CONSULT, HOME |
+|  | `good` | boolean |  | 마음에 들어요면 true |
+|  | `perfume_ids` | varchar |  | 보여준 향수 id, ; 구분 |
+|  | `type_id` | varchar |  | 취향 유형 (TASTE, HOME) |
+|  | `want` | varchar |  | 상담 조건 (CONSULT), ; 구분 |
+|  | `avoid` | varchar |  |  |
+|  | `seasons` | varchar |  |  |
+|  | `target` | varchar |  | FEMALE, MALE, NONE |
+|  | `created_on` | date |  |  |
+| **perfume_view** | `id` | bigint | PK |  |
+|  | `user_id` | bigint | FK | 회원이면 (탈퇴하면 함께 삭제) |
+|  | `anonymous_id` | uuid |  | 비회원이면 무작위 번호 쿠키 |
+|  | `perfume_id` | bigint | FK |  |
+|  | `source` | varchar |  | SEARCH, SIMILAR, TASTE, HOME, RECOMMEND (모르면 비움) |
+|  | `position` | int |  | 목록에서 몇 번째 (1부터) |
+|  | `created_at` | timestamptz |  |  |
+
+</details>
 
 `users`는 (provider, provider_id) 조합이 유일합니다. `taste_result`는 로그인한 회원의 취향 테스트 결과입니다.
 `perfume_reaction`은 (user_id, perfume_id)가 유일해서 한 향수에 반응이 하나만 있습니다(LIKE = 하트로 찜, DISLIKE = 추천 카드의 ×). `owned_perfume`(가지고 있는 향수)은 찜과 별개이고 찜 수에 세지 않습니다. `perfume_view`는 user_id와 anonymous_id 중 하나만 채웁니다(개인정보는 넣지 않음).
