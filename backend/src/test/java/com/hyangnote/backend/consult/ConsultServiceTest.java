@@ -47,7 +47,7 @@ import com.hyangnote.backend.taste.TasteService;
  * 테스트용 PostgreSQL(Testcontainers)에서 향 상담 흐름을 확인한다. Gemini는 가짜(Mockito)라 진짜로 부르지 않는다.
  * 하루 한도는 작은 값으로 바꿔서 시험한다. 메모리의 횟수와 향수 목록이 남지 않게 테스트마다 새로 띄운다.
  */
-@DataJpaTest(properties = { "app.consult.visitor-daily-limit=2", "app.consult.gemini-daily-limit=3" })
+@DataJpaTest(properties = { "app.consult.visitor-daily-limit=2", "app.consult.ip-daily-limit=2", "app.consult.gemini-daily-limit=3" })
 @ImportTestcontainers(PostgresTestContainer.class)
 @Import({ ConsultService.class, TasteService.class, PerfumeOrder.class, ConsultCleanup.class })
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -188,6 +188,14 @@ class ConsultServiceTest {
         assertThat(service.allowVisit("v")).isTrue();
         assertThat(service.allowVisit("v")).isFalse();   // 테스트 한도 2
         assertThat(service.allowRepick("v")).isTrue();
+    }
+
+    @Test
+    void IP마다_하루_한도까지만_받는다() {
+        assertThat(service.overIpLimit("1.1.1.1")).isFalse();
+        assertThat(service.overIpLimit("1.1.1.1")).isFalse();
+        assertThat(service.overIpLimit("1.1.1.1")).isTrue();   // 테스트 한도 2
+        assertThat(service.overIpLimit("2.2.2.2")).isFalse();
     }
 
     @Test

@@ -77,6 +77,7 @@ public class ConsultService {
     private final Clock clock;
     private final ScentMapRules scentMap = new ScentMapRules();
     private final int visitorDailyLimit;
+    private final int ipDailyLimit;
     private final int repickDailyLimit;
     private final int geminiDailyLimit;
     private final Duration rateLimitPause;
@@ -86,6 +87,7 @@ public class ConsultService {
     // shortcut: 하루 횟수는 메모리에만 센다. 서버를 다시 켜면 0이 되고 서버가 여러 대면 따로 센다. 여러 대로 늘리면 DB나 Redis로 옮긴다
     private LocalDate day;
     private final Map<String, Integer> visits = new HashMap<>();
+    private final Map<String, Integer> ipVisits = new HashMap<>();
     private final Map<String, Integer> repicks = new HashMap<>();
     private int geminiCalls;
     private Instant pausedUntil = Instant.MIN;
@@ -94,6 +96,7 @@ public class ConsultService {
             PerfumeRepository perfumeRepository, TasteService tasteService, PerfumeOrder perfumeOrder,
             UserRepository userRepository, Clock clock,
             @Value("${app.consult.visitor-daily-limit}") int visitorDailyLimit,
+            @Value("${app.consult.ip-daily-limit}") int ipDailyLimit,
             @Value("${app.consult.repick-daily-limit}") int repickDailyLimit,
             @Value("${app.consult.gemini-daily-limit}") int geminiDailyLimit,
             @Value("${app.consult.rate-limit-pause}") Duration rateLimitPause,
@@ -107,6 +110,7 @@ public class ConsultService {
         this.userRepository = userRepository;
         this.clock = clock;
         this.visitorDailyLimit = visitorDailyLimit;
+        this.ipDailyLimit = ipDailyLimit;
         this.repickDailyLimit = repickDailyLimit;
         this.geminiDailyLimit = geminiDailyLimit;
         this.rateLimitPause = rateLimitPause;
@@ -117,6 +121,12 @@ public class ConsultService {
     public synchronized boolean allowVisit(String visitorKey) {
         rollDay();
         return visits.merge(visitorKey, 1, Integer::sum) <= visitorDailyLimit;
+    }
+
+    /** 이 IP의 오늘 횟수를 하나 올리고, 한도를 넘었으면 true. 쿠키를 지우면 방문자 번호가 바뀌어서 따로 센다. DB에는 남기지 않는다. */
+    public synchronized boolean overIpLimit(String ip) {
+        rollDay();
+        return ipDailyLimit > 0 && ipVisits.merge(ip, 1, Integer::sum) > ipDailyLimit;
     }
 
     /** 문장 없이 조건만으로 다시 고르기 (Gemini를 부르지 않는다). 상담 한도와 따로 센다. */
@@ -262,6 +272,7 @@ public class ConsultService {
         if (!today.equals(day)) {
             day = today;
             visits.clear();
+            ipVisits.clear();
             repicks.clear();
             geminiCalls = 0;
         }

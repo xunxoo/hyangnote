@@ -67,6 +67,7 @@ app:
     connect-timeout: 2s
     timeout: 8s                               # 답을 다 받을 때까지. 넘으면 변환표로 고른다
     visitor-daily-limit: 20                   # 방문자 한 명당 하루 상담 수(문장이 있는 요청). 넘으면 429
+    ip-daily-limit: 0                         # IP 하나당 하루 상담 수(문장이 있는 요청). 0이면 세지 않는다. 로컬은 모두 같은 IP라서 배포(application-prod.yml)에서만 쓴다
     repick-daily-limit: 200                   # 방문자 한 명당 하루 조건만으로 다시 고르기 수 (Gemini 없음). 넘으면 429
     gemini-daily-limit: 450                   # 서버 전체 하루 Gemini 호출 수 (무료 한도 약 500). 넘으면 변환표로
     rate-limit-pause: 10m                     # Gemini 429를 받으면 이 시간 동안 부르지 않는다

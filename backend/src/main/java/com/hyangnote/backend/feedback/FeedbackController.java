@@ -2,6 +2,7 @@ package com.hyangnote.backend.feedback;
 
 import java.util.List;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.http.HttpStatus;
@@ -53,7 +54,8 @@ public class FeedbackController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void submit(@RequestBody FeedbackRequest r,
             @CookieValue(name = Visitor.COOKIE, required = false) String anonymousCookie,
-            @AuthenticationPrincipal OAuth2User principal, HttpServletResponse response) {
+            @AuthenticationPrincipal OAuth2User principal, HttpServletRequest servletRequest,
+            HttpServletResponse response) {
         require(r.feature() != null && r.good() != null, "feature와 good이 있어야 합니다.");
         List<Long> ids = r.perfumeIds();
         require(ids != null && !ids.isEmpty() && ids.size() <= MAX_PERFUMES
@@ -62,7 +64,7 @@ public class FeedbackController {
         if (r.feature() == Feature.HOME && principal == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
-        Visitor visitor = Visitor.of(principal, anonymousCookie, response);
+        Visitor visitor = Visitor.of(principal, anonymousCookie, servletRequest, response);
         Shown shown = switch (r.feature()) {
             case TASTE -> {
                 require(r.typeId() != null && tasteService.typeName(r.typeId()).isPresent(), "없는 유형입니다.");
