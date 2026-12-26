@@ -1,0 +1,23 @@
+# 인증서가 있을 때. http로 온 요청은 https로 보낸다.
+server {
+    listen 80 default_server;
+    access_log /var/log/nginx/access.log short;
+    error_log /var/log/nginx/error.log error;
+
+    location = /nginx-health {
+        access_log off;
+        return 204;
+    }
+    location / {
+        return 301 https://${DOMAIN}$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl default_server;
+    http2 on;
+    server_name ${DOMAIN};
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    include /etc/nginx/conf.d/site.inc;
+}
