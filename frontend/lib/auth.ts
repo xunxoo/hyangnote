@@ -28,7 +28,7 @@ async function ensureCsrfToken(): Promise<string> {
   return csrfToken();
 }
 
-/** text: 서버가 준 안내 문장 (없으면 undefined) */
+/** text: 서버나 nginx(요청이 너무 잦을 때)가 준 안내 문장 (없으면 undefined) */
 export class ApiError extends Error {
   constructor(public status: number, path: string, public text?: string) {
     super(`API 오류 ${status}: ${path}`);

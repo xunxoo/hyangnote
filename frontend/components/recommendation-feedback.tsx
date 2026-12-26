@@ -24,7 +24,7 @@ export function RecommendationFeedback({ shown, className }: { shown: Shown; cla
       setDone(key);
     } catch (e) {
       setError(
-        e instanceof ApiError && e.status === 429 ? "오늘은 여기까지 받을게요. 내일 다시 알려 주세요." : "보내지 못했어요. 잠시 뒤 다시 눌러 주세요.",
+        e instanceof ApiError && e.status === 429 ? (e.text ?? "오늘은 여기까지 받을게요. 내일 다시 알려 주세요.") : "보내지 못했어요. 잠시 뒤 다시 눌러 주세요.",
       );
     } finally {
       setSending(false);
